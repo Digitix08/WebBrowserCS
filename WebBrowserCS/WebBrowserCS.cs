@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -21,6 +22,8 @@ namespace WebBrowserCS
 
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
+        string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
+        int OpenTabs = 0;
         int OpenTabs = 0, pos = 0, SelectedTab = 0, SelTabOld = -1;
         IGNetworkHandler igNet = new IGNetworkHandler();
         ExtensionLoader ExtLoadOld;
@@ -108,7 +111,7 @@ namespace WebBrowserCS
             if ((Args.IndexOf("\\") != -1 && Path.GetExtension(Args) != null) || Args.Contains("http"))
             {
                 string path = Path.GetExtension(Args);
-                if (path == ".html" || path == ".htm" || Args.Contains("http"))
+                if (SupportedHTMLTypes.Contains(path) || Args.Contains("http"))
                 {
                     NewTab(Args);
                 }
