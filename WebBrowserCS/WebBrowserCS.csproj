@@ -20,6 +20,7 @@
     </NuGetPackageImportStamp>
     <IsWebBootstrapper>false</IsWebBootstrapper>
     <CefSharpAnyCpuSupport>true</CefSharpAnyCpuSupport>
+    <CefSharpTargetDir>CefSharp</CefSharpTargetDir>
     <PublishUrl>publish\v1.1.1.3\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
@@ -69,7 +70,7 @@
     <GenerateManifests>true</GenerateManifests>
   </PropertyGroup>
   <PropertyGroup>
-    <SignManifests>true</SignManifests>
+    <SignManifests>false</SignManifests>
   </PropertyGroup>
   <PropertyGroup>
     <ApplicationIcon>Icon.ico</ApplicationIcon>
@@ -152,7 +153,15 @@
       <DependentUpon>ChromeWebview.cs</DependentUpon>
     </Compile>
     <Compile Include="ChromiumMode\IGLiveSpanHandler.cs" />
-    <Compile Include="ExtensionLoader.cs" />
+    <Compile Include="Extensions\ExtensionLoader.cs" />
+    <Compile Include="Extensions\ExtLoadNew.cs" />
+    <Compile Include="Extensions\EXTLogger.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="Extensions\EXTLogger.Designer.cs">
+      <DependentUpon>EXTLogger.cs</DependentUpon>
+    </Compile>
+    <Compile Include="sqlBroker.cs" />
     <Compile Include="IGNetworkHandler.cs" />
     <Compile Include="ColorSet.cs" />
     <Compile Include="ChromiumMode\CtrlExtensions.cs" />
@@ -202,11 +211,11 @@
     </Compile>
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
-    <Compile Include="IEMode\IEwebview.cs">
+    <Compile Include="IEMode\IEWebview.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="IEMode\IEwebview.Designer.cs">
-      <DependentUpon>IEwebview.cs</DependentUpon>
+    <Compile Include="IEMode\IEWebview.Designer.cs">
+      <DependentUpon>IEWebview.cs</DependentUpon>
     </Compile>
     <Compile Include="IEMode\SCRErrorIEControl.cs">
       <SubType>UserControl</SubType>
@@ -214,7 +223,6 @@
     <Compile Include="IEMode\SCRErrorIEControl.Designer.cs">
       <DependentUpon>SCRErrorIEControl.cs</DependentUpon>
     </Compile>
-    <Compile Include="sqlBroker.cs" />
     <Compile Include="WebBrowserCS.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -264,8 +272,8 @@
     <EmbeddedResource Include="IEMode\IEWindow.resx">
       <DependentUpon>IEWindow.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="IEMode\IEwebview.resx">
-      <DependentUpon>IEwebview.cs</DependentUpon>
+    <EmbeddedResource Include="IEMode\IEWebview.resx">
+      <DependentUpon>IEWebview.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="IEMode\SCRErrorIEControl.resx">
       <DependentUpon>SCRErrorIEControl.cs</DependentUpon>
@@ -354,6 +362,10 @@
     <Content Include="html\home.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include="Scr.png" />
+    <None Include="Scr.ico" />
+    <None Include="SCRError.ico" />
+    <None Include="Resources\Program.ico" />
     <None Include="Resources\loading.png" />
     <None Include="Resources\gloob.png" />
     <None Include="Resources\TabbedWindow.png" />

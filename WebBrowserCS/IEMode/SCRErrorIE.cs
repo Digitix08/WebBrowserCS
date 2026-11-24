@@ -13,8 +13,9 @@ namespace WebBrowserCS
 {
     public partial class SCRErrorIE : Form
     {
-        TextBox textBox1 = new TextBox();
+        TextBox textBox1 = new TextBox() { Multiline = true };
         DateTime time = new DateTime();
+
         public void log(string s)
         {
             time = DateTime.Now;
@@ -23,31 +24,52 @@ namespace WebBrowserCS
         public void info(string s)
         {
             string[] row = { s };
-            var listViewItem = listView1.Items.Add("Info:");
+            var listViewItem = logList.Items.Add("Info:");
             listViewItem.SubItems.AddRange(row);
             listViewItem.BackColor = Color.Aqua;
         }
         public void warn(string s)
         {
             string[] row = { s };
-            var listViewItem = listView1.Items.Add("Warn:");
+            var listViewItem = logList.Items.Add("Warn:");
             listViewItem.SubItems.AddRange(row);
             listViewItem.BackColor = Color.Orange;
         }
         public void error(string s)
         {
             string[] row = { s };
-            var listViewItem = listView1.Items.Add("ERROR:");
+            var listViewItem = logList.Items.Add("ERROR:");
             listViewItem.SubItems.AddRange(row);
             listViewItem.BackColor = Color.Red;
             listViewItem.ForeColor = Color.White;
         }
+        public void LogError(string page, string row, string column, string error, string text)
+        {
+            string errorText = "Page:" + Environment.NewLine
+                + page + Environment.NewLine
+                + "Row: " + row + Environment.NewLine
+                + "Character: " + column + Environment.NewLine
+                + "Error Code: " + error + Environment.NewLine
+                + "Description: " + text;
+            string[] line = { text, errorText };
+            var listViewItem = logList.Items.Add("Script Error");
+            listViewItem.SubItems.AddRange(line);
+            listViewItem.BackColor = Color.Red;
+            listViewItem.ForeColor = Color.White;
+        }
+        public void LogNaviChange(string page)
+        {
+            string[] line = { page };
+            var listViewItem = logList.Items.Add("Navigated");
+            listViewItem.SubItems.AddRange(line);
+        }
         public void GetText(string desc, string text)
         {
             string[] row = { text };
-            var listViewItem = listView1.Items.Add(desc);
+            var listViewItem = logList.Items.Add(desc);
             listViewItem.SubItems.AddRange(row);
         }
+
         public SCRErrorIE()
         {
             InitializeComponent();
@@ -64,27 +86,27 @@ namespace WebBrowserCS
 
         private void button1_Click(object sender, EventArgs e)
         {
-            listView1.Items.Clear();
+            logList.Items.Clear();
         }
-        private void listView1_KeyUp(object sender, KeyEventArgs e) {if(e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) GetItem(); }
-        private void listView1_DoubleClick(object sender, EventArgs e) => GetItem();
+        private void logList_KeyUp(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) GetItem(); }
+        private void logList_DoubleClick(object sender, EventArgs e) => GetItem();
         private void GetItem()
         {
-            if (!tableLayoutPanel1.Controls.Contains(textBox1))
+            if (!LogLayoutPanel.Controls.Contains(textBox1))
             {
-                if (listView1.SelectedItems.Count > 0)
+                if (logList.SelectedItems.Count > 0)
                 {
-                    tableLayoutPanel1.SetColumnSpan(listView1, 1);
-                    tableLayoutPanel1.Controls.Add(textBox1, 1, 1);
+                    LogLayoutPanel.SetColumnSpan(logList, 1);
+                    LogLayoutPanel.Controls.Add(textBox1, 1, 1);
                     textBox1.Multiline = true;
                     textBox1.Dock = DockStyle.Fill;
-                    textBox1.Text = listView1.SelectedItems[0].SubItems[1].Text;
+                    textBox1.Text = logList.SelectedItems[0].SubItems[logList.SelectedItems[0].SubItems.Count - 1].Text;
                 }
             }
             else
             {
-                tableLayoutPanel1.Controls.Remove(textBox1);
-                tableLayoutPanel1.SetColumnSpan(listView1, 2);
+                LogLayoutPanel.Controls.Remove(textBox1);
+                LogLayoutPanel.SetColumnSpan(logList, 2);
             }
         }
     }

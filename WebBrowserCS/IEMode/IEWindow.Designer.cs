@@ -74,7 +74,6 @@
             this.toolStripProgressBar1 = new System.Windows.Forms.ToolStripProgressBar();
             this.CurrentUrl = new System.Windows.Forms.ToolStripStatusLabel();
             this.status = new System.Windows.Forms.ToolStripStatusLabel();
-            this.webBrowser1 = new System.Windows.Forms.WebBrowser();
             this.panel1 = new System.Windows.Forms.Panel();
             this.Search = new System.Windows.Forms.PictureBox();
             this.Back = new System.Windows.Forms.PictureBox();
@@ -101,11 +100,10 @@
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.Controls.Add(this.menuStrip1, 0, 0);
             this.tableLayoutPanel1.Controls.Add(this.statusStrip1, 0, 3);
-            this.tableLayoutPanel1.Controls.Add(this.webBrowser1, 0, 2);
             this.tableLayoutPanel1.Controls.Add(this.panel1, 0, 1);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
-            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2);
+            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 4;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
@@ -219,7 +217,7 @@
             // openFileToolStripMenuItem
             // 
             this.openFileToolStripMenuItem.Name = "openFileToolStripMenuItem";
-            this.openFileToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift) 
+            this.openFileToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)(((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Shift)
             | System.Windows.Forms.Keys.O)));
             this.openFileToolStripMenuItem.Size = new System.Drawing.Size(167, 22);
             this.openFileToolStripMenuItem.Text = "File";
@@ -488,7 +486,7 @@
             // CurrentUrl
             // 
             this.CurrentUrl.Name = "CurrentUrl";
-            this.CurrentUrl.Size = new System.Drawing.Size(288, 15);
+            this.CurrentUrl.Size = new System.Drawing.Size(319, 15);
             this.CurrentUrl.Spring = true;
             this.CurrentUrl.Text = "CurrentUrl";
             this.CurrentUrl.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -499,21 +497,6 @@
             this.status.Name = "status";
             this.status.Size = new System.Drawing.Size(118, 15);
             this.status.Text = "toolStripStatusLabel2";
-            // 
-            // webBrowser1
-            // 
-            this.webBrowser1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.webBrowser1.Location = new System.Drawing.Point(2, 64);
-            this.webBrowser1.Margin = new System.Windows.Forms.Padding(2);
-            this.webBrowser1.MinimumSize = new System.Drawing.Size(15, 16);
-            this.webBrowser1.Name = "webBrowser1";
-            this.webBrowser1.Size = new System.Drawing.Size(596, 280);
-            this.webBrowser1.TabIndex = 2;
-            this.webBrowser1.Url = new System.Uri("", System.UriKind.Relative);
-            this.webBrowser1.DocumentCompleted += new System.Windows.Forms.WebBrowserDocumentCompletedEventHandler(this.WebBrowser1_DocumentCompleted);
-            this.webBrowser1.Navigated += new System.Windows.Forms.WebBrowserNavigatedEventHandler(this.WebBrowser1_Navigated);
-            this.webBrowser1.Navigating += new System.Windows.Forms.WebBrowserNavigatingEventHandler(this.WebBrowser1_Navigating);
-            this.webBrowser1.ProgressChanged += new System.Windows.Forms.WebBrowserProgressChangedEventHandler(this.WebBrowser1_ProgressChanged);
             // 
             // panel1
             // 
@@ -534,7 +517,7 @@
             // 
             this.Search.Image = global::WebBrowserCS.Properties.Resources.search;
             this.Search.Location = new System.Drawing.Point(496, 2);
-            this.Search.Margin = new System.Windows.Forms.Padding(2);
+            this.Search.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Search.Name = "Search";
             this.Search.Size = new System.Drawing.Size(28, 28);
             this.Search.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -548,7 +531,7 @@
             // 
             this.Back.Image = global::WebBrowserCS.Properties.Resources.arrow_back;
             this.Back.Location = new System.Drawing.Point(2, 2);
-            this.Back.Margin = new System.Windows.Forms.Padding(2);
+            this.Back.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Back.Name = "Back";
             this.Back.Size = new System.Drawing.Size(28, 28);
             this.Back.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -562,7 +545,7 @@
             // 
             this.GoHome.Image = global::WebBrowserCS.Properties.Resources.home;
             this.GoHome.Location = new System.Drawing.Point(32, 2);
-            this.GoHome.Margin = new System.Windows.Forms.Padding(2);
+            this.GoHome.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.GoHome.Name = "GoHome";
             this.GoHome.Size = new System.Drawing.Size(28, 28);
             this.GoHome.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -576,7 +559,7 @@
             // 
             this.Reload.Image = global::WebBrowserCS.Properties.Resources.arrow_reload;
             this.Reload.Location = new System.Drawing.Point(62, 2);
-            this.Reload.Margin = new System.Windows.Forms.Padding(2);
+            this.Reload.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Reload.Name = "Reload";
             this.Reload.Size = new System.Drawing.Size(28, 28);
             this.Reload.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -590,7 +573,7 @@
             // 
             this.Forward.Image = global::WebBrowserCS.Properties.Resources.arrow_forward;
             this.Forward.Location = new System.Drawing.Point(92, 2);
-            this.Forward.Margin = new System.Windows.Forms.Padding(2);
+            this.Forward.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Forward.Name = "Forward";
             this.Forward.Size = new System.Drawing.Size(28, 28);
             this.Forward.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -605,7 +588,7 @@
             this.GoToUrl.AutoCompleteMode = System.Windows.Forms.AutoCompleteMode.Suggest;
             this.GoToUrl.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.GoToUrl.Location = new System.Drawing.Point(122, 2);
-            this.GoToUrl.Margin = new System.Windows.Forms.Padding(2);
+            this.GoToUrl.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.GoToUrl.MaximumSize = new System.Drawing.Size(24577, 100);
             this.GoToUrl.Name = "GoToUrl";
             this.GoToUrl.Size = new System.Drawing.Size(338, 29);
@@ -616,7 +599,7 @@
             // 
             this.GoTo.Image = global::WebBrowserCS.Properties.Resources.go;
             this.GoTo.Location = new System.Drawing.Point(464, 2);
-            this.GoTo.Margin = new System.Windows.Forms.Padding(2);
+            this.GoTo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.GoTo.Name = "GoTo";
             this.GoTo.Size = new System.Drawing.Size(28, 28);
             this.GoTo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -634,7 +617,7 @@
             this.Controls.Add(this.tableLayoutPanel1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MainMenuStrip = this.menuStrip1;
-            this.Margin = new System.Windows.Forms.Padding(2);
+            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
             this.Name = "IEWindow";
             this.Text = "WebBrowser";
             this.Load += new System.EventHandler(this.Browser_Load);
@@ -698,7 +681,6 @@
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator5;
         private System.Windows.Forms.ToolStripMenuItem aboutToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem mdiparentToolStripMenuItem;
-        internal System.Windows.Forms.WebBrowser webBrowser1;
         private System.Windows.Forms.Panel panel1;
         private System.Windows.Forms.PictureBox Back;
         private System.Windows.Forms.PictureBox GoHome;
@@ -714,4 +696,3 @@
         private System.Windows.Forms.ToolStripMenuItem tabbedWindowToolStripMenuItem;
     }
 }
-

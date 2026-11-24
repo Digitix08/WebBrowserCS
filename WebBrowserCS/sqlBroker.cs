@@ -24,7 +24,11 @@ namespace WebBrowserCS
             sqlite = new SQLiteConnection("Data Source=" + location + ";New=False");
 
             string checkQuery = "CREATE TABLE IF NOT EXISTS \"history\" ("
-                + "\"id\"    INTEGER NOT NULL UNIQUE, \"date_time\" TEXT NOT NULL, \"website\"   TEXT NOT NULL, \"browser_eng\"   TEXT NOT NULL, \"more_info\" TEXT,"
+                + "\"id\" INTEGER NOT NULL UNIQUE,"
+                + "\"date_time\" TEXT NOT NULL,"
+                + "\"website\" TEXT NOT NULL,"
+                + "\"browser_eng\" TEXT NOT NULL,"
+                + "\"more_info\" TEXT,"
                 + " PRIMARY KEY(\"id\" AUTOINCREMENT))";
             SQLiteCommand cmd;
             sqlite.Open();  //Initiate connection to the db
@@ -40,10 +44,12 @@ namespace WebBrowserCS
             {
                 query = string.Format(query, data);
             }
+            //unused failure mode
+            //int fail = 0;
             SQLiteDataAdapter ad;
             DataTable dt = new DataTable();
 
-            try
+            //try
             {
                 SQLiteCommand cmd;
                 sqlite.Open();  //Initiate connection to the db
@@ -52,10 +58,11 @@ namespace WebBrowserCS
                 ad = new SQLiteDataAdapter(cmd);
                 ad.Fill(dt); //fill the datasource
             }
-            catch (SQLiteException ex)
+            /*catch (SQLiteException ex)
             {
                 //Add your exception code here.
-            }
+                fail = ex.ErrorCode;
+            }*/
             sqlite.Close();
             return dt;
         }

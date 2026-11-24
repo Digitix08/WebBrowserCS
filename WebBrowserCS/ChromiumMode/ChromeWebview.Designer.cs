@@ -46,6 +46,7 @@ namespace WebBrowserCS
             this.GoHome = new System.Windows.Forms.PictureBox();
             this.Back = new System.Windows.Forms.PictureBox();
             this.GoToUrl = new System.Windows.Forms.TextBox();
+            this.spacer = new System.Windows.Forms.ToolStripStatusLabel();
             this.tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Search)).BeginInit();
@@ -126,7 +127,8 @@ namespace WebBrowserCS
             this.status,
             this.toolStripStatusLabel2,
             this.DebStart,
-            this.DebMode});
+            this.DebMode,
+            this.spacer});
             this.statusStrip1.Location = new System.Drawing.Point(0, 286);
             this.statusStrip1.Name = "statusStrip1";
             this.statusStrip1.Padding = new System.Windows.Forms.Padding(1, 0, 10, 0);
@@ -144,7 +146,7 @@ namespace WebBrowserCS
             // CurrentUrl
             // 
             this.CurrentUrl.Name = "CurrentUrl";
-            this.CurrentUrl.Size = new System.Drawing.Size(181, 15);
+            this.CurrentUrl.Size = new System.Drawing.Size(75, 15);
             this.CurrentUrl.Spring = true;
             this.CurrentUrl.Text = "CurrentUrl";
             this.CurrentUrl.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
@@ -266,6 +268,12 @@ namespace WebBrowserCS
             this.GoToUrl.TabIndex = 17;
             this.GoToUrl.KeyDown += new System.Windows.Forms.KeyEventHandler(this.GoToUrl_KeyDown);
             // 
+            // spacer
+            // 
+            this.spacer.Name = "spacer";
+            this.spacer.Size = new System.Drawing.Size(10, 15);
+            this.spacer.Text = " ";
+            // 
             // ChromeWebview
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -307,5 +315,6 @@ namespace WebBrowserCS
         private System.Windows.Forms.ToolStripMenuItem standaloneWindowToolStripMenuItem;
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripStatusLabel CurrentUrl;
+        private System.Windows.Forms.ToolStripStatusLabel spacer;
     }
 }

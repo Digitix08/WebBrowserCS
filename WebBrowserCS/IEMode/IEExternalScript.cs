@@ -6,6 +6,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.Extensions;
 
 namespace WebBrowserCS
 {
@@ -15,14 +16,14 @@ namespace WebBrowserCS
         SCRErrorIE ScrError = new SCRErrorIE();
         SCRErrorIEControl ScrErrorCtrl = new SCRErrorIEControl();
         bool IsInTab = false;
-        IEwebview IETab;
+        IEWebview IETab;
         IEWindow IEWindow;
         BrowserCS TabbedWindow;
         ExtensionLoader ExtLoad;
 
-        public UserControl createElement(IEwebview sender, BrowserCS parent)
+        public UserControl createElement(IEWebview sender, BrowserCS parent)
         {
-            if (sender is IEwebview)
+            if (sender is IEWebview)
             {
                 IsInTab = true;
                 ScrError.Dispose();
@@ -34,7 +35,7 @@ namespace WebBrowserCS
             return null;
         }
 
-        public Form createStandaloneElement(IEWindow sender)
+        public SCRErrorIE createStandaloneElement(IEWindow sender)
         {
             if (sender is IEWindow)
             {
@@ -153,11 +154,35 @@ namespace WebBrowserCS
             } 
         }
 
-        public void sendData(UserControl sender, bool JsDisable)
+        public void sendData(object sender, bool JsDisable)
         {
             if (sender is UserControl)
             {
                 if (IsInTab) ScrErrorCtrl.sendData(JsDisable);
+            }
+        }
+
+        public void LogError(object sender, string page, string row, string column, string error, string text)
+        {
+            if (sender is UserControl)
+            {
+                if (IsInTab) ScrErrorCtrl.LogError(page, row, column, error, text);
+            }
+            else if (sender is Form)
+            {
+                ScrError.LogError(page, row, column, error, text);
+            }
+        }
+
+        public void LogNaviChange(object sender, string page)
+        {
+            if (sender is UserControl)
+            {
+                if (IsInTab) ScrErrorCtrl.LogNaviChange(page);
+            }
+            else if (sender is Form)
+            {
+                ScrError.LogNaviChange(page);
             }
         }
     }

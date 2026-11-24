@@ -10,7 +10,7 @@ using System.Net;
 
 namespace WebBrowserCS
 {
-    public partial class IEwebview : UserControl
+    public partial class IEWebview : UserControl
     {
         WebBrowserEx webBrowser1;
         BrowserCS TabbedWindow;
@@ -18,13 +18,14 @@ namespace WebBrowserCS
         IGNetworkHandler igNet = new IGNetworkHandler();
         UserControl errCtrl = null;
         TableLayoutPanel table = new TableLayoutPanel();
-        Button ScrErrorClose = new Button {Text = "Close Log" };
+        Button ScrErrorClose = new Button {Text = "Close Log", Dock = DockStyle.Fill };
         SplitContainer split = new SplitContainer();
-        Label lb = new Label {Text = "Log viewer" };
+        Label lb = new Label {Text = "Log viewer", Dock = DockStyle.Fill, Width = 500 };
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         bool newtab = true;
         bool useExtJS = false;
+        bool ScrErrShown = false;
         int charlimit = 30;
 
         public delegate void OnTitleChanged(string value, Control caller);
@@ -34,7 +35,7 @@ namespace WebBrowserCS
         public delegate void OnFaviconChange(string url, Control caller, bool update = false);
         public event OnFaviconChange FaviconChanged;
 
-        public IEwebview(string url, BrowserCS parent)
+        public IEWebview(string url, BrowserCS parent)
         {
             err = new IEExternalScript();
             TabbedWindow = parent;
@@ -63,6 +64,12 @@ namespace WebBrowserCS
             webBrowser1.Navigated += WebBrowser1_Navigated;
             webBrowser1.Navigating += WebBrowser1_Navigating;
             webBrowser1.DocumentCompleted += WebBrowser1_DocumentCompleted;
+            webBrowser1.ScriptError += WebBrowser1_ScriptError;
+        }
+
+        private void WebBrowser1_ScriptError(string page, string row, string column, string error, string text)
+        {
+            err.LogError(this, page, row, column, error, text);
         }
 
         public void SetCLogState(bool state)
@@ -104,7 +111,6 @@ namespace WebBrowserCS
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             lb.Font = new Font("Arial", 15, FontStyle.Bold, GraphicsUnit.Point);
-            lb.Width = 500;
             table.Controls.Add(ScrErrorClose, 0, 0);
             table.Controls.Add(errCtrl, 0, 1);
             table.Controls.Add(lb, 1, 0);
@@ -113,8 +119,8 @@ namespace WebBrowserCS
             ScrErrorClose.Click += ScrErrClose_Click;
             split.Panel2.Controls.Add(table);
             Setcolor();
-            SHDocVw.WebBrowser_V1 axBrowser = (SHDocVw.WebBrowser_V1)webBrowser1.ActiveXInstance;
-            axBrowser.NewWindow += AxBrowser_NewWindow;
+            /*SHDocVw.WebBrowser_V1 axBrowser = (SHDocVw.WebBrowser_V1)webBrowser1.ActiveXInstance;
+            axBrowser.NewWindow += AxBrowser_NewWindow;*/
         }
 
         public void ChangeTitle(string text) => TitleChanged?.Invoke(text, this);
@@ -140,11 +146,6 @@ namespace WebBrowserCS
             if (title.Length > charlimit) title = title.Substring(0, charlimit) + "...";
             ChangeTitle(title);
             ChangeFavicon("");
-        }
-
-        private void Window_Error(object sender, HtmlElementErrorEventArgs e)
-        {     
-            e.Handled = true;
         }
 
         private void Back_Click(object sender, EventArgs e)
@@ -254,7 +255,11 @@ namespace WebBrowserCS
             catch (System.NullReferenceException) { }
         }
 
-        public void AddHistory(string url) => HistoryNewEntry?.Invoke(url, DateTime.Now, this);
+        public void AddHistory(string url)
+        {
+            HistoryNewEntry?.Invoke(url, DateTime.Now, this);
+            err.LogNaviChange(this, url);
+        }
 
         private void WebBrowser1_Navigating(object sender, WebBrowserNavigatingEventArgs e)
         {
@@ -334,17 +339,31 @@ namespace WebBrowserCS
 
         private void ScrErr_Click(object sender, EventArgs e)
         {
-            tableLayoutPanel1.Controls.Remove(webBrowser1);
-            tableLayoutPanel1.Controls.Add(split, 0, 1);
-            split.Panel1.Controls.Add(webBrowser1);
-            tableLayoutPanel1.SetColumnSpan(split, 10);
+            ScrErrShowHide();
+        }
+
+        private void ScrErrShowHide()
+        {
+            if(ScrErrShown == false)
+            {
+                tableLayoutPanel1.Controls.Remove(webBrowser1);
+                tableLayoutPanel1.Controls.Add(split, 0, 1);
+                split.Panel1.Controls.Add(webBrowser1);
+                tableLayoutPanel1.SetColumnSpan(split, 10);
+                ScrErrShown = true;
+            }
+            else
+            {
+                split.Panel1.Controls.Remove(webBrowser1);
+                tableLayoutPanel1.Controls.Remove(split);
+                tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
+                ScrErrShown = false;
+            }
         }
 
         private void ScrErrClose_Click(object sender, EventArgs e)
         {
-            split.Panel1.Controls.Remove(webBrowser1);
-            tableLayoutPanel1.Controls.Remove(split);
-            tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
+            ScrErrShowHide();
         }
 
         private void Cancel_Click(object sender, EventArgs e)
@@ -364,6 +383,16 @@ namespace WebBrowserCS
                 }
             }
             ((PictureBox)sender).Image = pic;
+        }
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.F12)
+            {
+                ScrErrShowHide();
+                return true;
+            }
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }
