@@ -70,9 +70,7 @@ namespace WebBrowserCS
                 object input = Marshal.GetObjectForNativeVariant(pvaIn);
 
                 // The input variant contains the document.
-                var doc = input as mshtml.IHTMLDocument2;
-
-                if (doc != null)
+                if (input is mshtml.IHTMLDocument2 doc)
                 {
                     mshtml.IHTMLWindow2 window = doc.parentWindow;
                     mshtml.IHTMLEventObj evt = window.@event;

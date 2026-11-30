@@ -152,6 +152,7 @@ namespace WebBrowserCS
             this.Tabs.SelectedIndex = 0;
             this.Tabs.Size = new System.Drawing.Size(789, 463);
             this.Tabs.TabIndex = 0;
+            this.Tabs.TabIndexChanged += new System.EventHandler(this.Tabs_TabIndexChanged);
             this.Tabs.MouseClick += new System.Windows.Forms.MouseEventHandler(this.Tabs_MouseClick);
             // 
             // tabContextMenu
@@ -655,7 +656,7 @@ namespace WebBrowserCS
             // 
             this.scriptErrorsToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.ScriptError;
             this.scriptErrorsToolStripMenuItem.Name = "scriptErrorsToolStripMenuItem";
-            this.scriptErrorsToolStripMenuItem.Size = new System.Drawing.Size(204, 26);
+            this.scriptErrorsToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
             this.scriptErrorsToolStripMenuItem.Text = "Extensions logger";
             this.scriptErrorsToolStripMenuItem.Click += new System.EventHandler(this.scriptErrorsToolStripMenuItem_Click);
             // 

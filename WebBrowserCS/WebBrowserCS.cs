@@ -10,6 +10,7 @@ using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.CtrlObj;
 using WebBrowserCS.Extensions;
 
 namespace WebBrowserCS
@@ -18,11 +19,13 @@ namespace WebBrowserCS
     {
         [DllImport("user32.dll")]
         public static extern int SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
+        [DllImport("user32.dll")] 
+        public static extern IntPtr GetParent(IntPtr hWnd);
 
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
-        int OpenTabs = 0;
+        int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0;
         bool NoExtensions = false;
         IGNetworkHandler igNet = new IGNetworkHandler();
         ExtensionLoader ExtLoadOld;
@@ -30,6 +33,7 @@ namespace WebBrowserCS
         MainHistory History;
         public EXTLogger ExtLog;
         public List<string[]> AvailTabs = new List<string[]>();
+        List<ExtensionTab> ExtensionTabs = new List<ExtensionTab>();
 
         public BrowserCS()
         {
@@ -60,7 +64,7 @@ namespace WebBrowserCS
             this.ForeColor = Properties.Settings.Default.Textcolor;
             ColorSet.SetColorIncludingChildren(this, typeof(Button), default, default);
             ColorSet.SetColorIncludingChildren(this, typeof(TextBox), default, default);
-            ColorSet.SetColorIncludingChildren(this, typeof(TabPage), default, default);
+            ColorSet.SetColorIncludingChildren(this, typeof(Panel), default, default);
             ColorSet.SetColorIncludingChildren(this, typeof(MenuStrip), default, default);
             ColorSet.SetColorIncludingChildren(this, typeof(ToolStrip), default, default);
         }
@@ -86,6 +90,7 @@ namespace WebBrowserCS
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[0].Text, "NewIETab" });
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[1].Text, "NewChromiumTab" });
             if(!NoExtensions)ExtLoad.LoadExtensions();
+            SelectTab(Tabs.TabCount - 1);
         }
 
         private async void OLCheck()
@@ -150,7 +155,31 @@ namespace WebBrowserCS
 
         private void SelectTab(int tabIndex)
         {
-            Tabs.SelectedIndex = tabIndex;
+            SelectedTab = tabIndex;
+            if (SelTabOld >= Tabs.TabCount || SelTabOld < 0) SelTabOld = Tabs.TabCount - 1;
+            if (SelectedTab >= Tabs.TabCount || SelectedTab < 0) SelectedTab = Tabs.TabCount - 1;
+            if (SelTabOld >= 0)
+            {
+                TabPage page = Tabs.TabPages[SelTabOld];
+                int ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == page);
+                if (ExtIndex != -1)
+                {
+                    IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
+                    if (TheExt is ITab TheTab) TheTab.OnTabUnloaded();
+                }
+                page = Tabs.TabPages[SelectedTab];
+                ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == page);
+                if (ExtIndex != -1)
+                {
+                    IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
+                    if (TheExt is ITab TheTab)
+                    {
+                        TheTab.OnTabLoaded();
+                        TheTab.OnResize(page.ClientSize.Width, page.ClientSize.Height);
+                    }
+                }
+                SelTabOld = SelectedTab;
+            }
         }
 
         private void CloseTab(Control caller)
@@ -161,24 +190,47 @@ namespace WebBrowserCS
                 {
                     if (c == caller || c.Contains(caller))
                     {
+                        int ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == c);
+                        if (ExtIndex != -1)
+                        {
+                            IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
+                            if (TheExt is ITab TheTab)
+                            {
+                                TheTab.OnTabUnloaded();
+                                TheTab.OnTabClosing();
+                            }
+                            ExtensionTabs.RemoveAt(ExtIndex);
+                        }
                         Tabs.TabPages.Remove(c);
-                        SelectTab(Tabs.Controls.Count - 2);
-                        OpenTabsLabel.Text = (Tabs.Controls.Count).ToString() + " tabs open";
+                        if (c != caller) caller.Dispose();
                         c.Dispose();
-                        caller.Dispose();
-                        break;
+                        OpenTabsLabel.Text = (Tabs.TabCount).ToString() + " tabs open";
                     }
                 }
             }
             else //erase the selected tab
             {
                 if (Tabs.SelectedIndex < Tabs.TabCount - 1)
+                {
+                    TabPage c = Tabs.SelectedTab;
+                    int ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == c);
+                    if (ExtIndex != -1)
+                    {
+                        IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
+                        if (TheExt is ITab TheTab)
+                        {
+                            TheTab.OnTabUnloaded();
+                            TheTab.OnTabClosing();
+                        }
+                        ExtensionTabs.RemoveAt(ExtIndex);
+                    }
                     Tabs.TabPages.Remove(Tabs.SelectedTab);
+                    c.Dispose();
+                   }
                 else
                 {
                     MessageBox.Show("you can't do that");
                 }
-                Tabs.SelectedIndex = Tabs.TabCount - 2;
                 OpenTabsLabel.Text = (Tabs.TabCount - 1).ToString() + " tabs open";
             }
         }
@@ -210,11 +262,12 @@ namespace WebBrowserCS
             AvailTabs.Add(new string[] { ext.Text, "NewUserTab", args[1] });
         }
 
-        public void ProcessWindow(string Name, string Tag, string[] args)
+        public void ProcessWindow(string Name, string Tag, string[] args, bool isNew = false)
         {
             ToolStripMenuItem ext = new ToolStripMenuItem { Text = Name, Tag = Tag };
             newWindowToolStripMenuItem.DropDownItems.Add(ext);
-            ext.Click += Ext_Click_New;
+            if (isNew) ext.Click += Ext_Click_New;
+            else ext.Click += Ext_Click;
         }
 
         private void Ext_Click(object sender, EventArgs e)
@@ -241,41 +294,45 @@ namespace WebBrowserCS
             ExtLoad.LaunchExtension(tag, true, home);
         }
 
-        public void LoadTabOld(UserControl tab, string name)
+        public void LoadTabOld(UserControl tab, string[] args, string name)
         {
             Panel myTabPage = new Panel();
             string title = name + " " + (Tabs.Controls.Count + 1).ToString();
             AddTab(myTabPage, null);
             myTabPage.Text = title;
             myTabPage.Tag = title;
+            DummyExtension extension = new DummyExtension { Name = name, Title = name, DllName = args[0], ClassName = args[1] };
+            ExtensionTabs.Add(new ExtensionTab { HostCtrl = myTabPage, Extension = extension});
             myTabPage.Controls.Add(tab);
             tab.Dock = DockStyle.Fill;
         }
 
         public void LoadTab(IntPtr tab, IExtension TheExt)
         {
-            Panel myTabPage = new Panel();
-            SetParent(tab, myTabPage.Handle);
-            string title = TheExt.Name + " " + (Tabs.Controls.Count + 1).ToString();
-            myTabPage.Tag = title;
-            myTabPage.Text = title;
-            myTabPage.Resize += (sender, e) =>
+            if (TheExt is ITab TheTab)
             {
-                ((ITab)TheExt).OnResize(
-                    myTabPage.ClientSize.Width,
-                    myTabPage.ClientSize.Height
-                );
-            };
-            ((ITab)TheExt).TitleChanged += TabTitle =>
+                Panel myTabPage = new Panel();
+                SetParent(tab, myTabPage.Handle);
+                string title = TheExt.Name + " " + (Tabs.TabPages.Count + 1).ToString();
+                ExtensionTabs.Add(new ExtensionTab { HostCtrl = myTabPage, Extension = TheExt });
+                myTabPage.Tag = title;
+                myTabPage.Text = title;
+                myTabPage.Resize += (sender, e) =>
+                {
+                    TheTab.OnResize(
+                        myTabPage.ClientSize.Width,
+                        myTabPage.ClientSize.Height
+                    );
+                };
+                TheTab.TitleChanged += TabTitle => { ChangeTitle(TabTitle, myTabPage); };
+                TheTab.FaviconChanged += TabFavicon => { ChangeFavicon(TabFavicon, myTabPage, true); };
+                TheTab.OnResize(myTabPage.ClientSize.Width, myTabPage.ClientSize.Height);
+                AddTab(myTabPage, null);
+            }
+            if (TheExt is IHistory ExtHistory)
             {
-                ChangeTitle(TabTitle, myTabPage);
-            };
-            ((ITab)TheExt).FaviconChanged += TabFavicon =>
-            {
-                ChangeFavicon(TabFavicon, myTabPage, true);
-            };
-            ((ITab)TheExt).OnResize(myTabPage.ClientSize.Width, myTabPage.ClientSize.Height);
-            AddTab(myTabPage, null);
+                ExtHistory.HistoryNewEntry += HistoryEntry => { ExtLoad.AddHistory(HistoryEntry, TheExt); };
+            }
         }
 
         private void Tabs_MouseClick(object sender, MouseEventArgs e)
@@ -335,10 +392,7 @@ namespace WebBrowserCS
                 caller.Invoke(new Action(() => ChangeTitle(title, caller)));
                 return;
             }
-
             caller.Text = title;
-
-            int index = -1;
 
             for (int i = 0; i < Tabs.TabPages.Count; i++)
             {
@@ -362,17 +416,26 @@ namespace WebBrowserCS
 
         public void ChangeFavicon(string url, Control caller, bool update)
         {
-            /*if (caller.Parent.InvokeRequired)
+            if (caller.InvokeRequired)
             {
-                Action safeWrite = delegate { ChangeFavicon(url, caller, update); };
-                caller.Parent.Invoke(safeWrite);
+                caller.Invoke(new Action(() => ChangeFavicon(url, caller, update)));
+                return;
             }
-            else
+            int index = -1;
+            for (int i = 0; i < Tabs.TabCount; i++)
             {
-                if(url.Length > 0)
-                    TabSelectors[SelectedTab].setFavicon(url);
+                if (Tabs.TabPages[i] == caller || Tabs.TabPages[i].Contains(caller))
+                {
+                    index = i;
+                    break;
+                }
+            }/*
+            if (index >= 0)
+            {
+                if (url.Length > 0)
+                    Tabs[index].Tab.setFavicon(url);
                 else
-                    TabSelectors[SelectedTab].clearFavicon();
+                    Tabs[index].Tab.clearFavicon();
             }*/
         }
 
@@ -597,6 +660,8 @@ namespace WebBrowserCS
             IEWindow NewIE = new IEWindow();
             NewIE.OpenIE();
         }
+
+        private void Tabs_TabIndexChanged(object sender, EventArgs e) => SelectTab(Tabs.SelectedIndex);
 
         private void HistoryToolStripMenuItem_Click(object sender, EventArgs e)
         {

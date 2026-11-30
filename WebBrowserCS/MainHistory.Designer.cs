@@ -30,6 +30,7 @@ namespace WebBrowserCS
         private void InitializeComponent()
         {
             this.components = new System.ComponentModel.Container();
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainHistory));
             this.listView1 = new System.Windows.Forms.ListView();
             this.TimeHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.URLHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -166,7 +167,7 @@ namespace WebBrowserCS
             // deleteEntryToolStripMenuItem
             // 
             this.deleteEntryToolStripMenuItem.Name = "deleteEntryToolStripMenuItem";
-            this.deleteEntryToolStripMenuItem.Size = new System.Drawing.Size(165, 22);
+            this.deleteEntryToolStripMenuItem.Size = new System.Drawing.Size(159, 22);
             this.deleteEntryToolStripMenuItem.Text = "Delete Entry";
             this.deleteEntryToolStripMenuItem.Click += new System.EventHandler(this.EraseHistoryElem);
             // 
@@ -190,6 +191,7 @@ namespace WebBrowserCS
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.tableLayoutPanel1);
+            this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "MainHistory";
             this.Text = "Browser history";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainHistory_FormClosing);

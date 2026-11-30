@@ -34,21 +34,21 @@ namespace WebBrowserCS
         public void info(string s)
         {
             string[] row = { s };
-            var listViewItem = listView1.Items.Add("Info:");
+            var listViewItem = LogList.Items.Add("Info:");
             listViewItem.SubItems.AddRange(row);
             listViewItem.BackColor = Color.Aqua;
         }
         public void warn(string s)
         {
             string[] row = { s };
-            var listViewItem = listView1.Items.Add("Warn:");
+            var listViewItem = LogList.Items.Add("Warn:");
             listViewItem.SubItems.AddRange(row);
             listViewItem.BackColor = Color.Orange;
         }
         public void error(string s)
         {
             string[] row = { s };
-            var listViewItem = listView1.Items.Add("ERROR:");
+            var listViewItem = LogList.Items.Add("ERROR:");
             listViewItem.SubItems.AddRange(row);
             listViewItem.BackColor = Color.Red;
             listViewItem.ForeColor = Color.White;
@@ -62,7 +62,7 @@ namespace WebBrowserCS
                 + "Error Code: " + error + Environment.NewLine
                 + "Description: " + text;
             string[] line = { text, errorText };
-            var listViewItem = listView1.Items.Add("Script Error");
+            var listViewItem = LogList.Items.Add("Script Error");
             listViewItem.SubItems.AddRange(line);
             listViewItem.BackColor = Color.Red;
             listViewItem.ForeColor = Color.White;
@@ -70,13 +70,13 @@ namespace WebBrowserCS
         public void LogNaviChange(string page)
         {
             string[] line = { page };
-            var listViewItem = listView1.Items.Add("Navigated");
+            var listViewItem = LogList.Items.Add("Navigated");
             listViewItem.SubItems.AddRange(line);
         }
         public void GetText(string desc, string text)
         {
             string[] row = { text };
-            var listViewItem = listView1.Items.Add(desc);
+            var listViewItem = LogList.Items.Add(desc);
             listViewItem.SubItems.AddRange(row);
         }
 
@@ -96,29 +96,30 @@ namespace WebBrowserCS
             }
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void Clear_Click(object sender, EventArgs e)
         {
-            listView1.Items.Clear();
+            LogList.Items.Clear();
         }
-        private void listView1_KeyUp(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) GetItem(); }
-        private void listView1_DoubleClick(object sender, EventArgs e) => GetItem();
+        private void LogList_KeyUp(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) GetItem(); }
+        private void LogList_DoubleClick(object sender, EventArgs e) => GetItem();
+        private void LogList_Click(object sender, EventArgs e) => ClearTextBox();
         private void GetItem()
         {
             if (!ScrErrorPanel.Controls.Contains(textBox1))
             {
-                if (listView1.SelectedItems.Count > 0)
+                if (LogList.SelectedItems.Count > 0)
                 {
-                    ScrErrorPanel.SetColumnSpan(listView1, 2);
+                    ScrErrorPanel.SetColumnSpan(LogList, 2);
                     ScrErrorPanel.Controls.Add(textBox1, 2, 0);
                     textBox1.Multiline = true;
                     textBox1.Dock = DockStyle.Fill;
-                    textBox1.Text = listView1.SelectedItems[0].SubItems[listView1.SelectedItems[0].SubItems.Count - 1].Text;
+                    textBox1.Text = LogList.SelectedItems[0].SubItems[LogList.SelectedItems[0].SubItems.Count - 1].Text;
                 }
             }
             else
             {
                 ScrErrorPanel.Controls.Remove(textBox1);
-                ScrErrorPanel.SetColumnSpan(listView1, 3);
+                ScrErrorPanel.SetColumnSpan(LogList, 3);
             }
         }
 
@@ -132,6 +133,25 @@ namespace WebBrowserCS
         {
             if (webview != null) webview.SetCLogState(disableJS.Checked);
             if (standalone != null) standalone.SetCLogState(disableJS.Checked);
+        }
+
+        private void ClearTextBox()
+        {
+            if (ScrErrorPanel.Controls.Contains(textBox1))
+            {
+                ScrErrorPanel.Controls.Remove(textBox1);
+                ScrErrorPanel.SetColumnSpan(LogList, 3);
+            }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (keyData == Keys.Escape)
+            {
+                ClearTextBox();
+                return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }
