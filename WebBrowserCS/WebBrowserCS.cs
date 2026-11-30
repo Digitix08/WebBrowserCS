@@ -23,7 +23,6 @@ namespace WebBrowserCS
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
-        int OpenTabs = 0;
         int OpenTabs = 0, pos = 0, SelectedTab = 0, SelTabOld = -1;
         IGNetworkHandler igNet = new IGNetworkHandler();
         ExtensionLoader ExtLoadOld;
