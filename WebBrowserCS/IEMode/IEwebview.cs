@@ -177,9 +177,9 @@ namespace WebBrowserCS
 
         private void WebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
         {
-            if (toolStripProgressBar1.Style != ProgressBarStyle.Blocks)
+            if (toolStripProgressBar1.Style != ProgressBarStyle.Continuous)
             {
-                toolStripProgressBar1.Style = ProgressBarStyle.Blocks;
+                toolStripProgressBar1.Style = ProgressBarStyle.Continuous;
                 toolStripProgressBar1.Value = 100;
             }
             string title = String.Concat(webBrowser1.Url.ToString());
@@ -197,21 +197,19 @@ namespace WebBrowserCS
             {
                 Uri url = webBrowser1.Url;
                 string favicon = null;
-                mshtml.HTMLDocument document = webBrowser1.Document.DomDocument as mshtml.HTMLDocument;
-                if (document != null)
+                if (webBrowser1.Document.DomDocument is mshtml.HTMLDocument document)
                 {
-                    mshtml.IHTMLElementCollection linkTags = document.getElementsByTagName("link");
+                    IHTMLElementCollection linkTags = document.getElementsByTagName("link");
                     foreach (object obj in linkTags)
                     {
-                        mshtml.HTMLLinkElement link = obj as mshtml.HTMLLinkElement;
-                        if (link != null)
+                        if (obj is HTMLLinkElement link)
                         {
                             if (!String.IsNullOrEmpty(link.rel) && !String.IsNullOrEmpty(link.href) &&
                                 link.rel.Equals("shortcut icon", StringComparison.CurrentCultureIgnoreCase))
                             {
                                 //TODO: Bug - Can't handle relative favicon URL's
                                 favicon = link.href;
-                                if(!favicon.Contains("://"))favicon = String.Format("{0}://{1}/{2}", url.Scheme, url.Host, favicon);
+                                if (!favicon.Contains("://")) favicon = String.Format("{0}://{1}/{2}", url.Scheme, url.Host, favicon);
                             }
                         }
                     }
@@ -291,7 +289,7 @@ namespace WebBrowserCS
             if (e.CurrentProgress > 0 && e.MaximumProgress > 0 && e.CurrentProgress <= e.MaximumProgress)
             {
                 long progress = 100 / (e.MaximumProgress / e.CurrentProgress);
-                if (progress >= 1) toolStripProgressBar1.Style = ProgressBarStyle.Blocks;
+                if (progress >= 1) toolStripProgressBar1.Style = ProgressBarStyle.Continuous;
                 toolStripProgressBar1.Value = System.Convert.ToInt32(progress);
                 if (status.Text != "Loading Scripts")
                     status.Text = "Downloading...";

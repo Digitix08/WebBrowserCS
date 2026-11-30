@@ -30,8 +30,8 @@ namespace WebBrowserCS.Extensions
         private void InitializeComponent()
         {
             this.LogLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
-            this.clearLogs = new System.Windows.Forms.Button();
-            this.logList = new System.Windows.Forms.ListView();
+            this.Clear = new System.Windows.Forms.Button();
+            this.LogList = new System.Windows.Forms.ListView();
             this.Type = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.Desc = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.LogLayoutPanel.SuspendLayout();
@@ -42,8 +42,8 @@ namespace WebBrowserCS.Extensions
             this.LogLayoutPanel.ColumnCount = 2;
             this.LogLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
             this.LogLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.LogLayoutPanel.Controls.Add(this.clearLogs, 0, 2);
-            this.LogLayoutPanel.Controls.Add(this.logList, 0, 1);
+            this.LogLayoutPanel.Controls.Add(this.Clear, 0, 2);
+            this.LogLayoutPanel.Controls.Add(this.LogList, 0, 1);
             this.LogLayoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.LogLayoutPanel.Location = new System.Drawing.Point(0, 0);
             this.LogLayoutPanel.Name = "LogLayoutPanel";
@@ -54,33 +54,34 @@ namespace WebBrowserCS.Extensions
             this.LogLayoutPanel.Size = new System.Drawing.Size(553, 355);
             this.LogLayoutPanel.TabIndex = 4;
             // 
-            // clearLogs
+            // Clear
             // 
-            this.clearLogs.Location = new System.Drawing.Point(3, 328);
-            this.clearLogs.Name = "clearLogs";
-            this.clearLogs.Size = new System.Drawing.Size(75, 23);
-            this.clearLogs.TabIndex = 2;
-            this.clearLogs.Text = "Clear";
-            this.clearLogs.UseVisualStyleBackColor = true;
-            this.clearLogs.Click += new System.EventHandler(this.clearLogs_Click);
+            this.Clear.Location = new System.Drawing.Point(3, 328);
+            this.Clear.Name = "Clear";
+            this.Clear.Size = new System.Drawing.Size(75, 23);
+            this.Clear.TabIndex = 2;
+            this.Clear.Text = "Clear";
+            this.Clear.UseVisualStyleBackColor = true;
+            this.Clear.Click += new System.EventHandler(this.Clear_Click);
             // 
-            // logList
+            // LogList
             // 
-            this.logList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.LogList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.Type,
             this.Desc});
-            this.LogLayoutPanel.SetColumnSpan(this.logList, 2);
-            this.logList.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.logList.FullRowSelect = true;
-            this.logList.HideSelection = false;
-            this.logList.Location = new System.Drawing.Point(3, 23);
-            this.logList.Name = "logList";
-            this.logList.Size = new System.Drawing.Size(547, 299);
-            this.logList.TabIndex = 3;
-            this.logList.UseCompatibleStateImageBehavior = false;
-            this.logList.View = System.Windows.Forms.View.Details;
-            this.logList.DoubleClick += new System.EventHandler(this.logList_DoubleClick);
-            this.logList.KeyUp += new System.Windows.Forms.KeyEventHandler(this.logList_KeyUp);
+            this.LogLayoutPanel.SetColumnSpan(this.LogList, 2);
+            this.LogList.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LogList.FullRowSelect = true;
+            this.LogList.HideSelection = false;
+            this.LogList.Location = new System.Drawing.Point(3, 23);
+            this.LogList.Name = "LogList";
+            this.LogList.Size = new System.Drawing.Size(547, 299);
+            this.LogList.TabIndex = 3;
+            this.LogList.UseCompatibleStateImageBehavior = false;
+            this.LogList.View = System.Windows.Forms.View.Details;
+            this.LogList.Click += new System.EventHandler(this.LogList_Click);
+            this.LogList.DoubleClick += new System.EventHandler(this.LogList_DoubleClick);
+            this.LogList.KeyUp += new System.Windows.Forms.KeyEventHandler(this.LogList_KeyUp);
             // 
             // Type
             // 
@@ -98,9 +99,11 @@ namespace WebBrowserCS.Extensions
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(553, 355);
             this.Controls.Add(this.LogLayoutPanel);
+            this.KeyPreview = true;
             this.Name = "EXTLogger";
             this.Text = "EXTLogger";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.SCRErrorIE_FormClosing);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.EXTLogger_KeyDown);
             this.LogLayoutPanel.ResumeLayout(false);
             this.ResumeLayout(false);
 
@@ -109,8 +112,8 @@ namespace WebBrowserCS.Extensions
         #endregion
 
         private System.Windows.Forms.TableLayoutPanel LogLayoutPanel;
-        private System.Windows.Forms.Button clearLogs;
-        private System.Windows.Forms.ListView logList;
+        private System.Windows.Forms.Button Clear;
+        private System.Windows.Forms.ListView LogList;
         private System.Windows.Forms.ColumnHeader Type;
         private System.Windows.Forms.ColumnHeader Desc;
     }

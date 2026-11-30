@@ -405,5 +405,13 @@ namespace WebBrowserCS
             }
             ((PictureBox)sender).Image = pic;
         }
+
+        private void IEWindow_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyData == Keys.F12)
+            {
+                errForm.Show();
+            }
+        }
     }
 }

@@ -30,8 +30,8 @@ namespace WebBrowserCS
         private void InitializeComponent()
         {
             this.ScrErrorPanel = new System.Windows.Forms.TableLayoutPanel();
-            this.button1 = new System.Windows.Forms.Button();
-            this.listView1 = new System.Windows.Forms.ListView();
+            this.Clear = new System.Windows.Forms.Button();
+            this.LogList = new System.Windows.Forms.ListView();
             this.Type = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.Desc = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.disableErrorLog = new System.Windows.Forms.CheckBox();
@@ -42,53 +42,51 @@ namespace WebBrowserCS
             // ScrErrorPanel
             // 
             this.ScrErrorPanel.ColumnCount = 3;
-            this.ScrErrorPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 133F));
-            this.ScrErrorPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 200F));
+            this.ScrErrorPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
+            this.ScrErrorPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 150F));
             this.ScrErrorPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.ScrErrorPanel.Controls.Add(this.button1, 0, 1);
-            this.ScrErrorPanel.Controls.Add(this.listView1, 0, 0);
+            this.ScrErrorPanel.Controls.Add(this.Clear, 0, 1);
+            this.ScrErrorPanel.Controls.Add(this.LogList, 0, 0);
             this.ScrErrorPanel.Controls.Add(this.disableErrorLog, 2, 1);
             this.ScrErrorPanel.Controls.Add(this.disableJS, 1, 1);
             this.ScrErrorPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             this.ScrErrorPanel.Location = new System.Drawing.Point(0, 0);
-            this.ScrErrorPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.ScrErrorPanel.Name = "ScrErrorPanel";
             this.ScrErrorPanel.RowCount = 2;
             this.ScrErrorPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.ScrErrorPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 37F));
-            this.ScrErrorPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 25F));
-            this.ScrErrorPanel.Size = new System.Drawing.Size(772, 335);
+            this.ScrErrorPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.ScrErrorPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.ScrErrorPanel.Size = new System.Drawing.Size(579, 272);
             this.ScrErrorPanel.TabIndex = 2;
             // 
-            // button1
+            // Clear
             // 
-            this.button1.Location = new System.Drawing.Point(4, 302);
-            this.button1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(100, 28);
-            this.button1.TabIndex = 2;
-            this.button1.Text = "Clear";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.Clear.Location = new System.Drawing.Point(3, 245);
+            this.Clear.Name = "Clear";
+            this.Clear.Size = new System.Drawing.Size(75, 23);
+            this.Clear.TabIndex = 2;
+            this.Clear.Text = "Clear";
+            this.Clear.UseVisualStyleBackColor = true;
+            this.Clear.Click += new System.EventHandler(this.Clear_Click);
             // 
-            // listView1
+            // LogList
             // 
-            this.listView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.LogList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.Type,
             this.Desc});
-            this.ScrErrorPanel.SetColumnSpan(this.listView1, 3);
-            this.listView1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listView1.FullRowSelect = true;
-            this.listView1.HideSelection = false;
-            this.listView1.Location = new System.Drawing.Point(4, 4);
-            this.listView1.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            this.listView1.Name = "listView1";
-            this.listView1.Size = new System.Drawing.Size(764, 290);
-            this.listView1.TabIndex = 3;
-            this.listView1.UseCompatibleStateImageBehavior = false;
-            this.listView1.View = System.Windows.Forms.View.Details;
-            this.listView1.DoubleClick += new System.EventHandler(this.listView1_DoubleClick);
-            this.listView1.KeyUp += new System.Windows.Forms.KeyEventHandler(this.listView1_KeyUp);
+            this.ScrErrorPanel.SetColumnSpan(this.LogList, 3);
+            this.LogList.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.LogList.FullRowSelect = true;
+            this.LogList.HideSelection = false;
+            this.LogList.Location = new System.Drawing.Point(3, 3);
+            this.LogList.Name = "LogList";
+            this.LogList.Size = new System.Drawing.Size(573, 236);
+            this.LogList.TabIndex = 3;
+            this.LogList.UseCompatibleStateImageBehavior = false;
+            this.LogList.View = System.Windows.Forms.View.Details;
+            this.LogList.Click += new System.EventHandler(this.LogList_Click);
+            this.LogList.DoubleClick += new System.EventHandler(this.LogList_DoubleClick);
+            this.LogList.KeyUp += new System.Windows.Forms.KeyEventHandler(this.LogList_KeyUp);
             // 
             // Type
             // 
@@ -103,10 +101,9 @@ namespace WebBrowserCS
             // disableErrorLog
             // 
             this.disableErrorLog.AutoSize = true;
-            this.disableErrorLog.Location = new System.Drawing.Point(337, 302);
-            this.disableErrorLog.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.disableErrorLog.Location = new System.Drawing.Point(253, 245);
             this.disableErrorLog.Name = "disableErrorLog";
-            this.disableErrorLog.Size = new System.Drawing.Size(205, 21);
+            this.disableErrorLog.Size = new System.Drawing.Size(156, 17);
             this.disableErrorLog.TabIndex = 5;
             this.disableErrorLog.Text = "Disable console.log redirect";
             this.disableErrorLog.UseVisualStyleBackColor = true;
@@ -115,10 +112,9 @@ namespace WebBrowserCS
             // disableJS
             // 
             this.disableJS.AutoSize = true;
-            this.disableJS.Location = new System.Drawing.Point(137, 302);
-            this.disableJS.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.disableJS.Location = new System.Drawing.Point(103, 245);
             this.disableJS.Name = "disableJS";
-            this.disableJS.Size = new System.Drawing.Size(140, 21);
+            this.disableJS.Size = new System.Drawing.Size(106, 17);
             this.disableJS.TabIndex = 4;
             this.disableJS.Text = "Disable JS Errors";
             this.disableJS.UseVisualStyleBackColor = true;
@@ -126,12 +122,11 @@ namespace WebBrowserCS
             // 
             // SCRErrorIEControl
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
+            this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.Controls.Add(this.ScrErrorPanel);
-            this.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.Name = "SCRErrorIEControl";
-            this.Size = new System.Drawing.Size(772, 335);
+            this.Size = new System.Drawing.Size(579, 272);
             this.ScrErrorPanel.ResumeLayout(false);
             this.ScrErrorPanel.PerformLayout();
             this.ResumeLayout(false);
@@ -141,8 +136,8 @@ namespace WebBrowserCS
         #endregion
 
         private System.Windows.Forms.TableLayoutPanel ScrErrorPanel;
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.ListView listView1;
+        private System.Windows.Forms.Button Clear;
+        private System.Windows.Forms.ListView LogList;
         private System.Windows.Forms.ColumnHeader Type;
         private System.Windows.Forms.ColumnHeader Desc;
         private System.Windows.Forms.CheckBox disableJS;

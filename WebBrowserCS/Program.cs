@@ -33,7 +33,7 @@ namespace WebBrowserCS
                 return null;
             };
             StartArgs = CMDArgs;
-            Application.EnableVisualStyles();
+            //Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new BrowserCS());
         }
