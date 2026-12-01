@@ -23,7 +23,7 @@ namespace WebBrowserCS.Extensions
         public void Log(string message) { loader.LogExtension(message); }
 
         public void AddToHistory(HistoryEntry entry) {
-            //add history
+            loader.AddHistory(entry);
         }
 
         public void RegisterCommand(ExtensionCommand command) { }
@@ -171,6 +171,21 @@ namespace WebBrowserCS.Extensions
                 + "Stack Trace:" + Environment.NewLine
                 + stacktrace + Environment.NewLine;
             Host.ExtLog.error(msg);
+        }
+        public void AddHistory(HistoryEntry entry)
+        {
+            string url = entry.Url;
+            string time = entry.Time;
+            string title = url;
+            DateTime dateTime;
+            if (!String.IsNullOrEmpty(entry.Title)) title = entry.Title;
+
+            if (!DateTime.TryParse(time, out dateTime))
+            {
+                dateTime = DateTime.Now;
+            }
+
+            Host.AppendHistory(url, dateTime, new Control { Name = "IGExtension" });
         }
     }
 }

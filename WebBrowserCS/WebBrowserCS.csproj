@@ -378,7 +378,6 @@
     <None Include="Scr.png" />
     <None Include="Scr.ico" />
     <None Include="SCRError.ico" />
-    <None Include="Resources\Program.ico" />
     <None Include="Resources\loading.png" />
     <None Include="Resources\gloob.png" />
     <None Include="Resources\TabbedWindow.png" />
