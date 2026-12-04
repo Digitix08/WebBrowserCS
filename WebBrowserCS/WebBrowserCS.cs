@@ -310,29 +310,31 @@ namespace WebBrowserCS
 
         public void LoadTab(IntPtr tab, IExtension TheExt)
         {
-            Panel myTabPage = new Panel();
-            SetParent(tab, myTabPage.Handle);
-            string title = TheExt.Name + " " + (Tabs.Count + 1).ToString();
-            Tab myTabSelector = createTabBtn(title, title);
-            AddTab(myTabPage, myTabSelector);
-            myTabPage.Tag = title;
-            myTabPage.Text = title;
-            myTabPage.Resize += (sender, e) =>
+            if (TheExt is ITab)
             {
-                ((ITab)TheExt).OnResize(
-                    myTabPage.ClientSize.Width,
-                    myTabPage.ClientSize.Height
-                );
-            };
-            ((ITab)TheExt).TitleChanged += TabTitle =>
+                ITab TheTab = (ITab)TheExt;
+                Panel myTabPage = new Panel();
+                SetParent(tab, myTabPage.Handle);
+                string title = TheExt.Name + " " + (Tabs.Count + 1).ToString();
+                Tab myTabSelector = createTabBtn(title, title);
+                AddTab(myTabPage, myTabSelector);
+                myTabPage.Tag = title;
+                myTabPage.Text = title;
+                myTabPage.Resize += (sender, e) =>
+                {
+                    TheTab.OnResize(
+                        myTabPage.ClientSize.Width,
+                        myTabPage.ClientSize.Height
+                    );
+                };
+                TheTab.TitleChanged += TabTitle => { ChangeTitle(TabTitle, myTabPage); };
+                TheTab.FaviconChanged += TabFavicon => { ChangeFavicon(TabFavicon, myTabPage, true); };
+                TheTab.OnResize(myTabPage.ClientSize.Width, myTabPage.ClientSize.Height);
+            }
+            if (TheExt is IHistory)
             {
-                ChangeTitle(TabTitle, myTabPage);
-            };
-            ((ITab)TheExt).FaviconChanged += TabFavicon =>
-            {
-                ChangeFavicon(TabFavicon, myTabPage, true);
-            };
-            ((ITab)TheExt).OnResize(myTabPage.ClientSize.Width,myTabPage.ClientSize.Height);
+                ((IHistory)TheExt).HistoryNewEntry += HistoryEntry => { ExtLoad.AddHistory(HistoryEntry, TheExt); };
+            }
         }
 
         internal void NewIETab(string url, Panel tab)

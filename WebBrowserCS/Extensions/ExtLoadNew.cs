@@ -22,11 +22,9 @@ namespace WebBrowserCS.Extensions
 
         public void Log(string message) { loader.LogExtension(message); }
 
-        public void AddToHistory(HistoryEntry entry) {
-            loader.AddHistory(entry);
-        }
-
         public void RegisterCommand(ExtensionCommand command) { }
+
+        public IEnumerable<HistoryEntry> GetHistory() { return null; }
     }
 
     class ExtensionLoaderNew
@@ -106,11 +104,11 @@ namespace WebBrowserCS.Extensions
                             }
                             catch (Exception ex)
                             {
-                                if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { MessageBox.Show("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + path, "Invalid extension runtime version. 32 bit extensions need the anycpu build!"); }
-                                else MessageBox.Show("Undocumented exception has happened:" + Environment.NewLine + ex.GetType().FullName + ":" + Environment.NewLine + "\"" + ex.Message + "\"" + Environment.NewLine + "Please report this exception to the WBCS team");
+                                if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { LogExtError("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Details:" + Environment.NewLine + path + Environment.NewLine + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                                else { LogExtError(ex.Message, ex.StackTrace, ex.Source, ex.HResult.ToString()); }
                             }
                         }
-                        else { MessageBox.Show("The file " + path + " does not exist"); }
+                        else { ErrorExtension("The file " + path + " does not exist"); }
                     }
                     line = extens.ReadLine();
                 }
@@ -142,7 +140,7 @@ namespace WebBrowserCS.Extensions
                 }
                 else if (!(TheExt is ITab) && isTab)
                 {
-                    MessageBox.Show("The extension you are using does not support tabs." + Environment.NewLine + "Details: " + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name, "Invalid extension call mode");
+                    ErrorExtension("The extension you are using does not support tabs." + Environment.NewLine + "Details: " + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name);
                 }
                 else if(TheExt is IWindow)
                 {
@@ -153,8 +151,8 @@ namespace WebBrowserCS.Extensions
                     }
                     catch (Exception ex)
                     {
-                        if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { MessageBox.Show("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name, "Invalid extension runtime version. 32 bit extensions need the anycpu build!"); }
-                        if (ex is System.ArgumentNullException) { MessageBox.Show("The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name, "Invalid extension call mode"); }
+                        if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { LogExtError("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name + Environment.NewLine + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                        if (ex is System.ArgumentNullException) { LogExtError("The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name + Environment.NewLine + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
                     }
                 }
             }
@@ -163,6 +161,10 @@ namespace WebBrowserCS.Extensions
         {
             Host.ExtLog.log(message);
         }
+        public void ErrorExtension(string message)
+        {
+            Host.ExtLog.error(message);
+        }
         public void LogExtError(string message, string stacktrace, string source, string hresult)
         {
             string msg = "Exception in Extension!" + Environment.NewLine
@@ -170,10 +172,11 @@ namespace WebBrowserCS.Extensions
                 + "HRESULT: " + hresult + Environment.NewLine
                 + "Stack Trace:" + Environment.NewLine
                 + stacktrace + Environment.NewLine;
-            Host.ExtLog.error(msg);
+            ErrorExtension(msg);
         }
-        public void AddHistory(HistoryEntry entry)
+        public void AddHistory(HistoryEntry entry, IExtension extens)
         {
+            Control TheExt = new Control() { Name = extens.Name, Tag = extens.Id };
             string url = entry.Url;
             string time = entry.Time;
             string title = url;
@@ -185,7 +188,7 @@ namespace WebBrowserCS.Extensions
                 dateTime = DateTime.Now;
             }
 
-            Host.AppendHistory(url, dateTime, new Control { Name = "IGExtension" });
+            Host.AppendHistory(url, dateTime, TheExt);
         }
     }
 }
