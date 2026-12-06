@@ -51,7 +51,7 @@ namespace WebBrowserCS.Extensions
                                 Host.ProcessWindow(Name, Tag, args);
                             }
                         }
-                        else MessageBox.Show("The file " + path + " does not exist");
+                        else ErrorExtension("The file " + path + " does not exist");
                     }
                     line = extens.ReadLine();
                 }
@@ -75,17 +75,17 @@ namespace WebBrowserCS.Extensions
                         c = Activator.CreateInstance(theType);
                         method = theType.GetMethod("init");
                         var tabRaw = method.Invoke(c, new object[] { @vars });
-                        if (tabRaw is UserControl)
+                        if (tabRaw is UserControl tab)
                         {
-                            UserControl tab = (UserControl)tabRaw;
-                            Host.LoadTabOld(tab, name);
+                            Host.LoadTabOld(tab, args, name);
                         }
-                        else MessageBox.Show("The call did not return the adequate contents for a tab", "Invalid value returned");
+                        else ErrorExtension("The call did not return the adequate contents for a tab");
                     }
                     catch (Exception ex)
                     {
-                        if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { MessageBox.Show("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name, "Invalid extension runtime version"); }
-                        if (ex is System.ArgumentNullException) { MessageBox.Show("The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name, "Invalid extension call mode"); }
+                        if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { ErrorExtension("Invalid extension runtime version: The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
+                        if (ex is System.ArgumentNullException) { ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
+                        else LogExtError(ex.Message, ex.StackTrace, ex.Source, ex.HResult.ToString());
                     }
                 else try
                     {
@@ -100,7 +100,26 @@ namespace WebBrowserCS.Extensions
                         if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { MessageBox.Show("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name, "Invalid extension runtime version"); }
                     }
             }
-            else MessageBox.Show("The file " + loc + "does not exist");
+            else ErrorExtension("The file " + loc + "does not exist");
+        }
+        public void LogExtension(string message)
+        {
+            Host.ExtLog.log(message);
+        }
+        public void ErrorExtension(string message)
+        {
+            Host.ExtLog.error(message);
+        }
+        public void LogExtError(string message, string stacktrace, string source, string hresult)
+        {
+            string nl = Environment.NewLine;
+            string msg = "Exception in Extension!" + nl
+                + "Message: " + message + nl
+                + "On: " + source + nl
+                + "HRESULT: " + hresult + nl
+                + "Stack Trace:" + nl
+                + stacktrace + nl;
+            ErrorExtension(msg);
         }
     }
 }

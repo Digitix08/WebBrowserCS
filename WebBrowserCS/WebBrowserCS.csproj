@@ -153,6 +153,7 @@
     <Compile Include="ChromiumMode\ChromeWebview.Designer.cs">
       <DependentUpon>ChromeWebview.cs</DependentUpon>
     </Compile>
+    <Compile Include="ChromiumMode\ChromiumMode.cs" />
     <Compile Include="ChromiumMode\IGLiveSpanHandler.cs" />
     <Compile Include="CtrlObj\tab.cs">
       <SubType>UserControl</SubType>
@@ -160,6 +161,8 @@
     <Compile Include="CtrlObj\tab.Designer.cs">
       <DependentUpon>tab.cs</DependentUpon>
     </Compile>
+    <Compile Include="CtrlObj\TabContent.cs" />
+    <Compile Include="Extensions\DummyExtension.cs" />
     <Compile Include="Extensions\ExtensionLoader.cs" />
     <Compile Include="Extensions\ExtLoadNew.cs" />
     <Compile Include="Extensions\EXTLogger.cs">

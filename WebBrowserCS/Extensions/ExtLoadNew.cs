@@ -120,12 +120,12 @@ namespace WebBrowserCS.Extensions
             if (extensions.Any(x => x.Id == tag.ToString()))
             {
                 IExtension TheExt = extensions.FirstOrDefault(x => x.Id == tag.ToString());
-                if (TheExt is ITab && isTab)
+                if (TheExt is ITab TheTab && isTab)
                 {
                     try
                     {
                         TheExt.Initialize(TheHost);
-                        ((ITab)TheExt).OnTabOpened();
+                        TheTab.OnTabOpened();
                         if (!(TheExt is IExtensionContent)) MessageBox.Show("extension doen not declare content!");
                         IExtensionContent handle = (IExtensionContent)TheExt;
                         IntPtr hwnd = handle.CreateContentHandle();
@@ -142,12 +142,12 @@ namespace WebBrowserCS.Extensions
                 {
                     ErrorExtension("The extension you are using does not support tabs." + Environment.NewLine + "Details: " + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + TheExt.Name);
                 }
-                else if(TheExt is IWindow)
+                else if(TheExt is IWindow TheWindow)
                 {
                     try
                     {
                         TheExt.Initialize(TheHost);
-                        ((IWindow)TheExt).OnWindowOpened();
+                        TheWindow.OnWindowOpened();
                     }
                     catch (Exception ex)
                     {

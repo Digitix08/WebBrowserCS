@@ -27,8 +27,6 @@ namespace WebBrowserCS
         {
         }
 
-
-
         public void OnAddressChanged(IWebBrowser chromiumWebBrowser, AddressChangedEventArgs addressChangedArgs)
         {
         }

@@ -197,21 +197,19 @@ namespace WebBrowserCS
             {
                 Uri url = webBrowser1.Url;
                 string favicon = null;
-                mshtml.HTMLDocument document = webBrowser1.Document.DomDocument as mshtml.HTMLDocument;
-                if (document != null)
+                if (webBrowser1.Document.DomDocument is mshtml.HTMLDocument document)
                 {
-                    mshtml.IHTMLElementCollection linkTags = document.getElementsByTagName("link");
+                    IHTMLElementCollection linkTags = document.getElementsByTagName("link");
                     foreach (object obj in linkTags)
                     {
-                        mshtml.HTMLLinkElement link = obj as mshtml.HTMLLinkElement;
-                        if (link != null)
+                        if (obj is HTMLLinkElement link)
                         {
                             if (!String.IsNullOrEmpty(link.rel) && !String.IsNullOrEmpty(link.href) &&
                                 link.rel.Equals("shortcut icon", StringComparison.CurrentCultureIgnoreCase))
                             {
                                 //TODO: Bug - Can't handle relative favicon URL's
                                 favicon = link.href;
-                                if(!favicon.Contains("://"))favicon = String.Format("{0}://{1}/{2}", url.Scheme, url.Host, favicon);
+                                if (!favicon.Contains("://")) favicon = String.Format("{0}://{1}/{2}", url.Scheme, url.Host, favicon);
                             }
                         }
                     }
