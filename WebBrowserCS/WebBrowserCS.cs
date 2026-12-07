@@ -96,7 +96,7 @@ namespace WebBrowserCS
 
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[0].Text, "NewIETab" });
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[1].Text, "NewChromiumTab" });
-            ExtLoad.LoadExtensions();
+            ExtLoad.LoadExtensions(); //add old for loader to load old extensions
             SelectTab(Tabs.Count - 1);
         }
 
@@ -289,11 +289,12 @@ namespace WebBrowserCS
             AvailTabs.Add(new string[] { ext.Text, "NewUserTab", args[1] });
         }
 
-        public void ProcessWindow(string Name, string Tag, string[] args)
+        public void ProcessWindow(string Name, string Tag, string[] args, bool isNew = false)
         {
             ToolStripMenuItem ext = new ToolStripMenuItem { Text = Name, Tag = Tag };
             newWindowToolStripMenuItem.DropDownItems.Add(ext);
-            ext.Click += Ext_Click_New;
+            if (isNew) ext.Click += Ext_Click_New;
+            else ext.Click += Ext_Click;
         }
 
         private void Ext_Click(object sender, EventArgs e)

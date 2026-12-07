@@ -82,7 +82,7 @@ namespace WebBrowserCS.Extensions
 
                                         if (ext is IWindow winExt)
                                         {
-                                            Host.ProcessWindow(ext.Name, ext.Id, args);
+                                            Host.ProcessWindow(ext.Name, ext.Id, args, true);
                                         }
 
                                         if (!(ext is ITab) && !(ext is IWindow))
