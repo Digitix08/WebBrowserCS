@@ -20,6 +20,8 @@ namespace WebBrowserCS
     {
         [DllImport("user32.dll")]
         public static extern int SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
+        [DllImport("user32.dll")] 
+        public static extern IntPtr GetParent(IntPtr hWnd);
 
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
@@ -165,9 +167,9 @@ namespace WebBrowserCS
                     IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
                     if (TheExt is ITab TheTab) TheTab.OnTabUnloaded();
                 }
+                tableLayoutPanel1.Controls.Remove(panel);
                 panel = Tabs[SelectedTab].Panel;
                 panel.Dock = DockStyle.Fill;
-                tableLayoutPanel1.Controls.Remove(tableLayoutPanel1.GetControlFromPosition(0, 2));
                 tableLayoutPanel1.Controls.Add(panel, 0, 2);
                 ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == panel);
                 if (ExtIndex != -1)
@@ -213,6 +215,7 @@ namespace WebBrowserCS
                             TheTab.OnTabUnloaded();
                             TheTab.OnTabClosing();
                         }
+                        ExtensionTabs.RemoveAt(ExtIndex);
                     }
                     Tabs[index].Tab.Dispose();
                     Tabs[index].Panel.Dispose();
@@ -237,12 +240,13 @@ namespace WebBrowserCS
                             TheTab.OnTabUnloaded();
                             TheTab.OnTabClosing();
                         }
+                        ExtensionTabs.RemoveAt(ExtIndex);
                     }
                     toErase.Tab.Dispose();
                     toErase.Panel.Dispose();
                     Tabs.Remove(toErase);
                     SelectedTab = Tabs.Count - 1;
-                    SelectTab(SelectedTab);
+                    if(SelectedTab >= 0) SelectTab(SelectedTab);
                     OpenTabsLabel.Text = (Tabs.Count).ToString() + " tabs open";
                 }
             }
@@ -437,17 +441,26 @@ namespace WebBrowserCS
 
         public void ChangeFavicon(string url, Control caller, bool update)
         {
-            if (caller.Parent.InvokeRequired)
+            if (caller.InvokeRequired)
             {
-                Action safeWrite = delegate { ChangeFavicon(url, caller, update); };
-                caller.Parent.Invoke(safeWrite);
+                caller.Invoke(new Action(() => ChangeFavicon(url, caller, update)));
+                return;
             }
-            else
+            int index = -1;
+            for (int i = 0; i < Tabs.Count; i++)
             {
-                if(url.Length > 0)
-                    Tabs[SelectedTab].Tab.setFavicon(url);
+                if (Tabs[i].Panel == caller || Tabs[i].Panel.Contains(caller))
+                {
+                    index = i;
+                    break;
+                }
+            }
+            if (index >= 0)
+            {
+                if (url.Length > 0)
+                    Tabs[index].Tab.setFavicon(url);
                 else
-                    Tabs[SelectedTab].Tab.clearFavicon();
+                    Tabs[index].Tab.clearFavicon();
             }
         }
 

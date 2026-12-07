@@ -72,6 +72,7 @@ namespace WebBrowserCS.Extensions
                                     {
                                         var ext = (IExtension)Activator.CreateInstance(type);
                                         extensions.Add(ext);
+                                        ext.OnLoaded();
 
                                         //detect features
                                         if (ext is ITab)
@@ -120,6 +121,10 @@ namespace WebBrowserCS.Extensions
             if (extensions.Any(x => x.Id == tag.ToString()))
             {
                 IExtension TheExt = extensions.FirstOrDefault(x => x.Id == tag.ToString());
+                if (TheExt != null)
+                {
+                    TheExt = (IExtension)Activator.CreateInstance(TheExt.GetType());//fixes some pretty nasty bugs
+                }
                 if (TheExt is ITab TheTab && isTab)
                 {
                     try
