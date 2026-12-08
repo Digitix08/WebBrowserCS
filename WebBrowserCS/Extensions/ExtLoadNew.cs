@@ -152,6 +152,8 @@ namespace WebBrowserCS.Extensions
                     try
                     {
                         TheExt.Initialize(TheHost);
+                        if(TheExt is IHistory TheHist)
+                            TheHist.HistoryNewEntry += HistoryEntry => { AddHistory(HistoryEntry, TheExt); };
                         TheWindow.OnWindowOpened();
                     }
                     catch (Exception ex)
@@ -162,6 +164,7 @@ namespace WebBrowserCS.Extensions
                 }
             }
         }
+
         public void LogExtension(string message)
         {
             Host.ExtLog.log(message);
