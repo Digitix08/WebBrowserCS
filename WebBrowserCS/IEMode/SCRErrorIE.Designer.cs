@@ -80,6 +80,7 @@ namespace WebBrowserCS
             this.LogList.TabIndex = 3;
             this.LogList.UseCompatibleStateImageBehavior = false;
             this.LogList.View = System.Windows.Forms.View.Details;
+            this.LogList.Click += new System.EventHandler(this.LogList_Click);
             this.LogList.DoubleClick += new System.EventHandler(this.LogList_DoubleClick);
             this.LogList.KeyUp += new System.Windows.Forms.KeyEventHandler(this.LogList_KeyUp);
             // 
@@ -100,9 +101,11 @@ namespace WebBrowserCS
             this.ClientSize = new System.Drawing.Size(550, 350);
             this.Controls.Add(this.LogLayoutPanel);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.KeyPreview = true;
             this.Name = "SCRErrorIE";
             this.Text = "Script Errors";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.SCRErrorIE_FormClosing);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.SCRErrorIE_KeyDown);
             this.LogLayoutPanel.ResumeLayout(false);
             this.ResumeLayout(false);
 

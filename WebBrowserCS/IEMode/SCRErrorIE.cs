@@ -90,6 +90,7 @@ namespace WebBrowserCS
         }
         private void LogList_KeyUp(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) GetItem(); }
         private void LogList_DoubleClick(object sender, EventArgs e) => GetItem();
+        private void LogList_Click(object sender, EventArgs e) => ClearTextBox();
         private void GetItem()
         {
             if (!LogLayoutPanel.Controls.Contains(textBox1))
@@ -108,6 +109,20 @@ namespace WebBrowserCS
                 LogLayoutPanel.Controls.Remove(textBox1);
                 LogLayoutPanel.SetColumnSpan(LogList, 2);
             }
+        }
+
+        private void ClearTextBox()
+        {
+            if (LogLayoutPanel.Controls.Contains(textBox1))
+            {
+                LogLayoutPanel.Controls.Remove(textBox1);
+                LogLayoutPanel.SetColumnSpan(LogList, 2);
+            }
+        }
+
+        private void SCRErrorIE_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyData == Keys.Escape) ClearTextBox();
         }
     }
 }
