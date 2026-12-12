@@ -10,32 +10,51 @@ namespace WebBrowserCS
     public class IGNetworkHandler
     {
         string defaultPath = "file:///" + AppDomain.CurrentDomain.BaseDirectory + "html/";
-        string defaultBrowserpath = "igbrowser://";
-        string defaultOLPage = "http://digitix08.github.io/webbrowser/home.html";
+        string defaultBrowserpath = Properties.Settings.Default.BrowserPrefix;
+        string actHome;
+        string defaultOLPage = Properties.Settings.Default.OLHome;
+        Options options = new Options();
+        DeveloperOptions devoptions;
+
+        public delegate void OnOLStateChanged(bool online);
+        public event OnOLStateChanged OlStateChanged;
+
+        public IGNetworkHandler(BrowserCS browserCS = null)
+        {
+            if (browserCS != null) devoptions = new DeveloperOptions(browserCS);
+            else devoptions = new DeveloperOptions();
+            actHome = defaultPath + "home.html";
+            checkOnlinePage();
+        }
 
         public string Check_mode(string url)
         {
+            url = url.ToLower();
             if (url.StartsWith("http://")) url = url.Substring(7);
             else if (url.StartsWith("https://")) url = url.Substring(8);
 
-            if (url.ToLower().StartsWith(defaultBrowserpath))
+            if (url.StartsWith(defaultBrowserpath))
             {
                 url = url.Substring(defaultBrowserpath.Length);
-                url = url.Substring(0, url.Length - 1);
+                url = url.TrimEnd('/');
                 switch (url)
                 {
-                    case "offlineHome": return defaultPath + "home.html";
-                    default: return checkOnlinePage();
+                    case "offlinehome": return defaultPath + "home.html";
+                    case "onlinehome": return defaultOLPage;
+                    case "settings":
+                    case "options": options.Show(); options.BringToFront(); return "about:blank";
+                    case "devoptions": devoptions.Show(); devoptions.BringToFront(); return "about:blank";
+                    default: return actHome;
                 }
             }
             return "false";
         }
 
-        private string checkOnlinePage()
+        private async void checkOnlinePage()
         {
-            bool result = RemoteFileExists(defaultOLPage);
-            if (result) return defaultOLPage;
-            else return defaultPath + "home.html";
+            bool result = await RemoteFileExists(defaultOLPage);
+            if (result) actHome = defaultOLPage;
+            OlStateChanged?.Invoke(result);
         }
 
         ///BAD IT MAKES ALL TABS FREEZE
@@ -43,8 +62,9 @@ namespace WebBrowserCS
         ///
         /// The URL of the remote file.
         /// True : If the file exits, False if file not exists
-        private bool RemoteFileExists(string url)
+        private async Task<bool> RemoteFileExists(string url)
         {
+            bool result = false;
             try
             {
                 //Creating the HttpWebRequest
@@ -53,15 +73,17 @@ namespace WebBrowserCS
                 request.Method = "HEAD";
                 //Getting the Web Response.
                 HttpWebResponse response;
-                response = request.GetResponse() as HttpWebResponse;
+                response = await request.GetResponseAsync() as HttpWebResponse;
                 //Returns TRUE if the Status code == 200
+
+                result = (response.StatusCode == HttpStatusCode.OK || response.StatusCode == HttpStatusCode.Moved || response.StatusCode == HttpStatusCode.Redirect);
                 response.Close();
-                return (response.StatusCode == HttpStatusCode.OK || response.StatusCode == HttpStatusCode.Moved || response.StatusCode == HttpStatusCode.Redirect);
+                return result;
             }
             catch
             {
                 //Any exception will return false.
-                return false;
+                return result;
             }
         }
     }

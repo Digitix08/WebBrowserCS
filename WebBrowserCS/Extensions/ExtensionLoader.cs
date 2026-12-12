@@ -9,7 +9,7 @@ using System.Windows.Forms;
 
 namespace WebBrowserCS.Extensions
 {
-    class ExtensionLoader
+    public class ExtensionLoader
     {
         BrowserCS Host;
         string ExtFile = "AvailableExtensions.txt";

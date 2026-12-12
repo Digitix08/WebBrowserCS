@@ -19,7 +19,7 @@ namespace WebBrowserCS
     {
         [DllImport("user32.dll")]
         public static extern int SetParent(IntPtr hWndChild, IntPtr hWndNewParent);
-        [DllImport("user32.dll")] 
+        [DllImport("user32.dll")]
         public static extern IntPtr GetParent(IntPtr hWnd);
 
         string home = Properties.Settings.Default.HomePage;
@@ -27,9 +27,9 @@ namespace WebBrowserCS
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
         int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0;
         bool NoExtensions = false;
-        IGNetworkHandler igNet = new IGNetworkHandler();
-        ExtensionLoader ExtLoadOld;
-        ExtensionLoaderNew ExtLoad;
+        public IGNetworkHandler igNet;
+        public ExtensionLoader ExtLoadOld;
+        public ExtensionLoaderNew ExtLoad;
         MainHistory History;
         public EXTLogger ExtLog;
         public List<string[]> AvailTabs = new List<string[]>();
@@ -45,6 +45,7 @@ namespace WebBrowserCS
             Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
             History = new MainHistory(this);
+            igNet = new IGNetworkHandler(this);
             ExtLoadOld = new ExtensionLoader(this);
             ExtLoad = new ExtensionLoaderNew(this);
             ExtLog = new EXTLogger();
@@ -77,8 +78,8 @@ namespace WebBrowserCS
                 StartArgsHandler(Program.StartArgs[0]);
             }
             Setcolor();
-            OLCheck();
-            switch (defaultsearch) {
+            switch (defaultsearch)
+            {
                 case "4": defaultsearch = Properties.Settings.Default.Search1; break;
                 case "3": defaultsearch = Properties.Settings.Default.Search2; break;
                 case "2": defaultsearch = Properties.Settings.Default.Search3; break;
@@ -89,20 +90,23 @@ namespace WebBrowserCS
 
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[0].Text, "NewIETab" });
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[1].Text, "NewChromiumTab" });
-            if(!NoExtensions)ExtLoad.LoadExtensions();
+            igNet.OlStateChanged += state => { OLCheck(); };
+            OLCheck();
+            if (!NoExtensions) ExtLoad.LoadExtensions();
             SelectTab(Tabs.TabCount - 1);
         }
 
-        private async void OLCheck()
-        {/*
-            string result = await igNet.Check_mode(home);
-            if (igNet.Check_mode(home) != "false")
-                home = igNet.Check_mode(home);*/
-        }       
+        private void OLCheck()
+        {
+            string result = igNet.Check_mode(Properties.Settings.Default.HomePage);
+            if (result != "false")
+                home = result;
+        }
 
         private void StartArgsHandler(string Args)
         {
-            if (Args.StartsWith("/")) {
+            if (Args.StartsWith("/"))
+            {
                 if (Args.ToLower().Contains("startie")) { NoExtensions = true; IERedirect(); }
                 if (Args.ToLower().Contains("noext")) NoExtensions = true;
                 if (Args.ToLower().Contains("help") || Args.ToLower().Contains("h"))
@@ -226,7 +230,7 @@ namespace WebBrowserCS
                     }
                     Tabs.TabPages.Remove(Tabs.SelectedTab);
                     c.Dispose();
-                   }
+                }
                 else
                 {
                     MessageBox.Show("you can't do that");
@@ -239,7 +243,8 @@ namespace WebBrowserCS
         {
             var cts = new CancellationTokenSource();
             var ct = cts.Token;
-            _ = Task.Run(() => {
+            _ = Task.Run(() =>
+            {
                 Thread.Sleep(millis);
                 if (!ct.IsCancellationRequested)
                     action();
@@ -302,7 +307,7 @@ namespace WebBrowserCS
             myTabPage.Text = title;
             myTabPage.Tag = title;
             DummyExtension extension = new DummyExtension { Name = name, Title = name, DllName = args[0], ClassName = args[1] };
-            ExtensionTabs.Add(new ExtensionTab { HostCtrl = myTabPage, Extension = extension});
+            ExtensionTabs.Add(new ExtensionTab { HostCtrl = myTabPage, Extension = extension });
             myTabPage.Controls.Add(tab);
             tab.Dock = DockStyle.Fill;
         }
@@ -496,9 +501,9 @@ namespace WebBrowserCS
         private void ExitToolStripMenuItem_Click_1(object sender, EventArgs e) => Application.Exit();
         private void NewTab_Click(object sender, EventArgs e) => NewTab("");
 
-        public void NewTab(string URL, string TabType = null) 
+        public void NewTab(string URL, string TabType = null)
         {
-            if(String.IsNullOrEmpty(URL))URL = home;
+            if (String.IsNullOrEmpty(URL)) URL = home;
             string NewTabType = Properties.Settings.Default.DefaultNewTab;
             if (TabType != null) NewTabType = TabType;
             if (NewTabType != null)
@@ -591,24 +596,13 @@ namespace WebBrowserCS
             String Url;
             if (String.IsNullOrEmpty(textBox1.Text)) Url = home;
             else Url = textBox1.Text;
-            TabPage myTabPage = new TabPage();
-            if (Tabs.SelectedIndex == 0 && Tabs.TabCount > 1)
-            {
-                Tabs.TabPages.Insert(Tabs.SelectedIndex + 1, myTabPage);
-                Tabs.SelectedIndex += 1;
-            }
-            else
-            {
-                Tabs.TabPages.Insert(Tabs.SelectedIndex, myTabPage);
-                Tabs.SelectedIndex -= 1;
-            }
-            NewChromiumTab(Url, myTabPage);
+            NewTab(Url, "ChromiumTab");
         }
 
         private void fileTabToolStripMenuItem_Click(object sender, EventArgs e)
         {
             String Path = null;
-            if (!String.IsNullOrEmpty(textBox1.Text))Path = textBox1.Text;
+            if (!String.IsNullOrEmpty(textBox1.Text)) Path = textBox1.Text;
             NewTab(Path, "FileTab");
         }
 
@@ -629,7 +623,7 @@ namespace WebBrowserCS
         }
 
         private void textBox1_KeyDown(object sender, KeyEventArgs e)
-        { 
+        {
             if (e.KeyData == Keys.Enter) NewTab(textBox1.Text);
         }
 

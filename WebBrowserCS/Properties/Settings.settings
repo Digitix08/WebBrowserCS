@@ -38,5 +38,11 @@
     <Setting Name="DefaultNewTab" Type="System.String" Scope="User">
       <Value Profile="(Default)">IETab</Value>
     </Setting>
+    <Setting Name="OLHome" Type="System.String" Scope="User">
+      <Value Profile="(Default)">http://digitix08.github.io/webbrowser/home.html</Value>
+    </Setting>
+    <Setting Name="BrowserPrefix" Type="System.String" Scope="User">
+      <Value Profile="(Default)">igbrowser://</Value>
+    </Setting>
   </Settings>
 </SettingsFile>

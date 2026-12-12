@@ -128,6 +128,7 @@ namespace WebBrowserCS
             this.button1.TabIndex = 1;
             this.button1.Text = "Clear";
             this.button1.UseVisualStyleBackColor = true;
+            this.button1.Click += new System.EventHandler(this.EraseHistoryElem);
             // 
             // label1
             // 
@@ -204,8 +205,6 @@ namespace WebBrowserCS
         }
 
         #endregion
-
-        private System.Windows.Forms.ListView listView1;
         private System.Windows.Forms.ColumnHeader TimeHeader;
         private System.Windows.Forms.ColumnHeader URLHeader;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
@@ -219,5 +218,6 @@ namespace WebBrowserCS
         private System.Windows.Forms.ToolStripMenuItem deleteEntryToolStripMenuItem;
         private System.Windows.Forms.ContextMenuStrip MoreElemContextMenu;
         private System.Windows.Forms.ToolStripMenuItem deleteEntriesToolStripMenuItem;
+        public System.Windows.Forms.ListView listView1;
     }
 }

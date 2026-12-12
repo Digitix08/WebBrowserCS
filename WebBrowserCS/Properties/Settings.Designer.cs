@@ -166,5 +166,29 @@ namespace WebBrowserCS.Properties {
                 this["DefaultNewTab"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://digitix08.github.io/webbrowser/home.html")]
+        public string OLHome {
+            get {
+                return ((string)(this["OLHome"]));
+            }
+            set {
+                this["OLHome"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("igbrowser://")]
+        public string BrowserPrefix {
+            get {
+                return ((string)(this["BrowserPrefix"]));
+            }
+            set {
+                this["BrowserPrefix"] = value;
+            }
+        }
     }
 }

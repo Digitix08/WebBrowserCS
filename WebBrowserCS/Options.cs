@@ -44,6 +44,7 @@ namespace WebBrowserCS
                 Properties.Settings.Default.Textcolor = textBox4.BackColor;
             else Properties.Settings.Default.Textcolor = Color.Transparent;
             Properties.Settings.Default.DefaultNewTab = (string)comboBox2.SelectedItem;
+            Properties.Settings.Default.FontSize = (float)numericUpDown2.Value;
             Properties.Settings.Default.Save();
             RegVal = (int)numericUpDown1.Value;
             if (RegVal != 0)
@@ -75,7 +76,7 @@ namespace WebBrowserCS
             ColorSet.SetColorIncludingChildren(this, typeof(TabPage), default, default);
             ColorSet.SetColorIncludingChildren(this, typeof(GroupBox), default, default);
         }
-            private void Options_Load(object sender, EventArgs e)
+        private void Options_Load(object sender, EventArgs e)
         {
             Setcolor();
             string home = Properties.Settings.Default.HomePage;
@@ -98,6 +99,7 @@ namespace WebBrowserCS
                 textBox4.BackColor = Properties.Settings.Default.Textcolor;
             else textBox4.Text = "Transparent";
             comboBox2.SelectedItem = Properties.Settings.Default.DefaultNewTab;
+            numericUpDown2.Value = (decimal)Properties.Settings.Default.FontSize;
         }
 
         private void Okay_Click(object sender, EventArgs e)
@@ -171,6 +173,7 @@ namespace WebBrowserCS
             textBox3.Text = "Transparent";
             textBox4.BackColor = SystemColors.ControlText;
             textBox5.BackColor = SystemColors.Control;
+            numericUpDown2.Value = 10;
         }
 
         private void HomePage_KeyUp(object sender, KeyEventArgs e)

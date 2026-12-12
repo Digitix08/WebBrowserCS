@@ -24,10 +24,12 @@ namespace WebBrowserCS.Extensions
 
         public void RegisterCommand(ExtensionCommand command) { }
 
+        public string ProcessURI(string uri) { return loader.ProcessURI(uri); }
+
         public IEnumerable<HistoryEntry> GetHistory() { return null; }
     }
 
-    class ExtensionLoaderNew
+    public class ExtensionLoaderNew
     {
         ExtLoadHost TheHost;
         List<IExtension> extensions = new List<IExtension>();
@@ -197,6 +199,12 @@ namespace WebBrowserCS.Extensions
             }
 
             Host.AppendHistory(url, dateTime, TheExt);
+        }
+        public string ProcessURI(string uri)
+        {
+            string result = Host.igNet.Check_mode(uri);
+            if (result != "false") return result;
+            else return uri;
         }
     }
 }

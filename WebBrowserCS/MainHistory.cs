@@ -73,6 +73,12 @@ namespace WebBrowserCS
                 else listView1.Sorting = (SortOrder)1;
         }
 
+        internal void EraseAllHistory(object sender, EventArgs e)
+        {
+            dbtools.selectQuery("DELETE FROM history");
+            MessageBox.Show("Deleted all history items", "Deleted history items", MessageBoxButtons.OK, MessageBoxIcon.Information);
+        }
+
         private void listView1_DoubleClick(object sender, EventArgs e) => LoadHistoryElem();
         private void listView1_KeyDown(object sender, KeyEventArgs e)
         {
@@ -103,13 +109,16 @@ namespace WebBrowserCS
                 {
                     elem += selItems[i].SubItems[3].Text;
                     if (i < count - 1) elem += ", ";
-                    listView1.Items.Remove(selItems[i]);
                 }
                 elem += ")";
                 string[] thingArray = new string[] { elem };
                 dbtools.selectQuery(histQueryDelete, thingArray);
+                while (selItems.Count > 0)
+                {
+                    listView1.Items.Remove(selItems[0]);
+                }
             }
-            MessageBox.Show(count.ToString() + " elements erased");
+            MessageBox.Show(count.ToString() + " elements erased", "Deleted history items", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
             button1.Enabled = true;
             listView1_SelectedIndexChanged(sender, e);
@@ -129,12 +138,12 @@ namespace WebBrowserCS
             if (listView1.SelectedItems.Count > 0)
             {
                 button1.Text = "Erase selected";
-                button1.Click += EraseHistoryElem;
+                button1.Enabled = true;
             }
             else
             {
                 button1.Text = "Delete history...";
-                button1.Click -= EraseHistoryElem;
+                button1.Enabled = true;
             }
         }
 
