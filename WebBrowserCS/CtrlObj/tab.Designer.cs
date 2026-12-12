@@ -1,5 +1,5 @@
 ﻿
-namespace WebBrowserCS.controls
+namespace WebBrowserCS.CtrlObj
 {
     partial class Tab
     {

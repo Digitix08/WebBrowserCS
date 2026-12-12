@@ -1,5 +1,5 @@
 ﻿
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     partial class SCRErrorIE
     {
@@ -35,6 +35,7 @@ namespace WebBrowserCS
             this.LogList = new System.Windows.Forms.ListView();
             this.Type = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.Desc = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
+            this.TimeDate = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.LogLayoutPanel.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -68,6 +69,7 @@ namespace WebBrowserCS
             // LogList
             // 
             this.LogList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.TimeDate,
             this.Type,
             this.Desc});
             this.LogLayoutPanel.SetColumnSpan(this.LogList, 2);
@@ -94,6 +96,11 @@ namespace WebBrowserCS
             this.Desc.Text = "Description";
             this.Desc.Width = 445;
             // 
+            // TimeDate
+            // 
+            this.TimeDate.Text = "Date / Time";
+            this.TimeDate.Width = 80;
+            // 
             // SCRErrorIE
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -118,5 +125,6 @@ namespace WebBrowserCS
         private System.Windows.Forms.ListView LogList;
         private System.Windows.Forms.ColumnHeader Type;
         private System.Windows.Forms.ColumnHeader Desc;
+        private System.Windows.Forms.ColumnHeader TimeDate;
     }
 }

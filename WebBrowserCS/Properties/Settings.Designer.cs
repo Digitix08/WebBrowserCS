@@ -166,5 +166,53 @@ namespace WebBrowserCS.Properties {
                 this["DefaultNewTab"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("http://digitix08.github.io/webbrowser/home.html")]
+        public string OLHome {
+            get {
+                return ((string)(this["OLHome"]));
+            }
+            set {
+                this["OLHome"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("igbrowser://")]
+        public string BrowserPrefix {
+            get {
+                return ((string)(this["BrowserPrefix"]));
+            }
+            set {
+                this["BrowserPrefix"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("ExtV2")]
+        public string EnabledExt {
+            get {
+                return ((string)(this["EnabledExt"]));
+            }
+            set {
+                this["EnabledExt"] = value;
+            }
+        }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("30")]
+        public int MaxTitleLength {
+            get {
+                return ((int)(this["MaxTitleLength"]));
+            }
+            set {
+                this["MaxTitleLength"] = value;
+            }
+        }
     }
 }

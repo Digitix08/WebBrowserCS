@@ -5,35 +5,54 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.Drawing;
+using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.ChromiumMode;
+using WebBrowserCS.CtrlObj;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     public partial class IEWindow : Form
     {
         public WebBrowserEx webBrowser1;
+        FullScreenForm FullscreenForm;
+        private readonly IEExternalScript err;
+        private readonly CommonBrowser Common = new CommonBrowser();
+        private readonly SCRErrorIE errForm = null;
+        private readonly ShortcutHandler shandle;
         string home = Properties.Settings.Default.HomePage;
         bool newtab = true;
-        bool useExtJS = false;
+        bool useExtJS = true;
+        bool isFullscreen = false;
+        bool ScriptInjected = false;
         string defaultsearch;
-        IEExternalScript err;
-        IGNetworkHandler igNet = new IGNetworkHandler();
-        SCRErrorIE errForm = null;
-        public IEWindow()
+        float IconColwidth;
+
+        public IEWindow(string url = null)
         {
             err = new IEExternalScript();
-            errForm = err.createStandaloneElement(this); 
+            errForm = err.createStandaloneElement(this);
+            shandle = new ShortcutHandler(this);
+            shandle.ShortcutKeyPress += ShortcutKeyPress;
             InitializeComponent();
             InitIEWebview();
-            tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
-            /*Search1.Text = Properties.Settings.Default.Search1;
+            IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
+            Common.FormRequested += () => { return this; };
+            string result = Common.IGNet.Check_mode(home, true);
+            if (result != "false") home = result;
+            webNavigate(home, true);
+            webNavigate(url, true);
+            MainLayoutPanel.Controls.Add(webBrowser1, 0, 2);
+            MainLayoutPanel.SetColumnSpan(webBrowser1, 10);
+            Search1.Text = Properties.Settings.Default.Search1;
             Search2.Text = Properties.Settings.Default.Search2;
             Search3.Text = Properties.Settings.Default.Search3;
             Search4.Text = Properties.Settings.Default.Search4;
-            Search5.Text = Properties.Settings.Default.Search5;*/
+            Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
         }
 
@@ -42,14 +61,64 @@ namespace WebBrowserCS
             webBrowser1 = new WebBrowserEx()
             {
                 Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
                 ObjectForScripting = err
             };
             webBrowser1.ProgressChanged += WebBrowser1_ProgressChanged;
-            webBrowser1.NewWindow += WebBrowser1_NewWindow;
             webBrowser1.Navigated += WebBrowser1_Navigated;
             webBrowser1.Navigating += WebBrowser1_Navigating;
             webBrowser1.DocumentCompleted += WebBrowser1_DocumentCompleted;
             webBrowser1.ScriptError += WebBrowser1_ScriptError;
+        }
+
+        private bool ShortcutKeyPress(Keys keyData)
+        {
+            if (keyData == Keys.Escape)
+            {
+                if (isFullscreen) DoFullscreen(false);
+                else DoStop();
+                return true;
+            }
+            if (keyData == Keys.F11)
+            {
+                DoFullscreen();
+                return true;
+            }
+            if (keyData == Keys.F12)
+            {
+                ShowErrForm();
+                return true;
+            }
+            if (IsShortcut(keyData, Keys.Control, Keys.L))
+            {
+                GoToUrl.Focus();
+                GoToUrl.SelectAll();
+            }
+            if (IsShortcut(keyData, Keys.Control, Keys.R))
+            {
+                DoReload();
+            }
+            if (IsShortcut(keyData, Keys.Control | Keys.Shift, Keys.R))
+            {
+                DoReload(true);
+            }
+            if (IsShortcut(keyData, Keys.Alt, Keys.Left))
+            {
+                GoBack();
+                return true;
+            }
+            if (IsShortcut(keyData, Keys.Alt, Keys.Right))
+            {
+                GoForward();
+                return true;
+            }
+            return false;
+        }
+
+        private bool IsShortcut(Keys keyData, Keys modifier, Keys key)
+        {
+            return (keyData & Keys.Modifiers) == modifier &&
+                   (keyData & Keys.KeyCode) == key;
         }
 
         private void WebBrowser1_ScriptError(string page, string row, string column, string error, string text)
@@ -71,8 +140,8 @@ namespace WebBrowserCS
         {
             newtab = false;
             string urlHome = home;
-            if (igNet.Check_mode(urlHome) != "false")
-                urlHome = igNet.Check_mode(urlHome);
+            if (Common.IGNet.Check_mode(urlHome) != "false")
+                urlHome = Common.IGNet.Check_mode(urlHome);
             webBrowser1.Navigate(urlHome, "_blank");
             newtab = true;
             this.Close();
@@ -91,10 +160,16 @@ namespace WebBrowserCS
         }
         private void Browser_Load(object sender, EventArgs e)
         {
+            switch (defaultsearch)
+            {
+                case "4": defaultsearch = Properties.Settings.Default.Search1; Search1.Checked = true; break;
+                case "3": defaultsearch = Properties.Settings.Default.Search2; Search2.Checked = true; break;
+                case "2": defaultsearch = Properties.Settings.Default.Search3; Search3.Checked = true; break;
+                case "1": defaultsearch = Properties.Settings.Default.Search4; Search4.Checked = true; break;
+                case "0": defaultsearch = Properties.Settings.Default.Search5; Search5.Checked = true; break;
+                default: break;
+            }
             Setcolor();
-            if (igNet.Check_mode(home) != "false")
-                home = igNet.Check_mode(home);
-            webBrowser1.Navigate(home);
             webBrowser1.ObjectForScripting = err;
             if (defaultsearch == "4") defaultsearch = Properties.Settings.Default.Search1;
             else if (defaultsearch == "3") defaultsearch = Properties.Settings.Default.Search2;
@@ -112,7 +187,7 @@ namespace WebBrowserCS
                 Processed = true;
                 IEWindow browser = new IEWindow();
                 browser.Show();
-                browser.webBrowser1.Navigate(URL);
+                browser.GoToOuter(URL);
             }
         }
 
@@ -133,30 +208,11 @@ namespace WebBrowserCS
             {
                 GoToUrl.Text = url;
             }
-            this.Text = title;
-        }
-
-        private void GoTo_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(GoToUrl.Text))
+            if (isFullscreen && FullscreenForm != null)
             {
-                webBrowser1.Navigate(GoToUrl.Text);
+                FullscreenForm.ShowFullscreenNavBar(url);
             }
-        }
-
-        private void Forward_Click(object sender, EventArgs e)
-        {
-            webBrowser1.GoForward();
-        }
-
-        private void Back_Click(object sender, EventArgs e)
-        {
-            webBrowser1.GoBack();
-        }
-
-        private void Reload_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Refresh();
+            this.Text = title;
         }
 
         private void PageToolStripMenuItem_Click(object sender, EventArgs e)
@@ -176,6 +232,7 @@ namespace WebBrowserCS
         }
 
         private void ExitToolStripMenuItem_Click(object sender, EventArgs e) => Application.Exit();
+        private void CloseToolStripMenuItem_Click(object sender, EventArgs e) => Close();
 
         private void AboutToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -183,13 +240,13 @@ namespace WebBrowserCS
             aboutBox.ShowDialog();
         }
 
-        private void iEWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void IEWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             IEWindow browser = new IEWindow();
             browser.Show();
         }
 
-        private void chromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ChromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ChromeBrowser chrome = new ChromeBrowser();
             chrome.Show();
@@ -197,8 +254,7 @@ namespace WebBrowserCS
 
         private void NewIEInstanceToolStripMenuItem_Click(object sender, EventArgs e) => OpenIE();
 
-
-        private void textEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TextEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FileEdit newfile = new FileEdit();
             newfile.Show();
@@ -210,14 +266,104 @@ namespace WebBrowserCS
             setting.Show();
         }
 
-        private void GoHome_Click(object sender, EventArgs e)
+        private void Back_Click(object sender, EventArgs e) => GoBack();
+
+        private void GoBack()
         {
-            webBrowser1.Navigate(home);
+            if (webBrowser1.CanGoBack) webBrowser1.GoBack();
         }
 
-        private void Search_Click(object sender, EventArgs e)
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
+        private void Reload_Click(object sender, EventArgs e) => DoReload();
+
+        private void DoReload(bool hard = false)
         {
-            webBrowser1.Navigate(defaultsearch + GoToUrl.Text);
+            if (hard) webBrowser1.Navigate(webBrowser1.Url.ToString());
+            else webBrowser1.Refresh();
+        }
+
+        private void DoStop()
+        {
+            webBrowser1.Stop();
+            Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
+            Reload.Click += Reload_Click;
+        }
+
+        private void Forward_Click(object sender, EventArgs e) => GoForward();
+
+        private void GoForward()
+        {
+            if (webBrowser1.CanGoForward) webBrowser1.GoForward();
+        }
+
+        private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
+        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
+        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
+        private void Cancel_Click(object sender, EventArgs e)
+        {
+            DoStop();
+            Bitmap pic = new Bitmap(((PictureBox)sender).Image);
+            for (int y = 0; (y <= (pic.Height - 1)); y++)
+            {
+                for (int x = 0; (x <= (pic.Width - 1)); x++)
+                {
+                    Color inv = pic.GetPixel(x, y);
+                    inv = Color.FromArgb(inv.A, (255 - inv.R), (255 - inv.G), (255 - inv.B));
+                    pic.SetPixel(x, y, inv);
+                }
+            }
+            ((PictureBox)sender).Image = pic;
+        }
+
+        private void DoFullscreen(bool? fullscreen = null)
+        {
+            if (fullscreen == null) fullscreen = !isFullscreen;
+            if (fullscreen == false)
+            {
+                if (FullscreenForm != null)
+                {
+                    FullscreenForm.Close();
+                    FullscreenForm = null;
+                }
+                shandle.SetTarget(this);
+                isFullscreen = false;
+            }
+            else if (!isFullscreen)
+            {
+                Controls.Remove(webBrowser1);
+                FullscreenForm = new FullScreenForm();
+                shandle.SetTarget(FullscreenForm);
+                isFullscreen = true;
+                FullscreenForm.FormClosing += FullScreenForm_FormClosing;
+                FullscreenForm.KeyDown += FullScreenForm_KeyDown;
+                FullscreenForm.URLChanged += URLChanged;
+                FullscreenForm.ReloadFrame += ReloadFrame;
+                FullscreenForm.Controls.Add(webBrowser1);
+                if (webBrowser1.Url != null) FullscreenForm.ShowFullscreenNavBar(webBrowser1.Url.ToString(), 0);
+                FullscreenForm.ShowDialog(FindForm());
+            }
+        }
+
+        private void ReloadFrame(Control caller) => DoReload();
+        private void URLChanged(string url, Control caller) => webNavigate(url);
+
+        private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            FullscreenForm.Controls.Remove(webBrowser1);
+            MainLayoutPanel.Controls.Add(webBrowser1, 0, 2);
+            MainLayoutPanel.SetColumnSpan(webBrowser1, 10);
+            FullscreenForm = null;
+            isFullscreen = false;
+        }
+
+        private void FullScreenForm_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape || e.KeyCode == Keys.F11)
+            {
+                DoFullscreen(false);
+                e.Handled = true;
+            }
         }
 
         private void WebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
@@ -237,6 +383,7 @@ namespace WebBrowserCS
             status.Text = "Done";
             UriChanged();
             Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
             Reload.Click += Reload_Click;
         }
 
@@ -251,14 +398,36 @@ namespace WebBrowserCS
             if (useExtJS)
                 try
                 {
+                    InjectIntoWindowScope();
+                    HTMLDocumentEvents2_Event docEvents = (HTMLDocumentEvents2_Event)webBrowser1.Document.DomDocument;
+                    docEvents.onreadystatechange += (evt) => InjectIntoWindowScope();
                     HtmlElement head = webBrowser1.Document.GetElementsByTagName("head")[0];
                     HtmlElement scriptEl = webBrowser1.Document.CreateElement("script");
-                    ((IHTMLScriptElement)scriptEl.DomElement).src = AppDomain.CurrentDomain.BaseDirectory + "func190520251642343Mon.js";
-                    head.InsertAdjacentElement(HtmlElementInsertionOrientation.AfterBegin, scriptEl);
-                    err.log("FOR DEBUG:" + head.InnerHtml);
                 }
-                catch (System.Runtime.InteropServices.COMException) { err.error("Cannot debug the page " + CurrentUrl.Text); }
-                catch (System.NullReferenceException) { }
+                catch (COMException) { err.error("Cannot debug the page " + CurrentUrl.Text); }
+        }
+
+        private void InjectIntoWindowScope()
+        {
+            if (ScriptInjected || webBrowser1.Document == null) return;
+
+            try
+            {
+                IHTMLDocument2 doc = (IHTMLDocument2)webBrowser1.Document.DomDocument;
+                IHTMLWindow2 win = doc.parentWindow;
+                if (win == null) return;
+
+                string jsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "func190520251642343Mon.js");
+                string jsCode = File.ReadAllText(jsPath);
+
+                // Execute immediately
+                win.execScript(jsCode, "JScript");
+                ScriptInjected = true;
+            }
+            catch (COMException)
+            {
+                //wait as the document aint ready yet
+            }
         }
 
         public void AddHistory(string url)
@@ -270,31 +439,25 @@ namespace WebBrowserCS
         {
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Value = 50;
-            if (igNet.Check_mode(e.Url.ToString()) != "false")
-                webBrowser1.Navigate(igNet.Check_mode(e.Url.ToString()));
+            string result = Common.IGNet.Check_mode(e.Url.ToString());
+            if (result != "false")
+            {
+                if (result != e.Url.ToString())
+                {
+                    e.Cancel = true;
+                    webBrowser1.Navigate(result);
+                }
+            }
             else AddHistory(e.Url.ToString());
             status.Text = "Searching for host...";
             UriChanged();
             Reload.Image = Properties.Resources.cancel;
+            Reload.Click -= Reload_Click;
             Reload.Click += Cancel_Click;
+            ScriptInjected = false;
         }
 
-        internal void GoToOuter(string url)
-        {
-            webBrowser1.Navigate(url);
-        }
-
-        private void WebBrowser1_NewWindow(object sender, CancelEventArgs e)
-        {
-            var url = CurrentUrl.Text;
-            if (newtab)
-            {
-                e.Cancel = true;
-                IEWindow browser = new IEWindow();
-                browser.Show();
-                browser.GoToOuter(url);
-            }
-        }
+        internal void GoToOuter(string url) => webNavigate(url);
 
         private void WebBrowser1_ProgressChanged(object sender, WebBrowserProgressChangedEventArgs e)
         {
@@ -305,6 +468,10 @@ namespace WebBrowserCS
                 toolStripProgressBar1.Value = System.Convert.ToInt32(progress);
                 if (status.Text != "Loading Scripts")
                     status.Text = "Downloading...";
+                if (isFullscreen && FullscreenForm != null)
+                {
+                    FullscreenForm.ShowFullscreenProgressBar(Convert.ToInt32(progress));
+                }
             }
         }
 
@@ -316,7 +483,7 @@ namespace WebBrowserCS
             CurrentUrl.Text = System.Convert.ToString(webBrowser1.Url);
         }
 
-        private void tabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             BrowserCS tabbed = new BrowserCS();
             tabbed.Show();
@@ -361,15 +528,22 @@ namespace WebBrowserCS
             if (e.KeyData == Keys.V && e.Modifiers == Keys.Control) (sender as TextBox).Paste();
         }
 
-        /*private void Search1_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search1.Text + GoToUrl.Text);
-        private void Search2_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search2.Text + GoToUrl.Text);
-        private void Search3_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search3.Text + GoToUrl.Text);
-        private void Search4_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search4.Text + GoToUrl.Text);
-        private void Search5_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search5.Text + GoToUrl.Text);*/
+        public void webNavigate(string text, bool RefusePopups = false)
+        {
+            if (text != null && text.Length > 0)
+            {
+                string result = Common.IGNet.Check_mode(text, RefusePopups);
+                if (result != "false") webBrowser1.Navigate(result);
+                webBrowser1.Navigate(text);
+            }
+        }
 
-        private void scriptErrorsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ScriptErrorsToolStripMenuItem_Click(object sender, EventArgs e) => ShowErrForm();
+
+        private void ShowErrForm()
         {
             errForm.Show();
+            errForm.BringToFront();
         }
 
         private void Picture_invert(object sender, MouseEventArgs e)
@@ -387,30 +561,42 @@ namespace WebBrowserCS
             ((PictureBox)sender).Image = pic;
         }
 
-        private void Cancel_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Stop();
-            Reload.Image = Properties.Resources.arrow_reload;
-            Reload.Click += Reload_Click;
-
-            Bitmap pic = new Bitmap(((PictureBox)sender).Image);
-            for (int y = 0; (y <= (pic.Height - 1)); y++)
-            {
-                for (int x = 0; (x <= (pic.Width - 1)); x++)
-                {
-                    Color inv = pic.GetPixel(x, y);
-                    inv = Color.FromArgb(inv.A, (255 - inv.R), (255 - inv.G), (255 - inv.B));
-                    pic.SetPixel(x, y, inv);
-                }
-            }
-            ((PictureBox)sender).Image = pic;
-        }
-
         private void IEWindow_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyData == Keys.F12)
+            if (e.KeyData == Keys.F12) ShowErrForm();
+        }
+
+        private void PrintToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.ShowPrintDialog();
+        private void PrintPreviewToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.ShowPrintPreviewDialog();
+        private void SaveAsToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.ShowSaveAsDialog();
+        private void SelectAllToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("SelectAll", false, null);
+        private void UndoToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Undo", false, null);
+        private void RedoToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Redo", false, null);
+        private void CutToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Cut", false, null);
+        private void CopyToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Copy", false, null);
+        private void PasteToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Paste", false, null);
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            if (!webBrowser1.Focused)
             {
-                errForm.Show();
+                bool result = ShortcutKeyPress(keyData);
+                if (result == true) return true;
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void MainLayoutPanel_Resize(object sender, EventArgs e)
+        {
+            if (MainLayoutPanel.Width < 300)
+            {
+                MainLayoutPanel.ColumnStyles[1].Width = 0;
+                MainLayoutPanel.ColumnStyles[2].Width = 0;
+            }
+            else
+            {
+                MainLayoutPanel.ColumnStyles[1].Width = IconColwidth;
+                MainLayoutPanel.ColumnStyles[2].Width = IconColwidth;
             }
         }
     }

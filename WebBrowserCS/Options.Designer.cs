@@ -42,6 +42,8 @@
             this.textBox2 = new System.Windows.Forms.TextBox();
             this.comboBox1 = new System.Windows.Forms.ComboBox();
             this.Customization = new System.Windows.Forms.TabPage();
+            this.numericUpDown2 = new System.Windows.Forms.NumericUpDown();
+            this.label12 = new System.Windows.Forms.Label();
             this.button4 = new System.Windows.Forms.Button();
             this.label10 = new System.Windows.Forms.Label();
             this.textBox5 = new System.Windows.Forms.TextBox();
@@ -66,6 +68,7 @@
             this.General.SuspendLayout();
             this.Search.SuspendLayout();
             this.Customization.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).BeginInit();
             this.Advanced.SuspendLayout();
             this.groupBox1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.numericUpDown1)).BeginInit();
@@ -232,6 +235,8 @@
             // 
             // Customization
             // 
+            this.Customization.Controls.Add(this.numericUpDown2);
+            this.Customization.Controls.Add(this.label12);
             this.Customization.Controls.Add(this.button4);
             this.Customization.Controls.Add(this.label10);
             this.Customization.Controls.Add(this.textBox5);
@@ -243,10 +248,28 @@
             this.Customization.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Customization.Name = "Customization";
             this.Customization.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.Customization.Size = new System.Drawing.Size(786, 378);
+            this.Customization.Size = new System.Drawing.Size(787, 377);
             this.Customization.TabIndex = 3;
             this.Customization.Text = "Customization";
             this.Customization.UseVisualStyleBackColor = true;
+            // 
+            // numericUpDown2
+            // 
+            this.numericUpDown2.Location = new System.Drawing.Point(119, 128);
+            this.numericUpDown2.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            this.numericUpDown2.Name = "numericUpDown2";
+            this.numericUpDown2.Size = new System.Drawing.Size(160, 22);
+            this.numericUpDown2.TabIndex = 7;
+            // 
+            // label12
+            // 
+            this.label12.AutoSize = true;
+            this.label12.Location = new System.Drawing.Point(11, 130);
+            this.label12.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            this.label12.Name = "label12";
+            this.label12.Size = new System.Drawing.Size(98, 17);
+            this.label12.TabIndex = 6;
+            this.label12.Text = "Text Font Size";
             // 
             // button4
             // 
@@ -326,7 +349,7 @@
             this.Advanced.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Advanced.Name = "Advanced";
             this.Advanced.Padding = new System.Windows.Forms.Padding(3, 2, 3, 2);
-            this.Advanced.Size = new System.Drawing.Size(786, 378);
+            this.Advanced.Size = new System.Drawing.Size(787, 377);
             this.Advanced.TabIndex = 4;
             this.Advanced.Text = "Advanced";
             this.Advanced.UseVisualStyleBackColor = true;
@@ -457,10 +480,12 @@
             this.ClientSize = new System.Drawing.Size(800, 450);
             this.Controls.Add(this.tableLayoutPanel1);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
+            this.KeyPreview = true;
             this.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Name = "Options";
             this.Text = "Options";
             this.Load += new System.EventHandler(this.Options_Load);
+            this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Options_KeyDown);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tabControl1.ResumeLayout(false);
             this.General.ResumeLayout(false);
@@ -469,6 +494,7 @@
             this.Search.PerformLayout();
             this.Customization.ResumeLayout(false);
             this.Customization.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.numericUpDown2)).EndInit();
             this.Advanced.ResumeLayout(false);
             this.groupBox1.ResumeLayout(false);
             this.groupBox1.PerformLayout();
@@ -510,5 +536,7 @@
         private System.Windows.Forms.ComboBox comboBox2;
         private System.Windows.Forms.Label label11;
         private System.Windows.Forms.NumericUpDown numericUpDown1;
+        private System.Windows.Forms.NumericUpDown numericUpDown2;
+        private System.Windows.Forms.Label label12;
     }
 }

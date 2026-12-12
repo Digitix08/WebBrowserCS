@@ -9,49 +9,71 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     public partial class SCRErrorIEControl : UserControl
     {
-        IEwebview webview = null;
+        IEWebview webview = null;
         IEWindow standalone = null;
-        TextBox textBox1 = new TextBox() { Multiline = true };
+        TextBox textBox1 = new TextBox() { Multiline = true, ScrollBars = ScrollBars.Vertical };
         DateTime time = new DateTime();
-        public void sendData(bool JSDisabled)
+        public void SendData(bool JSDisabled)
         {
             disableJS.Checked = JSDisabled;
             string JStatus = "Browser has JS ";
             if (JSDisabled) JStatus += "enabled";
             else JStatus += "enabled";
-            info(JStatus);
+            Info(JStatus);
         }
 
-        public void log(string s)
+        string DateTimeFormat = "yyyy-MM-dd HH:mm:ss.fff";
+
+        public void Log(string s)
         {
             time = DateTime.Now;
-            GetText(time.ToString(), s);
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "Log", s);
+            LogList.Items.Add(item);
         }
-        public void info(string s)
+        public void Info(string s)
         {
-            string[] row = { s };
-            var listViewItem = LogList.Items.Add("Info:");
-            listViewItem.SubItems.AddRange(row);
-            listViewItem.BackColor = Color.Aqua;
+            time = DateTime.Now;
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "Info", s);
+            item.BackColor = Color.Aqua;
+            LogList.Items.Add(item);
         }
-        public void warn(string s)
+        public void Warn(string s)
         {
-            string[] row = { s };
-            var listViewItem = LogList.Items.Add("Warn:");
-            listViewItem.SubItems.AddRange(row);
-            listViewItem.BackColor = Color.Orange;
+            time = DateTime.Now;
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "Warn", s);
+            item.BackColor = Color.Orange;
+            LogList.Items.Add(item);
         }
-        public void error(string s)
+        public void Error(string s)
         {
-            string[] row = { s };
-            var listViewItem = LogList.Items.Add("ERROR:");
-            listViewItem.SubItems.AddRange(row);
-            listViewItem.BackColor = Color.Red;
-            listViewItem.ForeColor = Color.White;
+            time = DateTime.Now;
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "ERROR", s);
+            item.BackColor = Color.Red;
+            item.ForeColor = Color.White;
+            LogList.Items.Add(item);
+        }
+        public void Deblog(string s)
+        {
+            time = DateTime.Now;
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "Debug", s);
+            item.BackColor = Color.LightSlateGray;
+            item.ForeColor = Color.White;
+            LogList.Items.Add(item);
+        }
+        public void Clrlog(bool native = false) {
+            LogList.Items.Clear();
+            if (!native) Info("Console was cleared");
+        }
+        public void LogNaviChange(string page)
+        {
+            time = DateTime.Now;
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "Navigated", page);
+            item.BackColor = Color.Aqua;
+            LogList.Items.Add(item);
         }
         public void LogError(string page, string row, string column, string error, string text)
         {
@@ -61,26 +83,58 @@ namespace WebBrowserCS
                 + "Character: " + column + Environment.NewLine
                 + "Error Code: " + error + Environment.NewLine
                 + "Description: " + text;
-            string[] line = { text, errorText };
-            var listViewItem = LogList.Items.Add("Script Error");
-            listViewItem.SubItems.AddRange(line);
-            listViewItem.BackColor = Color.Red;
-            listViewItem.ForeColor = Color.White;
+            time = DateTime.Now;
+            ListViewItem item = SetText(time.ToString(DateTimeFormat), "Script Error", text);
+            item.SubItems.Add(errorText);
+            item.BackColor = Color.Red;
+            item.ForeColor = Color.White;
+            LogList.Items.Add(item);
         }
-        public void LogNaviChange(string page)
+        private void CopyListViewAsCSV(ListView listView)
         {
-            string[] line = { page };
-            var listViewItem = LogList.Items.Add("Navigated");
-            listViewItem.SubItems.AddRange(line);
-        }
-        public void GetText(string desc, string text)
-        {
-            string[] row = { text };
-            var listViewItem = LogList.Items.Add(desc);
-            listViewItem.SubItems.AddRange(row);
+            StringBuilder csv = new StringBuilder();
+
+            // Header
+            for (int i = 0; i < listView.Columns.Count; i++)
+            {
+                if (i > 0) csv.Append(",");
+                csv.Append(EscapeCSV(listView.Columns[i].Text));
+            }
+            csv.AppendLine();
+
+            // Rows
+            foreach (ListViewItem item in listView.Items)
+            {
+                for (int i = 0; i < item.SubItems.Count; i++)
+                {
+                    if (i > 0) csv.Append(",");
+                    csv.Append(EscapeCSV(item.SubItems[i].Text));
+                }
+                csv.AppendLine();
+            }
+
+            Clipboard.SetText(csv.ToString());
         }
 
-        public SCRErrorIEControl(IEwebview ieW = null, IEWindow ieS = null)
+        private string EscapeCSV(string value)
+        {
+            if (value.Contains("\"") || value.Contains(",") ||
+                value.Contains("\r") || value.Contains("\n"))
+            {
+                return "\"" + value.Replace("\"", "\"\"") + "\"";
+            }
+
+            return value;
+        }
+        public ListViewItem SetText(string time, string desc, string text)
+        {
+            string[] row = { desc, text };
+            ListViewItem listViewItem = new ListViewItem(time);
+            listViewItem.SubItems.AddRange(row);
+            return listViewItem;
+        }
+
+        public SCRErrorIEControl(IEWebview ieW = null, IEWindow ieS = null)
         {
             InitializeComponent();
             if (ieW != null) webview = ieW;
@@ -96,10 +150,7 @@ namespace WebBrowserCS
             }
         }
 
-        private void Clear_Click(object sender, EventArgs e)
-        {
-            LogList.Items.Clear();
-        }
+        private void Clear_Click(object sender, EventArgs e) => Clrlog(true);
         private void LogList_KeyUp(object sender, KeyEventArgs e) { if (e.KeyCode == Keys.Enter || e.KeyCode == Keys.Return) GetItem(); }
         private void LogList_DoubleClick(object sender, EventArgs e) => GetItem();
         private void LogList_Click(object sender, EventArgs e) => ClearTextBox();
@@ -109,8 +160,9 @@ namespace WebBrowserCS
             {
                 if (LogList.SelectedItems.Count > 0)
                 {
-                    ScrErrorPanel.SetColumnSpan(LogList, 2);
-                    ScrErrorPanel.Controls.Add(textBox1, 2, 0);
+                    ScrErrorPanel.SetColumnSpan(LogList, 1);
+                    ScrErrorPanel.Controls.Add(textBox1, 1, 0);
+                    ScrErrorPanel.SetColumnSpan(textBox1, 2);
                     textBox1.Multiline = true;
                     textBox1.Dock = DockStyle.Fill;
                     textBox1.Text = LogList.SelectedItems[0].SubItems[LogList.SelectedItems[0].SubItems.Count - 1].Text;
@@ -152,6 +204,11 @@ namespace WebBrowserCS
                 return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void disableErrorLog_Click(object sender, EventArgs e)
+        {
+            CopyListViewAsCSV(LogList);
         }
     }
 }

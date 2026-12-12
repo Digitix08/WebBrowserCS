@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -8,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using WebBrowserCS.Extensions;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     [ComVisible(true)]
     public class IEExternalScript
@@ -16,20 +18,20 @@ namespace WebBrowserCS
         SCRErrorIE ScrError = new SCRErrorIE();
         SCRErrorIEControl ScrErrorCtrl = new SCRErrorIEControl();
         bool IsInTab = false;
-        IEwebview IETab;
+        IEWebview IETab;
         IEWindow IEWindow;
         BrowserCS TabbedWindow;
-        ExtensionLoader ExtLoad;
+        ExtensionManager ExtMng;
 
-        public UserControl createElement(IEwebview sender, BrowserCS parent)
+        public UserControl createElement(IEWebview sender, BrowserCS parent)
         {
-            if (sender is IEwebview)
+            if (sender is IEWebview)
             {
                 IsInTab = true;
                 ScrError.Dispose();
                 IETab = sender;
                 TabbedWindow = parent;
-                ExtLoad = new ExtensionLoader(parent);
+                ExtMng = parent.Common.ExtMng;
                 return ScrErrorCtrl;
             }
             return null;
@@ -48,24 +50,34 @@ namespace WebBrowserCS
 
         public void log(string s)
         {
-            if (IsInTab) ScrErrorCtrl.log(s);
-            else ScrError.log(s);
+            if (IsInTab) ScrErrorCtrl.Log(s);
+            else ScrError.Log(s);
         }
 
         public void info(string s)
         {
-            if (IsInTab) ScrErrorCtrl.info(s);
-            else ScrError.info(s);
+            if (IsInTab) ScrErrorCtrl.Info(s);
+            else ScrError.Info(s);
         }
         public void warn(string s)
         {
-            if (IsInTab) ScrErrorCtrl.warn(s);
-            else ScrError.warn(s);
+            if (IsInTab) ScrErrorCtrl.Warn(s);
+            else ScrError.Warn(s);
         }
         public void error(string s)
         {
-            if (IsInTab) ScrErrorCtrl.error(s);
-            else ScrError.error(s);
+            if (IsInTab) ScrErrorCtrl.Error(s);
+            else ScrError.Error(s);
+        }
+        public void debug(string s)
+        {
+            if (IsInTab) ScrErrorCtrl.Deblog(s);
+            else ScrError.Deblog(s);
+        }
+        public void clear()
+        {
+            if (IsInTab) ScrErrorCtrl.Clrlog();
+            else ScrError.Clrlog();
         }
 
         public string GetBrowserVer()
@@ -77,55 +89,40 @@ namespace WebBrowserCS
         {
             if (callerURL != null)
             {
-                string searchEngines = "{\"SearchEngines\": [";
-                int nr = 0;
-                if (Properties.Settings.Default.Search1.Length > 0 && Properties.Settings.Default.Search1 != "undefined") { searchEngines += "\"" + Properties.Settings.Default.Search1 + "\""; nr++; }
-                if (Properties.Settings.Default.Search2.Length > 0 && Properties.Settings.Default.Search2 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search2 + "\""; nr++;
-                }
-                if (Properties.Settings.Default.Search3.Length > 0 && Properties.Settings.Default.Search3 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search3 + "\""; nr++;
-                }
-                if (Properties.Settings.Default.Search4.Length > 0 && Properties.Settings.Default.Search4 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search4 + "\""; nr++;
-                }
-                if (Properties.Settings.Default.Search5.Length > 0 && Properties.Settings.Default.Search5 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search5 + "\""; nr++;
-                }
-                searchEngines += "] }";
-                return searchEngines;
+                JArray searchEngines = new JArray();
+                if (CheckEmpty(Properties.Settings.Default.Search1)) searchEngines.Add(Properties.Settings.Default.Search1);
+                if (CheckEmpty(Properties.Settings.Default.Search2)) searchEngines.Add(Properties.Settings.Default.Search2);
+                if (CheckEmpty(Properties.Settings.Default.Search3)) searchEngines.Add(Properties.Settings.Default.Search3);
+                if (CheckEmpty(Properties.Settings.Default.Search4)) searchEngines.Add(Properties.Settings.Default.Search4);
+                if (CheckEmpty(Properties.Settings.Default.Search5)) searchEngines.Add(Properties.Settings.Default.Search5);
+                return JsonConvert.SerializeObject(new { SearchEngines = searchEngines });
             }
             else return null;
+        }
+
+        private bool CheckEmpty(string text)
+        {
+            return text != null && text.Length > 0 && text != "undefined";
         }
 
         public string GetAvailableTabs(string callerURL)
         {
             if (callerURL != null && IsInTab)
             {
-                string AvailableTabs = "{\"AvailableTabs\": [";
+                JArray tabs = new JArray();
                 string[][] NewTabs = TabbedWindow.AvailTabs.ToArray();
                 for (int i = 0; i < NewTabs.Length; i++) {
-                    string name = NewTabs[i][0];
-                    string command = NewTabs[i][1];
-                    string CurrTab = "{\"name\":\"" + name + "\", \"command\":\"" + command + "\"";
+                    JObject tab = new JObject
+                    {
+                        ["name"] = NewTabs[i][0],
+                        ["command"] = NewTabs[i][1]
+                    };
                     if (NewTabs[i].Length > 2) {
-                        string callsign = NewTabs[i][2];
-                        CurrTab += ", \"tab_name\":\"" + callsign + "\"";
+                        tab["callsign"] = NewTabs[i][2];
                     }
-                    CurrTab += "}";
-                    if (NewTabs.Length>1 && i < NewTabs.Length -1) CurrTab += ", ";
-                    AvailableTabs += CurrTab;
+                    tabs.Add(tab);
                 }
-                AvailableTabs += "] }";
-                return AvailableTabs;
+                return JsonConvert.SerializeObject(new { AvailableTabs = tabs });
             }
             else return null;
         }
@@ -142,7 +139,7 @@ namespace WebBrowserCS
 
         public void NewUserTab(string callerURL, string tabID, string URLToGo = null)
         {
-            var Tabs = TabbedWindow.newTabToolStripMenuItem;
+            /*var Tabs = TabbedWindow.newTabToolStripMenuItem;
             for(int i=0; i< Tabs.DropDownItems.Count; i++){
                 ToolStripItem Tab = Tabs.DropDownItems[i];
                 if (Tab.Tag!=null && !string.IsNullOrEmpty(Tab.Tag.ToString())){
@@ -151,14 +148,14 @@ namespace WebBrowserCS
                         ExtLoad.LaunchExtension(Tag, tabID, true, URLToGo);
                     }
                 }
-            } 
+            } */
         }
 
-        public void sendData(object sender, bool JsDisable)
+        public void SendData(object sender, bool JsDisable)
         {
             if (sender is UserControl)
             {
-                if (IsInTab) ScrErrorCtrl.sendData(JsDisable);
+                if (IsInTab) ScrErrorCtrl.SendData(JsDisable);
             }
         }
 

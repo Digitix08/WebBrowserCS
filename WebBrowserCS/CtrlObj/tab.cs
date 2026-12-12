@@ -8,7 +8,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace WebBrowserCS.controls
+namespace WebBrowserCS.CtrlObj
 {
     public partial class Tab : UserControl
     {

@@ -35,10 +35,7 @@ input[type=button], input[type=submit], input[type=reset], button, select{
 input[type=button]:active, input[type=submit]:active, input[type=reset]:active, button:active, select:active{
 	BACKGROUND-COLOR:#d4d4d4;
 	color: #000000;
-	BORDER-BOTTOM: #f0f0f0  2px solid;
-	BORDER-LEFT: #a0a0a0 2px solid;
-	BORDER-RIGHT: #f0f0f0  2px solid;
-	BORDER-TOP: #a0a0a0 2px solid;
+	BORDER: #4f4f4f 2px solid;
 }
 input[type=text], input[type=date], input[type=password]{
 	BACKGROUND-COLOR:#f5f5f5;
@@ -196,7 +193,7 @@ window.onload = function () {
 		  <td style="padding: 0 0 0 10px">
 			<input id="OPText" type="text" style="width: 98%" onkeydown="enterPress(event, this.value, false)" />
 		  </td>
-		  <td style="position: relative; padding: 0; width: 90px">
+		  <td style="position: relative; padding: 0; width: 110px">
 		    <input id="NewPage" type="button" value="Open" onclick="GoToPage(document.getElementById('OPText').value)" /><input id="more1" type="button" onclick="togglePanel('DMXMoreDiv1'); toggleInline('NewSearch'); toggleInline('more2')" value="\/" />
 			<div id="DMXMoreDiv1" class="panel" style="position:absolute; top: 100%; left:0; display:none; z-index: 1000001">
 			  Open&nbsp;in...
@@ -213,7 +210,7 @@ window.onload = function () {
 		  <td style="padding: 0 0 0 10px">
 			<input id="SRText" type="text" style="width: 98%" onkeydown="enterPress(event, this.value, true)" />
 		  </td>
-		  <td style="position: relative; padding: 0; width: 90px">
+		  <td style="position: relative; padding: 0; width: 110px">
 		    <input id="NewSearch" type="button" value="Search" style="display:inline" onclick="GoToPage('google.com/search?q=' + document.getElementById('SRText').value)" /><input id="more2" type="button" style="display:inline" onclick="togglePanel('DMXMoreDiv2')" value="\/" />
 			<div id="DMXMoreDiv2" class="panel" style="position:absolute; top: 100%; left:0; display:none; z-index: 1000000">
 			  Search&nbsp;with...

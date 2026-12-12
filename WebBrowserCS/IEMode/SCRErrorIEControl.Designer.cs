@@ -1,5 +1,5 @@
 ﻿
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     partial class SCRErrorIEControl
     {
@@ -36,6 +36,7 @@ namespace WebBrowserCS
             this.Desc = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.disableErrorLog = new System.Windows.Forms.CheckBox();
             this.disableJS = new System.Windows.Forms.CheckBox();
+            this.TimeDate = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.ScrErrorPanel.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -72,6 +73,7 @@ namespace WebBrowserCS
             // LogList
             // 
             this.LogList.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.TimeDate,
             this.Type,
             this.Desc});
             this.ScrErrorPanel.SetColumnSpan(this.LogList, 3);
@@ -91,7 +93,7 @@ namespace WebBrowserCS
             // Type
             // 
             this.Type.Text = "Type";
-            this.Type.Width = 95;
+            this.Type.Width = 59;
             // 
             // Desc
             // 
@@ -108,6 +110,7 @@ namespace WebBrowserCS
             this.disableErrorLog.Text = "Disable console.log redirect";
             this.disableErrorLog.UseVisualStyleBackColor = true;
             this.disableErrorLog.CheckedChanged += new System.EventHandler(this.disableErrorLog_CheckedChanged);
+            this.disableErrorLog.Click += new System.EventHandler(this.disableErrorLog_Click);
             // 
             // disableJS
             // 
@@ -119,6 +122,11 @@ namespace WebBrowserCS
             this.disableJS.Text = "Disable JS Errors";
             this.disableJS.UseVisualStyleBackColor = true;
             this.disableJS.CheckedChanged += new System.EventHandler(this.checkBox1_CheckedChanged);
+            // 
+            // TimeDate
+            // 
+            this.TimeDate.Text = "Date / Time";
+            this.TimeDate.Width = 75;
             // 
             // SCRErrorIEControl
             // 
@@ -142,5 +150,6 @@ namespace WebBrowserCS
         private System.Windows.Forms.ColumnHeader Desc;
         private System.Windows.Forms.CheckBox disableJS;
         private System.Windows.Forms.CheckBox disableErrorLog;
+        private System.Windows.Forms.ColumnHeader TimeDate;
     }
 }

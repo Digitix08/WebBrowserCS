@@ -24,6 +24,27 @@ namespace WebBrowserCS
                     "CefSharp"
                 );
 
+                string arch = Environment.Is64BitProcess ? "x64" : "x86";
+                string name = new AssemblyName(args.Name).Name + ".dll";
+
+                string path = Path.Combine(
+                    folder,
+                    arch,
+                    name
+                );
+
+                if (File.Exists(path))
+                    return Assembly.LoadFrom(path);
+
+                return null;
+            };
+            AppDomain.CurrentDomain.AssemblyResolve += (sender, args) =>
+            {
+                string folder = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "extensions"
+                );
+
                 string name = new AssemblyName(args.Name).Name + ".dll";
                 string path = Path.Combine(folder, name);
 

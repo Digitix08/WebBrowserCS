@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Windows.Forms;
 
-public static class MyControlExtensions
+public static class ControlExtensions
 {
     public static void InvokeOnUiThreadIfRequired(this Control control, Action action)
     {

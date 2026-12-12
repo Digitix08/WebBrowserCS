@@ -17,7 +17,7 @@ namespace WebBrowserCS.Extensions
             InitializeComponent();
         }
 
-        TextBox textBox1 = new TextBox() { Multiline = true };
+        TextBox textBox1 = new TextBox() { Multiline = true, ScrollBars = ScrollBars.Vertical };
         DateTime time = new DateTime();
 
         public void info(string s)
