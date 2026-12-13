@@ -27,6 +27,7 @@ namespace WebBrowserCS
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
         int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0;
         bool NoExtensions = false;
+        bool LoadedExtensions = false;
         public IGNetworkHandler igNet;
         public ExtensionLoader ExtLoadOld;
         public ExtensionLoaderNew ExtLoad;
@@ -80,11 +81,11 @@ namespace WebBrowserCS
             Setcolor();
             switch (defaultsearch)
             {
-                case "4": defaultsearch = Properties.Settings.Default.Search1; break;
-                case "3": defaultsearch = Properties.Settings.Default.Search2; break;
-                case "2": defaultsearch = Properties.Settings.Default.Search3; break;
-                case "1": defaultsearch = Properties.Settings.Default.Search4; break;
-                case "0": defaultsearch = Properties.Settings.Default.Search5; break;
+                case "4": defaultsearch = Properties.Settings.Default.Search1; Search1.Checked = true; break;
+                case "3": defaultsearch = Properties.Settings.Default.Search2; Search2.Checked = true; break;
+                case "2": defaultsearch = Properties.Settings.Default.Search3; Search3.Checked = true; break;
+                case "1": defaultsearch = Properties.Settings.Default.Search4; Search4.Checked = true; break;
+                case "0": defaultsearch = Properties.Settings.Default.Search5; Search5.Checked = true; break;
                 default: break;
             }
 
@@ -92,7 +93,13 @@ namespace WebBrowserCS
             AvailTabs.Add(new string[] { newTabToolStripMenuItem.DropDownItems[1].Text, "NewChromiumTab" });
             igNet.OlStateChanged += state => { OLCheck(); };
             OLCheck();
-            if (!NoExtensions) ExtLoad.LoadExtensions();
+            if (!NoExtensions)
+            {
+                string extensions = Properties.Settings.Default.EnabledExt;
+                string[] exts = extensions.Split(',');
+                if (exts.Contains("ExtV1")) ExtLoadOld.LoadExtensions();
+                if (exts.Contains("ExtV2")) ExtLoad.LoadExtensions();
+            }
             SelectTab(Tabs.TabCount - 1);
         }
 
@@ -261,6 +268,11 @@ namespace WebBrowserCS
             ToolStripMenuItem ext3 = new ToolStripMenuItem { Text = Name, Tag = Tag };
             if (!isNew) { ext.Click += Ext_Tab_Click; ext2.Click += Ext_Tab_Click; ext3.Click += Ext_Tab_Click; }
             else { ext.Click += Ext_Tab_Click_New; ext2.Click += Ext_Tab_Click_New; ext3.Click += Ext_Tab_Click_New; }
+            if (!LoadedExtensions)
+            {
+                MoreContextMenuStrip.Items.Add(new ToolStripSeparator());
+                LoadedExtensions = true;
+            }
             newTabToolStripMenuItem.DropDownItems.Add(ext);
             tabContextMenu.Items.Add(ext2);
             MoreContextMenuStrip.Items.Add(ext3);
@@ -303,11 +315,11 @@ namespace WebBrowserCS
         {
             Panel myTabPage = new Panel();
             string title = name + " " + (Tabs.Controls.Count + 1).ToString();
-            AddTab(myTabPage, null);
             myTabPage.Text = title;
             myTabPage.Tag = title;
             DummyExtension extension = new DummyExtension { Name = name, Title = name, DllName = args[0], ClassName = args[1] };
             ExtensionTabs.Add(new ExtensionTab { HostCtrl = myTabPage, Extension = extension });
+            AddTab(myTabPage, null);
             myTabPage.Controls.Add(tab);
             tab.Dock = DockStyle.Fill;
         }

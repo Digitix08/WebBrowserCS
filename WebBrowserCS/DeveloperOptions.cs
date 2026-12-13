@@ -1,4 +1,5 @@
-﻿using System;
+﻿using IGExtensionCS;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -39,8 +40,12 @@ namespace WebBrowserCS
             if (ds != DialogResult.Yes) FormClose();
             else
             {
-                textBox1.Text = Properties.Settings.Default.OLHome;
-                textBox2.Text = Properties.Settings.Default.BrowserPrefix;
+                OLHomepageTextBox.Text = Properties.Settings.Default.OLHome;
+                BrowserPrefixTextBox.Text = Properties.Settings.Default.BrowserPrefix;
+                string extensions = Properties.Settings.Default.EnabledExt;
+                string[] exts = extensions.Split(',');
+                if (exts.Contains("ExtV1")) ExtV1CheckBox.Checked = true;
+                if (exts.Contains("ExtV2")) ExtV2CheckBox.Checked = true;
             }
         }
 
@@ -52,6 +57,20 @@ namespace WebBrowserCS
         private void button6_Click(object sender, EventArgs e)
         {
             mainBrowser.ExtLoad.LoadExtensions();
+            loadExtensions();
+        }
+
+        private void loadExtensions()
+        {
+            ExtV2ListView.Items.Clear();
+            List<IExtension> extensions = mainBrowser.ExtLoad.extensions;
+            foreach (IExtension extension in extensions)
+            {
+                ListViewItem itm = new ListViewItem() { Text = extension.Id };
+                string[] itms = new string[] { extension.Name, extension.Author, extension.Version, extension.MinVersion };
+                itm.SubItems.AddRange(itms);
+                ExtV2ListView.Items.Add(itm);
+            }
         }
 
         private void button7_Click(object sender, EventArgs e)
@@ -73,13 +92,13 @@ namespace WebBrowserCS
 
         private void button4_Click(object sender, EventArgs e)
         {
-            if(numericUpDown1.Value > 0)
+            if(HistEntryNumericUpDown.Value > 0)
             {
-                if (!string.IsNullOrEmpty(textBox3.Text))
+                if (!string.IsNullOrEmpty(HistEntryTextBox.Text))
                 {
-                    for(int i = 0; i < numericUpDown1.Value; i++)
+                    for(int i = 0; i < HistEntryNumericUpDown.Value; i++)
                     {
-                        mainBrowser.AppendHistory(textBox3.Text, DateTime.Now, this);
+                        mainBrowser.AppendHistory(HistEntryTextBox.Text, DateTime.Now, this);
                     }
                 }
             }
@@ -89,6 +108,27 @@ namespace WebBrowserCS
         {
             MainHistory hist = new MainHistory(mainBrowser);
             hist.EraseAllHistory(sender, e);
+        }
+
+        private void button8_Click(object sender, EventArgs e)
+        {
+            loadExtensions();
+        }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            Properties.Settings.Default.OLHome = OLHomepageTextBox.Text;
+            Properties.Settings.Default.BrowserPrefix = BrowserPrefixTextBox.Text;
+            string exts = "";
+            if (ExtV1CheckBox.Checked) exts += "ExtV1";
+            if (ExtV1CheckBox.Checked && ExtV2CheckBox.Checked) exts += ",";
+            if (ExtV2CheckBox.Checked) exts += "ExtV2";
+            Properties.Settings.Default.EnabledExt = exts;
+            Properties.Settings.Default.Save();
+            MessageBox.Show("For most of these settings to apply, a restart is required.",
+                "Restart needed",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Information);
         }
     }
 }

@@ -190,5 +190,17 @@ namespace WebBrowserCS.Properties {
                 this["BrowserPrefix"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("ExtV2")]
+        public string EnabledExt {
+            get {
+                return ((string)(this["EnabledExt"]));
+            }
+            set {
+                this["EnabledExt"] = value;
+            }
+        }
     }
 }

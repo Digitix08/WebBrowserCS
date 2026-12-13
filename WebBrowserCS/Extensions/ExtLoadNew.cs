@@ -32,7 +32,7 @@ namespace WebBrowserCS.Extensions
     public class ExtensionLoaderNew
     {
         ExtLoadHost TheHost;
-        List<IExtension> extensions = new List<IExtension>();
+        internal List<IExtension> extensions = new List<IExtension>();
         BrowserCS Host;
         string ExtFile = "AvailableExtensions.txt";
         string[] ExtDelimit = new string[] { "_;_" };

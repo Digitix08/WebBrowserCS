@@ -791,12 +791,13 @@ namespace WebBrowserCS
             this.Search4,
             this.Search5});
             this.SearchContextMenuStrip.Name = "MoreContextMenuStrip";
-            this.SearchContextMenuStrip.Size = new System.Drawing.Size(145, 136);
+            this.SearchContextMenuStrip.Size = new System.Drawing.Size(181, 158);
             // 
             // SearchTitle
             // 
+            this.SearchTitle.Enabled = false;
             this.SearchTitle.Name = "SearchTitle";
-            this.SearchTitle.Size = new System.Drawing.Size(144, 22);
+            this.SearchTitle.Size = new System.Drawing.Size(180, 22);
             this.SearchTitle.Text = "Search with...";
             // 
             // Search1

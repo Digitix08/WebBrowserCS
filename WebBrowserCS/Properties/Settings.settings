@@ -44,5 +44,8 @@
     <Setting Name="BrowserPrefix" Type="System.String" Scope="User">
       <Value Profile="(Default)">igbrowser://</Value>
     </Setting>
+    <Setting Name="EnabledExt" Type="System.String" Scope="User">
+      <Value Profile="(Default)">ExtV2</Value>
+    </Setting>
   </Settings>
 </SettingsFile>
