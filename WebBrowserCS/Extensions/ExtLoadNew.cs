@@ -202,9 +202,7 @@ namespace WebBrowserCS.Extensions
         }
         public string ProcessURI(string uri)
         {
-            string result = Host.igNet.Check_mode(uri);
-            if (result != "false") return result;
-            else return uri;
+            return Host.igNet.Check_mode(uri);
         }
     }
 }
