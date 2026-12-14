@@ -19,7 +19,6 @@ namespace WebBrowserCS
         readonly string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         ChromiumWebBrowser chromiumWebBrowser1;
-        int charlimit = 30;
         IGNetworkHandler igNet = new IGNetworkHandler();
         DisplayHandler displayer = new DisplayHandler();
 
@@ -107,7 +106,6 @@ namespace WebBrowserCS
             {
                 GoToUrl.Invoke(new Action(() => GoToUrl.Text = url));
             }
-            if (title.Length > charlimit) title = title.Substring(0, charlimit) + "...";
             ChangeTitle(title);
             FaviconChanged?.Invoke("", this, true);
         }

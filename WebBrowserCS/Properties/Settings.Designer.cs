@@ -202,5 +202,17 @@ namespace WebBrowserCS.Properties {
                 this["EnabledExt"] = value;
             }
         }
+        
+        [global::System.Configuration.UserScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("30")]
+        public int MaxTitleLength {
+            get {
+                return ((int)(this["MaxTitleLength"]));
+            }
+            set {
+                this["MaxTitleLength"] = value;
+            }
+        }
     }
 }

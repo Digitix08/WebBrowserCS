@@ -26,7 +26,6 @@ namespace WebBrowserCS
         bool newtab = true;
         bool useExtJS = false;
         bool ScrErrShown = false;
-        int charlimit = 30;
 
         public delegate void OnTitleChanged(string value, Control caller);
         public event OnTitleChanged TitleChanged;
@@ -143,7 +142,6 @@ namespace WebBrowserCS
             {
                 GoToUrl.Text = url;
             }
-            if (title.Length > charlimit) title = title.Substring(0, charlimit) + "...";
             ChangeTitle(title);
             ChangeFavicon("");
         }

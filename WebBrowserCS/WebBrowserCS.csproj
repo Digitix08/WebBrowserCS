@@ -374,6 +374,7 @@
     <Content Include="html\home.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include="Resources\more.png" />
     <None Include="Scr.png" />
     <None Include="Scr.ico" />
     <None Include="SCRError.ico" />

@@ -25,7 +25,7 @@ namespace WebBrowserCS
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
-        int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0;
+        int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0, charlimit = Properties.Settings.Default.MaxTitleLength;
         bool NoExtensions = false;
         bool LoadedExtensions = false;
         public IGNetworkHandler igNet;
@@ -404,6 +404,7 @@ namespace WebBrowserCS
 
         public void ChangeTitle(string title, Control caller)
         {
+            if (title.Length > charlimit) title = title.Substring(0, charlimit) + "...";
             if (caller.InvokeRequired)
             {
                 caller.Invoke(new Action(() => ChangeTitle(title, caller)));
