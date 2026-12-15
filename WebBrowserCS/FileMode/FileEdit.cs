@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Printing;
 using System.IO;
 using System.Linq;
 using System.Net;
@@ -15,13 +16,14 @@ namespace WebBrowserCS
     public partial class FileEdit : Form
     {
         string filePath, fileDir; int row = 0;
+        PrintDocument doc = new PrintDocument();
+        PrintPreviewDialog diag = new PrintPreviewDialog() { UseAntiAlias = true };
+        long currentPos = 0;
         public FileEdit(string fpath = null)
         {
             InitializeComponent();
             if (fpath != null) filePath = fpath;
         }
-
-        private void ExitToolStripMenuItem_Click(object sender, EventArgs e) => this.Close();
 
         private void AboutToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -96,8 +98,10 @@ namespace WebBrowserCS
 
         private void FileEdit_Load(object sender, EventArgs e)
         {
+            doc.PrintPage += Doc_PrintPage;
+            diag.Document = doc;
             Setcolor();
-            if (fileDir != null)
+            if (filePath != null)
             {
                 row = 0;
                 MainText.Clear();
@@ -152,6 +156,15 @@ namespace WebBrowserCS
             }
             MainText.Font = new Font(MainText.Font.FontFamily, Properties.Settings.Default.FontSize);
         }
+
+        private void Doc_PrintPage(object sender, PrintPageEventArgs e)
+        {
+            int charsFilled;
+            int linesFilled;
+            e.Graphics.MeasureString(MainText.Text.Substring((int)currentPos), MainText.Font, e.MarginBounds.Size, StringFormat.GenericTypographic, out charsFilled, out linesFilled);
+            e.Graphics.DrawString(MainText.Text.Substring((int)currentPos, charsFilled), MainText.Font, Brushes.Black, e.MarginBounds);
+        }
+
         private void Setcolor()
         {
             this.BackColor = Properties.Settings.Default.Windowbgcolor;
@@ -164,11 +177,8 @@ namespace WebBrowserCS
             ColorSet.SetColorIncludingChildren(this, typeof(ToolStrip), default, default);
         }
 
-        private void NewIEInstanceToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            IEWindow browser = new IEWindow();
-            browser.Show();
-        }
+        private void ExitToolStripMenuItem_Click(object sender, EventArgs e) => Application.Exit();
+        private void CloseToolStripMenuItem_Click(object sender, EventArgs e) => Close();
 
         private void TestChromiumVersionToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -207,6 +217,43 @@ namespace WebBrowserCS
         private void CopyToolStripMenuItem_Click(object sender, EventArgs e)
         {
             if (MainText.SelectedText != null) MainText.Copy();
+        }
+
+        private void iEWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            IEWindow browser = new IEWindow();
+            browser.Show();
+        }
+
+        private void chromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            ChromeBrowser browser = new ChromeBrowser();
+            browser.Show();
+        }
+
+        private void textEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            FileEdit textedit = new FileEdit();
+            textedit.Show();
+        }
+
+        private void tabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            BrowserCS tabbed = new BrowserCS();
+            tabbed.Show();
+        }
+
+        private void printPreviewToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            currentPos = 0;
+            diag.ShowDialog();
+            diag.BringToFront();
+        }
+
+        private void printToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            PrintDialog printer = new PrintDialog() { Document = doc };
+            if (printer.ShowDialog() == DialogResult.OK) doc.Print();
         }
 
         private void PasteToolStripMenuItem_Click(object sender, EventArgs e)

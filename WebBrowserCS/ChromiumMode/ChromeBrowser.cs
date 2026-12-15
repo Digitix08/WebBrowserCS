@@ -23,33 +23,35 @@ namespace WebBrowserCS
         readonly string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         IGNetworkHandler igNet = new IGNetworkHandler();
-        public ChromeBrowser()
+        public ChromeBrowser(string url = null)
         {
             InitializeComponent();
-            /*Search1.Text = Properties.Settings.Default.Search1;
+            Search1.Text = Properties.Settings.Default.Search1;
             Search2.Text = Properties.Settings.Default.Search2;
             Search3.Text = Properties.Settings.Default.Search3;
             Search4.Text = Properties.Settings.Default.Search4;
-            Search5.Text = Properties.Settings.Default.Search5;*/
+            Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
             DisplayHandler displayer = new DisplayHandler();
             chromiumWebBrowser1.DisplayHandler = displayer;
+            webNavigate(url);
         }
 
-        internal void GoToOuter(string url)
-        {
-            chromiumWebBrowser1.Load(url);
-        }
+        internal void GoToOuter(string url) => webNavigate(url);
 
         private void ChromeBrowser_Load(object sender, EventArgs e)
         {
             Setcolor();
-            chromiumWebBrowser1.Load(home);
-            if (defaultsearch == "4") defaultsearch = Properties.Settings.Default.Search1;
-            else if (defaultsearch == "3") defaultsearch = Properties.Settings.Default.Search2;
-            else if (defaultsearch == "2") defaultsearch = Properties.Settings.Default.Search3;
-            else if (defaultsearch == "1") defaultsearch = Properties.Settings.Default.Search4;
-            else if (defaultsearch == "0") defaultsearch = Properties.Settings.Default.Search5;
+            webNavigate(home);
+            switch (defaultsearch)
+            {
+                case "4": defaultsearch = Properties.Settings.Default.Search1; Search1.Checked = true; break;
+                case "3": defaultsearch = Properties.Settings.Default.Search2; Search2.Checked = true; break;
+                case "2": defaultsearch = Properties.Settings.Default.Search3; Search3.Checked = true; break;
+                case "1": defaultsearch = Properties.Settings.Default.Search4; Search4.Checked = true; break;
+                case "0": defaultsearch = Properties.Settings.Default.Search5; Search5.Checked = true; break;
+                default: break;
+            }
             split.Dock = DockStyle.Fill;
             table.Dock = DockStyle.Fill;
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
@@ -98,16 +100,6 @@ namespace WebBrowserCS
             this.Invoke(new Action(() => this.Text = title));
         }
 
-        private void Back_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Back();
-        }
-
-        private void Reload_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Reload();
-        }
-
         private void Cancel_Click(object sender, EventArgs e)
         {
             chromiumWebBrowser1.Stop();
@@ -127,33 +119,13 @@ namespace WebBrowserCS
             ((PictureBox)sender).Image = pic;
         }
 
-        private void GoHome_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Load(home);
-        }
-        private void Forward_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Forward();
-        }
-
-        private void GoTo_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(GoToUrl.Text))
-            {
-                chromiumWebBrowser1.Load(GoToUrl.Text);
-            }
-        }
-
-        private void Search_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Load(defaultsearch + GoToUrl.Text);
-        }
-
-        /*private void Search1_Click(object sender, EventArgs e) => chromiumWebBrowser1.Load(Search1.Text + GoToUrl.Text);
-        private void Search2_Click(object sender, EventArgs e) => chromiumWebBrowser1.Load(Search2.Text + GoToUrl.Text);
-        private void Search3_Click(object sender, EventArgs e) => chromiumWebBrowser1.Load(Search3.Text + GoToUrl.Text);
-        private void Search4_Click(object sender, EventArgs e) => chromiumWebBrowser1.Load(Search4.Text + GoToUrl.Text);
-        private void Search5_Click(object sender, EventArgs e) => chromiumWebBrowser1.Load(Search5.Text + GoToUrl.Text);*/
+        private void Back_Click(object sender, EventArgs e) => chromiumWebBrowser1.Back();
+        private void Reload_Click(object sender, EventArgs e) => chromiumWebBrowser1.Reload();
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home);
+        private void Forward_Click(object sender, EventArgs e) => chromiumWebBrowser1.Forward();
+        private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
+        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
+        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
 
         private void ChromiumWebBrowser1_AddressChanged(object sender, AddressChangedEventArgs e)
         {
@@ -182,8 +154,8 @@ namespace WebBrowserCS
             {
                 toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
                 toolStripProgressBar1.Value = 50;
-                if (igNet.Check_mode(chromiumWebBrowser1.Address) != "false")
-                    chromiumWebBrowser1.Load(igNet.Check_mode(chromiumWebBrowser1.Address));
+                string result = igNet.Check_mode(chromiumWebBrowser1.Address);
+                if (result != "false") chromiumWebBrowser1.Load(result);
                 status.Text = "Loading...";
                 Reload.Image = Properties.Resources.cancel;
                 Reload.Click += Cancel_Click;
@@ -237,7 +209,7 @@ namespace WebBrowserCS
 
         private void GoToUrl_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode.Equals(Keys.Enter)) chromiumWebBrowser1.Load(GoToUrl.Text);
+            if (e.KeyCode.Equals(Keys.Enter)) webNavigate(GoToUrl.Text);
         }
 
         private void OptionsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -276,11 +248,6 @@ namespace WebBrowserCS
             TabbedWindow.Show();
         }
 
-        private void SearchText_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode.Equals(Keys.Enter)) chromiumWebBrowser1.Load(defaultsearch + GoToUrl.Text);
-        }
-
         private void WindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ChromeBrowser browser = new ChromeBrowser();
@@ -293,7 +260,8 @@ namespace WebBrowserCS
             aboutBox.ShowDialog();
         }
 
-        private void ExitToolStripMenuItem_Click(object sender, EventArgs e) => this.Close();
+        private void ExitToolStripMenuItem_Click(object sender, EventArgs e) => Application.Exit();
+        private void CloseToolStripMenuItem_Click(object sender, EventArgs e) => Close();
 
         private async void CurrentUrl_Click(object sender, EventArgs e)
         {
@@ -334,6 +302,16 @@ namespace WebBrowserCS
             if (fd.ShowDialog() == DialogResult.OK)
             {
                 chromiumWebBrowser1.Load(fd.FileName);
+            }
+        }
+
+        private void webNavigate(string text)
+        {
+            if (text != null && text.Length > 0)
+            {
+                string result = igNet.Check_mode(text);
+                if (result != "false") chromiumWebBrowser1.Load(result);
+                chromiumWebBrowser1.Load(text);
             }
         }
 
@@ -394,5 +372,12 @@ namespace WebBrowserCS
         }
 
         private void standaloneWindowToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.ShowDevTools();
+        private void undoToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Undo();
+        private void redoToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Redo();
+        private void cutToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Cut();
+        private void copyToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Copy();
+        private void pasteToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Paste();
+        private void selectAllToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.SelectAll();
+        private void printToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Print();
     }
 }

@@ -22,18 +22,20 @@ namespace WebBrowserCS
         IEExternalScript err;
         IGNetworkHandler igNet = new IGNetworkHandler();
         SCRErrorIE errForm = null;
-        public IEWindow()
+        public IEWindow(string url = null)
         {
             err = new IEExternalScript();
             errForm = err.createStandaloneElement(this); 
             InitializeComponent();
             InitIEWebview();
-            tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
-            /*Search1.Text = Properties.Settings.Default.Search1;
+            webNavigate(url);
+            tableLayoutPanel1.Controls.Add(webBrowser1, 0, 2);
+            tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
+            Search1.Text = Properties.Settings.Default.Search1;
             Search2.Text = Properties.Settings.Default.Search2;
             Search3.Text = Properties.Settings.Default.Search3;
             Search4.Text = Properties.Settings.Default.Search4;
-            Search5.Text = Properties.Settings.Default.Search5;*/
+            Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
         }
 
@@ -91,6 +93,15 @@ namespace WebBrowserCS
         }
         private void Browser_Load(object sender, EventArgs e)
         {
+            switch (defaultsearch)
+            {
+                case "4": defaultsearch = Properties.Settings.Default.Search1; Search1.Checked = true; break;
+                case "3": defaultsearch = Properties.Settings.Default.Search2; Search2.Checked = true; break;
+                case "2": defaultsearch = Properties.Settings.Default.Search3; Search3.Checked = true; break;
+                case "1": defaultsearch = Properties.Settings.Default.Search4; Search4.Checked = true; break;
+                case "0": defaultsearch = Properties.Settings.Default.Search5; Search5.Checked = true; break;
+                default: break;
+            }
             Setcolor();
             if (igNet.Check_mode(home) != "false")
                 home = igNet.Check_mode(home);
@@ -136,29 +147,6 @@ namespace WebBrowserCS
             this.Text = title;
         }
 
-        private void GoTo_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(GoToUrl.Text))
-            {
-                webBrowser1.Navigate(GoToUrl.Text);
-            }
-        }
-
-        private void Forward_Click(object sender, EventArgs e)
-        {
-            webBrowser1.GoForward();
-        }
-
-        private void Back_Click(object sender, EventArgs e)
-        {
-            webBrowser1.GoBack();
-        }
-
-        private void Reload_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Refresh();
-        }
-
         private void PageToolStripMenuItem_Click(object sender, EventArgs e)
         {
             OpenFileDialog fd = new OpenFileDialog
@@ -176,6 +164,7 @@ namespace WebBrowserCS
         }
 
         private void ExitToolStripMenuItem_Click(object sender, EventArgs e) => Application.Exit();
+        private void CloseToolStripMenuItem_Click(object sender, EventArgs e) => Close();
 
         private void AboutToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -197,7 +186,6 @@ namespace WebBrowserCS
 
         private void NewIEInstanceToolStripMenuItem_Click(object sender, EventArgs e) => OpenIE();
 
-
         private void textEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FileEdit newfile = new FileEdit();
@@ -210,15 +198,13 @@ namespace WebBrowserCS
             setting.Show();
         }
 
-        private void GoHome_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Navigate(home);
-        }
-
-        private void Search_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Navigate(defaultsearch + GoToUrl.Text);
-        }
+        private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
+        private void Forward_Click(object sender, EventArgs e) => webBrowser1.GoForward();
+        private void Back_Click(object sender, EventArgs e) => webBrowser1.GoBack();
+        private void Reload_Click(object sender, EventArgs e) => webBrowser1.Refresh();
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home);
+        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
+        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
 
         private void WebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
         {
@@ -361,15 +347,22 @@ namespace WebBrowserCS
             if (e.KeyData == Keys.V && e.Modifiers == Keys.Control) (sender as TextBox).Paste();
         }
 
-        /*private void Search1_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search1.Text + GoToUrl.Text);
-        private void Search2_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search2.Text + GoToUrl.Text);
-        private void Search3_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search3.Text + GoToUrl.Text);
-        private void Search4_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search4.Text + GoToUrl.Text);
-        private void Search5_Click(object sender, EventArgs e) => webBrowser1.Navigate(Search5.Text + GoToUrl.Text);*/
+        private void webNavigate(string text)
+        {
+            if (text != null && text.Length > 0)
+            {
+                string result = igNet.Check_mode(text);
+                if (result != "false") webBrowser1.Navigate(result);
+                webBrowser1.Navigate(text);
+            }
+        }
 
-        private void scriptErrorsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void scriptErrorsToolStripMenuItem_Click(object sender, EventArgs e) => ShowErrForm();
+
+        private void ShowErrForm()
         {
             errForm.Show();
+            errForm.BringToFront();
         }
 
         private void Picture_invert(object sender, MouseEventArgs e)
@@ -408,10 +401,17 @@ namespace WebBrowserCS
 
         private void IEWindow_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyData == Keys.F12)
-            {
-                errForm.Show();
-            }
+            if (e.KeyData == Keys.F12) ShowErrForm();
         }
+
+        private void printToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.ShowPrintDialog();
+        private void printPreviewToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.ShowPrintPreviewDialog();
+        private void saveAsToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.ShowSaveAsDialog();
+        private void selectAllToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("SelectAll", false, null);
+        private void undoToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Undo", false, null);
+        private void redoToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Redo", false, null);
+        private void cutToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Cut", false, null);
+        private void copyToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Copy", false, null);
+        private void pasteToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Paste", false, null);
     }
 }

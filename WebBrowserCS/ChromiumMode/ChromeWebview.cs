@@ -37,9 +37,13 @@ namespace WebBrowserCS
                 InitializeBrowser();
                 
                 chromiumWebBrowser1.DisplayHandler = displayer;
-                chromiumWebBrowser1.Load(url);
+                webNavigate(url);
+                Search1.Text = Properties.Settings.Default.Search1;
+                Search2.Text = Properties.Settings.Default.Search2;
+                Search3.Text = Properties.Settings.Default.Search3;
+                Search4.Text = Properties.Settings.Default.Search4;
+                Search5.Text = Properties.Settings.Default.Search5;
                 defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
-                
             }
         }
 
@@ -110,15 +114,8 @@ namespace WebBrowserCS
             FaviconChanged?.Invoke("", this, true);
         }
 
-        private void Back_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Back();
-        }
-        
-        private void Reload_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Reload();
-        }
+        private void Back_Click(object sender, EventArgs e) => chromiumWebBrowser1.Back();
+        private void Reload_Click(object sender, EventArgs e) => chromiumWebBrowser1.Reload();
 
         private void Cancel_Click(object sender, EventArgs e)
         {
@@ -139,28 +136,11 @@ namespace WebBrowserCS
             ((PictureBox)sender).Image = pic;
         }
 
-        private void GoHome_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Load(home);
-        }
-
-        private void Forward_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Forward();
-        }
-
-        private void GoTo_Click(object sender, EventArgs e)
-        {
-            if (!string.IsNullOrEmpty(GoToUrl.Text))
-            {
-                chromiumWebBrowser1.Load(GoToUrl.Text);
-            }
-        }
-
-        private void Search_Click(object sender, EventArgs e)
-        {
-            chromiumWebBrowser1.Load(defaultsearch + GoToUrl.Text);
-        }
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home);
+        private void Forward_Click(object sender, EventArgs e) => chromiumWebBrowser1.Forward();
+        private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
+        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
+        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
 
         private async void CurrentUrl_Click(object sender, EventArgs e)
         {
@@ -272,7 +252,17 @@ namespace WebBrowserCS
 
         private void GoToUrl_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode.Equals(Keys.Enter)) chromiumWebBrowser1.Load(GoToUrl.Text);
+            if (e.KeyCode.Equals(Keys.Enter)) webNavigate(GoToUrl.Text);
+        }
+
+        private void webNavigate(string text)
+        {
+            if (text != null && text.Length > 0)
+            {
+                string result = igNet.Check_mode(text);
+                if (result != "false") chromiumWebBrowser1.Load(result);
+                chromiumWebBrowser1.Load(text);
+            }
         }
 
         private void Picture_invert(object sender, MouseEventArgs e)

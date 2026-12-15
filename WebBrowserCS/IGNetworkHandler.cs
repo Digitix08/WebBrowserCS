@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Linq;
 using System.Net;
 using System.Text;
 using System.Threading.Tasks;
+using System.Web;
 
 namespace WebBrowserCS
 {
@@ -12,6 +14,7 @@ namespace WebBrowserCS
         string defaultPath = "file:///" + AppDomain.CurrentDomain.BaseDirectory + "html/";
         string defaultBrowserpath = Properties.Settings.Default.BrowserPrefix;
         string actHome;
+        string defaultsearch;
         string defaultOLPage = Properties.Settings.Default.OLHome;
         Options options = new Options();
         DeveloperOptions devoptions;
@@ -24,19 +27,32 @@ namespace WebBrowserCS
             if (browserCS != null) devoptions = new DeveloperOptions(browserCS);
             else devoptions = new DeveloperOptions();
             actHome = defaultPath + "home.html";
+            switch (defaultsearch)
+            {
+                case "4": defaultsearch = Properties.Settings.Default.Search1; break;
+                case "3": defaultsearch = Properties.Settings.Default.Search2; break;
+                case "2": defaultsearch = Properties.Settings.Default.Search3; break;
+                case "1": defaultsearch = Properties.Settings.Default.Search4; break;
+                case "0": defaultsearch = Properties.Settings.Default.Search5; break;
+                default: break;
+            }
             checkOnlinePage();
         }
 
         public string Check_mode(string url)
         {
-            url = url.ToLower();
             if (url.StartsWith("http://")) url = url.Substring(7);
             else if (url.StartsWith("https://")) url = url.Substring(8);
 
             if (url.StartsWith(defaultBrowserpath))
             {
-                url = url.Substring(defaultBrowserpath.Length);
-                url = url.TrimEnd('/');
+                Uri uri = new Uri(url);
+                url = uri.Host;
+                string query = uri.Query;
+                NameValueCollection queryArgs = new NameValueCollection();
+                if (!string.IsNullOrEmpty(query)) queryArgs = HttpUtility.ParseQueryString(query);
+                string searchString = "";
+                if (queryArgs["q"] != null) searchString = queryArgs["q"];
                 switch (url)
                 {
                     case "offlinehome": return defaultPath + "home.html";
@@ -44,6 +60,17 @@ namespace WebBrowserCS
                     case "settings":
                     case "options": options.Show(); options.BringToFront(); return "about:blank";
                     case "devoptions": devoptions.Show(); devoptions.BringToFront(); return "about:blank";
+                    case "defaultsearch": return defaultsearch + searchString;
+                    case string s when s.Contains("search") && int.TryParse(s.Substring(6), out int n):
+                        switch (n)
+                        {
+                            case 1: return Properties.Settings.Default.Search1 + searchString;
+                            case 2: return Properties.Settings.Default.Search2 + searchString;
+                            case 3: return Properties.Settings.Default.Search3 + searchString;
+                            case 4: return Properties.Settings.Default.Search4 + searchString;
+                            case 5: return Properties.Settings.Default.Search5 + searchString;
+                            default: return defaultsearch + searchString;
+                        }
                     default: return actHome;
                 }
             }

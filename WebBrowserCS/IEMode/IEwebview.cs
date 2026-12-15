@@ -41,14 +41,17 @@ namespace WebBrowserCS
             errCtrl = err.createElement(this, TabbedWindow);
             InitializeComponent();
             InitIEWebview();
+            Search1.Text = Properties.Settings.Default.Search1;
+            Search2.Text = Properties.Settings.Default.Search2;
+            Search3.Text = Properties.Settings.Default.Search3;
+            Search4.Text = Properties.Settings.Default.Search4;
+            Search5.Text = Properties.Settings.Default.Search5;
+            defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
             if (igNet.Check_mode(home) != "false")
                 home = igNet.Check_mode(home);
             tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
             tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
-            if (igNet.Check_mode(url) != "false")
-                webBrowser1.Navigate(igNet.Check_mode(url));
-            else webBrowser1.Navigate(url);
-            defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
+            webNavigate(url);
             err.sendData(this, webBrowser1.ScriptErrorsSuppressed);
         }
         private void InitIEWebview()
@@ -100,11 +103,15 @@ namespace WebBrowserCS
 
         private void IEwebview_Load(object sender, EventArgs e)
         {
-            if (defaultsearch == "4") defaultsearch = Properties.Settings.Default.Search1;
-            else if (defaultsearch == "3") defaultsearch = Properties.Settings.Default.Search2;
-            else if (defaultsearch == "2") defaultsearch = Properties.Settings.Default.Search3;
-            else if (defaultsearch == "1") defaultsearch = Properties.Settings.Default.Search4;
-            else if (defaultsearch == "0") defaultsearch = Properties.Settings.Default.Search5;
+            switch (defaultsearch)
+            {
+                case "4": defaultsearch = Properties.Settings.Default.Search1; Search1.Checked = true; break;
+                case "3": defaultsearch = Properties.Settings.Default.Search2; Search2.Checked = true; break;
+                case "2": defaultsearch = Properties.Settings.Default.Search3; Search3.Checked = true; break;
+                case "1": defaultsearch = Properties.Settings.Default.Search4; Search4.Checked = true; break;
+                case "0": defaultsearch = Properties.Settings.Default.Search5; Search5.Checked = true; break;
+                default: break;
+            }
             table.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
             table.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             table.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 100));
@@ -146,32 +153,13 @@ namespace WebBrowserCS
             ChangeFavicon("");
         }
 
-        private void Back_Click(object sender, EventArgs e)
-        {
-            webBrowser1.GoBack();
-        }
-
-        private void Home_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Navigate(home);
-        }
-
-        private void Reload_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Navigate(webBrowser1.Url.ToString());
-        }
-
-        private void Forward_Click(object sender, EventArgs e)
-        {
-            webBrowser1.GoForward();
-        }
-
+        private void Back_Click(object sender, EventArgs e) => webBrowser1.GoBack();
+        private void Home_Click(object sender, EventArgs e) => webNavigate(home);
+        private void Reload_Click(object sender, EventArgs e) => webBrowser1.Navigate(webBrowser1.Url.ToString());
+        private void Forward_Click(object sender, EventArgs e) => webBrowser1.GoForward();
         private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
-
-        private void Search_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Navigate(defaultsearch + GoToUrl.Text);
-        }
+        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
+        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
 
         private void WebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
         {
@@ -261,8 +249,9 @@ namespace WebBrowserCS
         {
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Value = 50;
-            if (igNet.Check_mode(e.Url.ToString()) != "false")
-                webBrowser1.Navigate(igNet.Check_mode(e.Url.ToString()));
+            string result = igNet.Check_mode(e.Url.ToString());
+            if (result != "false")
+                webBrowser1.Navigate(result);
             else AddHistory(e.Url.ToString());
             status.Text = "Searching for host...";
             UriChanged();
@@ -304,17 +293,16 @@ namespace WebBrowserCS
 
         private void GoToUrl_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode.Equals(Keys.Enter))
-            {
-                webNavigate(GoToUrl.Text);
-            }
+            if (e.KeyCode.Equals(Keys.Enter)) webNavigate(GoToUrl.Text);
         }
 
         private void webNavigate(string text)
         {
-            if (text.Length > 0)
+            if (text != null && text.Length > 0)
             {
-                webBrowser1.Navigate(GoToUrl.Text);
+                string result = igNet.Check_mode(text);
+                if (result != "false") webBrowser1.Navigate(result);
+                webBrowser1.Navigate(text);
             }
         }
 
@@ -333,10 +321,8 @@ namespace WebBrowserCS
             ((PictureBox)sender).Image = pic;
         }
 
-        private void ScrErr_Click(object sender, EventArgs e)
-        {
-            ScrErrShowHide();
-        }
+        private void ScrErr_Click(object sender, EventArgs e) => ScrErrShowHide();
+        private void ScrErrClose_Click(object sender, EventArgs e) => ScrErrShowHide();
 
         private void ScrErrShowHide()
         {
@@ -355,11 +341,6 @@ namespace WebBrowserCS
                 tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
                 ScrErrShown = false;
             }
-        }
-
-        private void ScrErrClose_Click(object sender, EventArgs e)
-        {
-            ScrErrShowHide();
         }
 
         private void Cancel_Click(object sender, EventArgs e)

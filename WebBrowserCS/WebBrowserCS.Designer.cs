@@ -221,7 +221,7 @@ namespace WebBrowserCS
             // 
             // More2
             // 
-            this.More2.BackgroundImage = global::WebBrowserCS.Properties.Resources.more;
+            this.More2.BackgroundImage = global::WebBrowserCS.Properties.Resources.down;
             this.More2.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.More2.Location = new System.Drawing.Point(541, 176);
             this.More2.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
@@ -245,7 +245,7 @@ namespace WebBrowserCS
             // 
             // More1
             // 
-            this.More1.BackgroundImage = global::WebBrowserCS.Properties.Resources.more;
+            this.More1.BackgroundImage = global::WebBrowserCS.Properties.Resources.down;
             this.More1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.More1.Location = new System.Drawing.Point(541, 105);
             this.More1.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
@@ -789,44 +789,49 @@ namespace WebBrowserCS
             this.Search4,
             this.Search5});
             this.SearchContextMenuStrip.Name = "MoreContextMenuStrip";
-            this.SearchContextMenuStrip.Size = new System.Drawing.Size(164, 148);
+            this.SearchContextMenuStrip.Size = new System.Drawing.Size(211, 176);
             // 
             // SearchTitle
             // 
             this.SearchTitle.Enabled = false;
             this.SearchTitle.Name = "SearchTitle";
-            this.SearchTitle.Size = new System.Drawing.Size(163, 24);
+            this.SearchTitle.Size = new System.Drawing.Size(210, 24);
             this.SearchTitle.Text = "Search with...";
             // 
             // Search1
             // 
             this.Search1.Name = "Search1";
-            this.Search1.Size = new System.Drawing.Size(163, 24);
+            this.Search1.Size = new System.Drawing.Size(210, 24);
             this.Search1.Text = "Search1";
+            this.Search1.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search2
             // 
             this.Search2.Name = "Search2";
-            this.Search2.Size = new System.Drawing.Size(163, 24);
+            this.Search2.Size = new System.Drawing.Size(210, 24);
             this.Search2.Text = "Search2";
+            this.Search2.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search3
             // 
             this.Search3.Name = "Search3";
-            this.Search3.Size = new System.Drawing.Size(163, 24);
+            this.Search3.Size = new System.Drawing.Size(210, 24);
             this.Search3.Text = "Search3";
+            this.Search3.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search4
             // 
             this.Search4.Name = "Search4";
-            this.Search4.Size = new System.Drawing.Size(163, 24);
+            this.Search4.Size = new System.Drawing.Size(210, 24);
             this.Search4.Text = "Search4";
+            this.Search4.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search5
             // 
             this.Search5.Name = "Search5";
-            this.Search5.Size = new System.Drawing.Size(163, 24);
+            this.Search5.Size = new System.Drawing.Size(210, 24);
             this.Search5.Text = "Search5";
+            this.Search5.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // BrowserCS
             // 

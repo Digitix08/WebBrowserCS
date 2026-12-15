@@ -668,6 +668,11 @@ namespace WebBrowserCS
             NewIE.OpenIE();
         }
 
+        private void DoSearch_Click(object sender, EventArgs e)
+        {
+            NewTab(((ToolStripItem)sender).Text + textBox2.Text);
+        }
+
         private void Tabs_TabIndexChanged(object sender, EventArgs e) => SelectTab(Tabs.SelectedIndex);
 
         private void HistoryToolStripMenuItem_Click(object sender, EventArgs e)
