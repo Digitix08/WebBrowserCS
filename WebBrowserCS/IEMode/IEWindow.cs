@@ -28,6 +28,9 @@ namespace WebBrowserCS
             errForm = err.createStandaloneElement(this); 
             InitializeComponent();
             InitIEWebview();
+            string result = igNet.Check_mode(home, true);
+            if (result != "false") home = result;
+            webNavigate(home, true);
             webNavigate(url, true);
             tableLayoutPanel1.Controls.Add(webBrowser1, 0, 2);
             tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
@@ -44,6 +47,7 @@ namespace WebBrowserCS
             webBrowser1 = new WebBrowserEx()
             {
                 Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
                 ObjectForScripting = err
             };
             webBrowser1.ProgressChanged += WebBrowser1_ProgressChanged;
@@ -103,10 +107,6 @@ namespace WebBrowserCS
                 default: break;
             }
             Setcolor();
-            string result = igNet.Check_mode(home, true);
-            if (result != "false")
-                home = result;
-            webNavigate(home, true);
             webBrowser1.ObjectForScripting = err;
             if (defaultsearch == "4") defaultsearch = Properties.Settings.Default.Search1;
             else if (defaultsearch == "3") defaultsearch = Properties.Settings.Default.Search2;
@@ -206,6 +206,25 @@ namespace WebBrowserCS
         private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
         private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
         private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
+        private void Cancel_Click(object sender, EventArgs e)
+        {
+            webBrowser1.Stop();
+            Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
+            Reload.Click += Reload_Click;
+
+            Bitmap pic = new Bitmap(((PictureBox)sender).Image);
+            for (int y = 0; (y <= (pic.Height - 1)); y++)
+            {
+                for (int x = 0; (x <= (pic.Width - 1)); x++)
+                {
+                    Color inv = pic.GetPixel(x, y);
+                    inv = Color.FromArgb(inv.A, (255 - inv.R), (255 - inv.G), (255 - inv.B));
+                    pic.SetPixel(x, y, inv);
+                }
+            }
+            ((PictureBox)sender).Image = pic;
+        }
 
         private void WebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
         {
@@ -224,6 +243,7 @@ namespace WebBrowserCS
             status.Text = "Done";
             UriChanged();
             Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
             Reload.Click += Reload_Click;
         }
 
@@ -257,12 +277,20 @@ namespace WebBrowserCS
         {
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Value = 50;
-            if (igNet.Check_mode(e.Url.ToString()) != "false")
-                webBrowser1.Navigate(igNet.Check_mode(e.Url.ToString()));
+            string result = igNet.Check_mode(e.Url.ToString());
+            if (result != "false")
+            {
+                if (result != e.Url.ToString())
+                {
+                    e.Cancel = true;
+                    webBrowser1.Navigate(result);
+                }
+            }
             else AddHistory(e.Url.ToString());
             status.Text = "Searching for host...";
             UriChanged();
             Reload.Image = Properties.Resources.cancel;
+            Reload.Click -= Reload_Click;
             Reload.Click += Cancel_Click;
         }
 
@@ -368,25 +396,6 @@ namespace WebBrowserCS
 
         private void Picture_invert(object sender, MouseEventArgs e)
         {
-            Bitmap pic = new Bitmap(((PictureBox)sender).Image);
-            for (int y = 0; (y <= (pic.Height - 1)); y++)
-            {
-                for (int x = 0; (x <= (pic.Width - 1)); x++)
-                {
-                    Color inv = pic.GetPixel(x, y);
-                    inv = Color.FromArgb(inv.A, (255 - inv.R), (255 - inv.G), (255 - inv.B));
-                    pic.SetPixel(x, y, inv);
-                }
-            }
-            ((PictureBox)sender).Image = pic;
-        }
-
-        private void Cancel_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Stop();
-            Reload.Image = Properties.Resources.arrow_reload;
-            Reload.Click += Reload_Click;
-
             Bitmap pic = new Bitmap(((PictureBox)sender).Image);
             for (int y = 0; (y <= (pic.Height - 1)); y++)
             {

@@ -35,9 +35,10 @@ namespace WebBrowserCS
             {
                 InitializeComponent();
                 InitializeBrowser();
-                
-                chromiumWebBrowser1.DisplayHandler = displayer;
-                webNavigate(url);
+                string result = igNet.Check_mode(home, true);
+                if (result != "false") home = result;
+                webNavigate(home, true);
+                webNavigate(url, true);
                 Search1.Text = Properties.Settings.Default.Search1;
                 Search2.Text = Properties.Settings.Default.Search2;
                 Search3.Text = Properties.Settings.Default.Search3;
@@ -49,12 +50,14 @@ namespace WebBrowserCS
 
         private void InitializeBrowser()
         {
-            displayer.ProgressChanged += progressChanged;
-            displayer.FaviconChanged += faviconChanged;
+            displayer.ProgressChanged += ChangedProgress;
+            displayer.FaviconChanged += ChangedFavicon;
             chromiumWebBrowser1 = new ChromiumWebBrowser();
             tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
             tableLayoutPanel1.SetColumnSpan(chromiumWebBrowser1, 10);
+            chromiumWebBrowser1.DisplayHandler = displayer;
             chromiumWebBrowser1.Dock = DockStyle.Fill;
+            chromiumWebBrowser1.Margin = Padding.Empty;
             chromiumWebBrowser1.TitleChanged += ChromiumWebBrowser1_TitleChanged;
             chromiumWebBrowser1.AddressChanged += ChromiumWebBrowser1_AddressChanged;
             chromiumWebBrowser1.LoadingStateChanged += ChromiumWebBrowser1_LoadingStateChanged;
@@ -116,11 +119,16 @@ namespace WebBrowserCS
 
         private void Back_Click(object sender, EventArgs e) => chromiumWebBrowser1.Back();
         private void Reload_Click(object sender, EventArgs e) => chromiumWebBrowser1.Reload();
-
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
+        private void Forward_Click(object sender, EventArgs e) => chromiumWebBrowser1.Forward();
+        private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
+        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
+        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
         private void Cancel_Click(object sender, EventArgs e)
         {
             chromiumWebBrowser1.Stop();
             Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
             Reload.Click += Reload_Click;
 
             Bitmap pic = new Bitmap(((PictureBox)sender).Image);
@@ -135,12 +143,6 @@ namespace WebBrowserCS
             }
             ((PictureBox)sender).Image = pic;
         }
-
-        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home);
-        private void Forward_Click(object sender, EventArgs e) => chromiumWebBrowser1.Forward();
-        private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
-        private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
-        private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
 
         private async void CurrentUrl_Click(object sender, EventArgs e)
         {
@@ -186,15 +188,16 @@ namespace WebBrowserCS
                 else AddHistory(chromiumWebBrowser1.Address);
                 status.Text = "Loading...";
                 Reload.Image = Properties.Resources.cancel;
+                Reload.Click -= Reload_Click;
                 Reload.Click += Cancel_Click;
             }
         }
 
-        private void progressChanged(int value)
+        private void ChangedProgress(int value)
         {
             if (this.InvokeRequired)
             {
-                Action safeWrite = delegate { progressChanged(value); };
+                Action safeWrite = delegate { ChangedProgress(value); };
                 this.Invoke(safeWrite);
             }
             else
@@ -206,7 +209,7 @@ namespace WebBrowserCS
             }
         }
 
-        private void faviconChanged(string uri)
+        private void ChangedFavicon(string uri)
         {
             FaviconChanged?.Invoke(uri, this, false);
         }
@@ -228,6 +231,7 @@ namespace WebBrowserCS
                 string title = chromiumWebBrowser1.Address;
                 status.Text = "Done";
                 Reload.Image = Properties.Resources.arrow_reload;
+                Reload.Click -= Cancel_Click;
                 Reload.Click += Reload_Click;
                 if (!chromiumWebBrowser1.CanGoBack) Change(Back, false, Properties.Resources.arrow_back_disabled);
                 else Change(Back, true, Properties.Resources.arrow_back);
@@ -255,11 +259,11 @@ namespace WebBrowserCS
             if (e.KeyCode.Equals(Keys.Enter)) webNavigate(GoToUrl.Text);
         }
 
-        private void webNavigate(string text)
+        private void webNavigate(string text, bool RefusePopups = false)
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text);
+                string result = igNet.Check_mode(text, RefusePopups);
                 if (result != "false") chromiumWebBrowser1.Load(result);
                 chromiumWebBrowser1.Load(text);
             }

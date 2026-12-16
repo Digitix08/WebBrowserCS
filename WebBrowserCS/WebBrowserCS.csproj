@@ -362,6 +362,7 @@
     <None Include="Resources\open.png" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="IGExtensionCS.dll" />
     <Content Include="Resources\arrow_back_disabled.png" />
     <Content Include="Resources\arrow_forward_disabled.png" />
     <Content Include="Resources\cancel.png" />

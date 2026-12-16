@@ -23,18 +23,21 @@ namespace WebBrowserCS
         readonly string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         IGNetworkHandler igNet = new IGNetworkHandler();
+        DisplayHandler displayer = new DisplayHandler();
         public ChromeBrowser(string url = null)
         {
             InitializeComponent();
+            chromiumWebBrowser1.DisplayHandler = displayer;
+            string result = igNet.Check_mode(home, true);
+            if (result != "false") home = result;
+            webNavigate(home, true);
+            webNavigate(url, true);
             Search1.Text = Properties.Settings.Default.Search1;
             Search2.Text = Properties.Settings.Default.Search2;
             Search3.Text = Properties.Settings.Default.Search3;
             Search4.Text = Properties.Settings.Default.Search4;
             Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
-            DisplayHandler displayer = new DisplayHandler();
-            chromiumWebBrowser1.DisplayHandler = displayer;
-            webNavigate(url);
         }
 
         internal void GoToOuter(string url) => webNavigate(url);
@@ -42,7 +45,6 @@ namespace WebBrowserCS
         private void ChromeBrowser_Load(object sender, EventArgs e)
         {
             Setcolor();
-            webNavigate(home);
             switch (defaultsearch)
             {
                 case "4": defaultsearch = Properties.Settings.Default.Search1; Search1.Checked = true; break;
@@ -121,7 +123,7 @@ namespace WebBrowserCS
 
         private void Back_Click(object sender, EventArgs e) => chromiumWebBrowser1.Back();
         private void Reload_Click(object sender, EventArgs e) => chromiumWebBrowser1.Reload();
-        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home);
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
         private void Forward_Click(object sender, EventArgs e) => chromiumWebBrowser1.Forward();
         private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
         private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
@@ -305,11 +307,11 @@ namespace WebBrowserCS
             }
         }
 
-        private void webNavigate(string text)
+        private void webNavigate(string text, bool RefusePopups = false)
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text);
+                string result = igNet.Check_mode(text, RefusePopups);
                 if (result != "false") chromiumWebBrowser1.Load(result);
                 chromiumWebBrowser1.Load(text);
             }

@@ -24,7 +24,7 @@ namespace WebBrowserCS.Extensions
 
         public void RegisterCommand(ExtensionCommand command) { }
 
-        public string ProcessURI(string uri) { return loader.ProcessURI(uri); }
+        public string ProcessURI(string uri, bool RefusePopups) { return loader.ProcessURI(uri, RefusePopups); }
 
         public IEnumerable<HistoryEntry> GetHistory() { return null; }
     }
@@ -200,9 +200,9 @@ namespace WebBrowserCS.Extensions
 
             Host.AppendHistory(url, dateTime, TheExt);
         }
-        public string ProcessURI(string uri)
+        public string ProcessURI(string uri, bool RefusePopups)
         {
-            return Host.igNet.Check_mode(uri);
+            return Host.igNet.Check_mode(uri, RefusePopups);
         }
     }
 }

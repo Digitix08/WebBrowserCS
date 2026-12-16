@@ -57,26 +57,26 @@ namespace WebBrowserCS
                 if (queryArgs["q"] != null) searchString = queryArgs["q"];
                 switch (url)
                 {
-                    /*case "home":
+                    case "home":
+                        if (!string.IsNullOrEmpty(Properties.Settings.Default.HomePage))
                         {
-                            if (!string.IsNullOrEmpty(Properties.Settings.Default.HomePage))
-                            {
-                                string HomeUrl = Properties.Settings.Default.HomePage;
-                                string OrigHomeUrl = Properties.Settings.Default.HomePage;
-                                if (HomeUrl.StartsWith("http://")) HomeUrl = HomeUrl.Substring(7);
-                                else if (HomeUrl.StartsWith("https://")) HomeUrl = HomeUrl.Substring(8);
-                                if (HomeUrl.StartsWith(defaultBrowserpath))
-                                    try
-                                    {
-                                        HomeUrl = new Uri(HomeUrl).Host;
-                                        if (HomeUrl != "home") return Properties.Settings.Default.HomePage;
-                                    } catch { }
-                                string ParsedHome = Check_mode(OrigHomeUrl, true);
-                                if (ParsedHome != "false") return ParsedHome;
-                                return OrigHomeUrl;
-                            }
-                            return actHome;
-                        }*/
+                            string HomeUrl = Properties.Settings.Default.HomePage;
+                            string OrigHomeUrl = Properties.Settings.Default.HomePage;
+                            if (HomeUrl.StartsWith("http://")) HomeUrl = HomeUrl.Substring(7);
+                            else if (HomeUrl.StartsWith("https://")) HomeUrl = HomeUrl.Substring(8);
+                            if (HomeUrl.StartsWith(defaultBrowserpath))
+                                try
+                                {
+                                    HomeUrl = new Uri(HomeUrl).Host;
+                                    if (HomeUrl != "home") return Check_mode(OrigHomeUrl, true); ;
+                                    return actHome;
+                                }
+                                catch { }
+                            string ParsedHome = Check_mode(OrigHomeUrl, true);
+                            if (ParsedHome != "false") return ParsedHome;
+                            return OrigHomeUrl;
+                        }
+                        return actHome;
                     case "offlinehome": return defaultPath + "home.html";
                     case "onlinehome": return defaultOLPage;
                     case "settings":
@@ -106,7 +106,6 @@ namespace WebBrowserCS
             OlStateChanged?.Invoke(result);
         }
 
-        ///BAD IT MAKES ALL TABS FREEZE
         /// Checks the file exists or not.
         ///
         /// The URL of the remote file.

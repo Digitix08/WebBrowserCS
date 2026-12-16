@@ -47,11 +47,12 @@ namespace WebBrowserCS
             Search4.Text = Properties.Settings.Default.Search4;
             Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
-            if (igNet.Check_mode(home) != "false")
-                home = igNet.Check_mode(home);
+            string result = igNet.Check_mode(home, true);
+            if (result != "false") home = result;
+            webNavigate(home, true);
+            webNavigate(url, true);
             tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
             tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
-            webNavigate(url);
             err.sendData(this, webBrowser1.ScriptErrorsSuppressed);
         }
         private void InitIEWebview()
@@ -59,6 +60,7 @@ namespace WebBrowserCS
             webBrowser1 = new WebBrowserEx()
             {
                 Dock = DockStyle.Fill,
+                Margin = Padding.Empty,
                 ObjectForScripting = err
             };
             webBrowser1.ProgressChanged += WebBrowser1_ProgressChanged;
@@ -82,14 +84,6 @@ namespace WebBrowserCS
         public void SetJSErrState(bool state)
         {
             webBrowser1.ScriptErrorsSuppressed = state;
-        }
-
-        private void AxBrowser_NewWindow(string URL, int Flags, string TargetFrameName, ref object PostData, string Headers, ref bool Processed)
-        {
-            Processed = true;
-            IEWindow browser = new IEWindow();
-            browser.Show();
-            browser.webBrowser1.Navigate(URL);
         }
 
         private void Setcolor()
@@ -125,8 +119,6 @@ namespace WebBrowserCS
             ScrErrorClose.Click += ScrErrClose_Click;
             split.Panel2.Controls.Add(table);
             Setcolor();
-            /*SHDocVw.WebBrowser_V1 axBrowser = (SHDocVw.WebBrowser_V1)webBrowser1.ActiveXInstance;
-            axBrowser.NewWindow += AxBrowser_NewWindow;*/
         }
 
         public void ChangeTitle(string text) => TitleChanged?.Invoke(text, this);
@@ -154,12 +146,31 @@ namespace WebBrowserCS
         }
 
         private void Back_Click(object sender, EventArgs e) => webBrowser1.GoBack();
-        private void Home_Click(object sender, EventArgs e) => webNavigate(home);
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
         private void Reload_Click(object sender, EventArgs e) => webBrowser1.Navigate(webBrowser1.Url.ToString());
         private void Forward_Click(object sender, EventArgs e) => webBrowser1.GoForward();
         private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
         private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
         private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
+        private void Cancel_Click(object sender, EventArgs e)
+        {
+            webBrowser1.Stop();
+            Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
+            Reload.Click += Reload_Click;
+
+            Bitmap pic = new Bitmap(((PictureBox)sender).Image);
+            for (int y = 0; (y <= (pic.Height - 1)); y++)
+            {
+                for (int x = 0; (x <= (pic.Width - 1)); x++)
+                {
+                    Color inv = pic.GetPixel(x, y);
+                    inv = Color.FromArgb(inv.A, (255 - inv.R), (255 - inv.G), (255 - inv.B));
+                    pic.SetPixel(x, y, inv);
+                }
+            }
+            ((PictureBox)sender).Image = pic;
+        }
 
         private void WebBrowser1_DocumentCompleted(object sender, WebBrowserDocumentCompletedEventArgs e)
         {
@@ -178,6 +189,7 @@ namespace WebBrowserCS
             status.Text = "Done";
             UriChanged();
             Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
             Reload.Click += Reload_Click;
             try
             {
@@ -251,11 +263,18 @@ namespace WebBrowserCS
             toolStripProgressBar1.Value = 50;
             string result = igNet.Check_mode(e.Url.ToString());
             if (result != "false")
-                webBrowser1.Navigate(result);
+            {
+                if (result != e.Url.ToString())
+                {
+                    e.Cancel = true;
+                    webBrowser1.Navigate(result);
+                }
+            }
             else AddHistory(e.Url.ToString());
             status.Text = "Searching for host...";
             UriChanged();
             Reload.Image = Properties.Resources.cancel;
+            Reload.Click -= Reload_Click;
             Reload.Click += Cancel_Click;
         }
 
@@ -296,11 +315,11 @@ namespace WebBrowserCS
             if (e.KeyCode.Equals(Keys.Enter)) webNavigate(GoToUrl.Text);
         }
 
-        private void webNavigate(string text)
+        private void webNavigate(string text, bool RefusePopups = false)
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text);
+                string result = igNet.Check_mode(text, RefusePopups);
                 if (result != "false") webBrowser1.Navigate(result);
                 webBrowser1.Navigate(text);
             }
@@ -343,24 +362,6 @@ namespace WebBrowserCS
             }
         }
 
-        private void Cancel_Click(object sender, EventArgs e)
-        {
-            webBrowser1.Stop();
-            Reload.Image = Properties.Resources.arrow_reload;
-            Reload.Click += Reload_Click;
-
-            Bitmap pic = new Bitmap(((PictureBox)sender).Image);
-            for (int y = 0; (y <= (pic.Height - 1)); y++)
-            {
-                for (int x = 0; (x <= (pic.Width - 1)); x++)
-                {
-                    Color inv = pic.GetPixel(x, y);
-                    inv = Color.FromArgb(inv.A, (255 - inv.R), (255 - inv.G), (255 - inv.B));
-                    pic.SetPixel(x, y, inv);
-                }
-            }
-            ((PictureBox)sender).Image = pic;
-        }
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (keyData == Keys.F12)
