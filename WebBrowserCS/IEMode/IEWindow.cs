@@ -28,7 +28,7 @@ namespace WebBrowserCS
             errForm = err.createStandaloneElement(this); 
             InitializeComponent();
             InitIEWebview();
-            webNavigate(url);
+            webNavigate(url, true);
             tableLayoutPanel1.Controls.Add(webBrowser1, 0, 2);
             tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
             Search1.Text = Properties.Settings.Default.Search1;
@@ -103,9 +103,10 @@ namespace WebBrowserCS
                 default: break;
             }
             Setcolor();
-            if (igNet.Check_mode(home) != "false")
-                home = igNet.Check_mode(home);
-            webBrowser1.Navigate(home);
+            string result = igNet.Check_mode(home, true);
+            if (result != "false")
+                home = result;
+            webNavigate(home, true);
             webBrowser1.ObjectForScripting = err;
             if (defaultsearch == "4") defaultsearch = Properties.Settings.Default.Search1;
             else if (defaultsearch == "3") defaultsearch = Properties.Settings.Default.Search2;
@@ -202,7 +203,7 @@ namespace WebBrowserCS
         private void Forward_Click(object sender, EventArgs e) => webBrowser1.GoForward();
         private void Back_Click(object sender, EventArgs e) => webBrowser1.GoBack();
         private void Reload_Click(object sender, EventArgs e) => webBrowser1.Refresh();
-        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home);
+        private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
         private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
         private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
 
@@ -347,11 +348,11 @@ namespace WebBrowserCS
             if (e.KeyData == Keys.V && e.Modifiers == Keys.Control) (sender as TextBox).Paste();
         }
 
-        private void webNavigate(string text)
+        private void webNavigate(string text, bool RefusePopups = false)
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text);
+                string result = igNet.Check_mode(text, RefusePopups);
                 if (result != "false") webBrowser1.Navigate(result);
                 webBrowser1.Navigate(text);
             }

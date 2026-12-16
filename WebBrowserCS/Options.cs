@@ -187,5 +187,10 @@ namespace WebBrowserCS
         {
             RequiresRestart = true;
         }
+
+        private void Options_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.F12) (new DeveloperOptions()).Show();
+        }
     }
 }

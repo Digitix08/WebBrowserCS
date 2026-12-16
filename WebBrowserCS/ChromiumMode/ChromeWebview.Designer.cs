@@ -33,6 +33,13 @@ namespace WebBrowserCS
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.GoTo = new System.Windows.Forms.PictureBox();
             this.Search = new System.Windows.Forms.PictureBox();
+            this.SearchContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
+            this.SearchTitle = new System.Windows.Forms.ToolStripMenuItem();
+            this.Search1 = new System.Windows.Forms.ToolStripMenuItem();
+            this.Search2 = new System.Windows.Forms.ToolStripMenuItem();
+            this.Search3 = new System.Windows.Forms.ToolStripMenuItem();
+            this.Search4 = new System.Windows.Forms.ToolStripMenuItem();
+            this.Search5 = new System.Windows.Forms.ToolStripMenuItem();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.toolStripProgressBar1 = new System.Windows.Forms.ToolStripProgressBar();
             this.CurrentUrl = new System.Windows.Forms.ToolStripStatusLabel();
@@ -47,22 +54,15 @@ namespace WebBrowserCS
             this.GoHome = new System.Windows.Forms.PictureBox();
             this.Back = new System.Windows.Forms.PictureBox();
             this.GoToUrl = new System.Windows.Forms.TextBox();
-            this.SearchContextMenuStrip = new System.Windows.Forms.ContextMenuStrip(this.components);
-            this.SearchTitle = new System.Windows.Forms.ToolStripMenuItem();
-            this.Search1 = new System.Windows.Forms.ToolStripMenuItem();
-            this.Search2 = new System.Windows.Forms.ToolStripMenuItem();
-            this.Search3 = new System.Windows.Forms.ToolStripMenuItem();
-            this.Search4 = new System.Windows.Forms.ToolStripMenuItem();
-            this.Search5 = new System.Windows.Forms.ToolStripMenuItem();
             this.tableLayoutPanel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Search)).BeginInit();
+            this.SearchContextMenuStrip.SuspendLayout();
             this.statusStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Forward)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Reload)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.GoHome)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Back)).BeginInit();
-            this.SearchContextMenuStrip.SuspendLayout();
             this.SuspendLayout();
             // 
             // tableLayoutPanel1
@@ -124,6 +124,61 @@ namespace WebBrowserCS
             this.Search.Click += new System.EventHandler(this.Search_Click);
             this.Search.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Picture_invert);
             this.Search.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Picture_invert);
+            // 
+            // SearchContextMenuStrip
+            // 
+            this.SearchContextMenuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
+            this.SearchContextMenuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
+            this.SearchTitle,
+            this.Search1,
+            this.Search2,
+            this.Search3,
+            this.Search4,
+            this.Search5});
+            this.SearchContextMenuStrip.Name = "MoreContextMenuStrip";
+            this.SearchContextMenuStrip.Size = new System.Drawing.Size(164, 148);
+            // 
+            // SearchTitle
+            // 
+            this.SearchTitle.Enabled = false;
+            this.SearchTitle.Name = "SearchTitle";
+            this.SearchTitle.Size = new System.Drawing.Size(163, 24);
+            this.SearchTitle.Text = "Search with...";
+            // 
+            // Search1
+            // 
+            this.Search1.Name = "Search1";
+            this.Search1.Size = new System.Drawing.Size(163, 24);
+            this.Search1.Text = "Search1";
+            this.Search1.Click += new System.EventHandler(this.DoSearch_Click);
+            // 
+            // Search2
+            // 
+            this.Search2.Name = "Search2";
+            this.Search2.Size = new System.Drawing.Size(163, 24);
+            this.Search2.Text = "Search2";
+            this.Search2.Click += new System.EventHandler(this.DoSearch_Click);
+            // 
+            // Search3
+            // 
+            this.Search3.Name = "Search3";
+            this.Search3.Size = new System.Drawing.Size(163, 24);
+            this.Search3.Text = "Search3";
+            this.Search3.Click += new System.EventHandler(this.DoSearch_Click);
+            // 
+            // Search4
+            // 
+            this.Search4.Name = "Search4";
+            this.Search4.Size = new System.Drawing.Size(163, 24);
+            this.Search4.Text = "Search4";
+            this.Search4.Click += new System.EventHandler(this.DoSearch_Click);
+            // 
+            // Search5
+            // 
+            this.Search5.Name = "Search5";
+            this.Search5.Size = new System.Drawing.Size(163, 24);
+            this.Search5.Text = "Search5";
+            this.Search5.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // statusStrip1
             // 
@@ -276,61 +331,6 @@ namespace WebBrowserCS
             this.GoToUrl.TabIndex = 17;
             this.GoToUrl.KeyDown += new System.Windows.Forms.KeyEventHandler(this.GoToUrl_KeyDown);
             // 
-            // SearchContextMenuStrip
-            // 
-            this.SearchContextMenuStrip.ImageScalingSize = new System.Drawing.Size(20, 20);
-            this.SearchContextMenuStrip.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
-            this.SearchTitle,
-            this.Search1,
-            this.Search2,
-            this.Search3,
-            this.Search4,
-            this.Search5});
-            this.SearchContextMenuStrip.Name = "MoreContextMenuStrip";
-            this.SearchContextMenuStrip.Size = new System.Drawing.Size(164, 148);
-            // 
-            // SearchTitle
-            // 
-            this.SearchTitle.Enabled = false;
-            this.SearchTitle.Name = "SearchTitle";
-            this.SearchTitle.Size = new System.Drawing.Size(163, 24);
-            this.SearchTitle.Text = "Search with...";
-            // 
-            // Search1
-            // 
-            this.Search1.Name = "Search1";
-            this.Search1.Size = new System.Drawing.Size(163, 24);
-            this.Search1.Text = "Search1";
-            this.Search1.Click += new System.EventHandler(this.DoSearch_Click);
-            // 
-            // Search2
-            // 
-            this.Search2.Name = "Search2";
-            this.Search2.Size = new System.Drawing.Size(163, 24);
-            this.Search2.Text = "Search2";
-            this.Search2.Click += new System.EventHandler(this.DoSearch_Click);
-            // 
-            // Search3
-            // 
-            this.Search3.Name = "Search3";
-            this.Search3.Size = new System.Drawing.Size(163, 24);
-            this.Search3.Text = "Search3";
-            this.Search3.Click += new System.EventHandler(this.DoSearch_Click);
-            // 
-            // Search4
-            // 
-            this.Search4.Name = "Search4";
-            this.Search4.Size = new System.Drawing.Size(163, 24);
-            this.Search4.Text = "Search4";
-            this.Search4.Click += new System.EventHandler(this.DoSearch_Click);
-            // 
-            // Search5
-            // 
-            this.Search5.Name = "Search5";
-            this.Search5.Size = new System.Drawing.Size(163, 24);
-            this.Search5.Text = "Search5";
-            this.Search5.Click += new System.EventHandler(this.DoSearch_Click);
-            // 
             // ChromeWebview
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
@@ -344,13 +344,13 @@ namespace WebBrowserCS
             this.tableLayoutPanel1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Search)).EndInit();
+            this.SearchContextMenuStrip.ResumeLayout(false);
             this.statusStrip1.ResumeLayout(false);
             this.statusStrip1.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Forward)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Reload)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.GoHome)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.Back)).EndInit();
-            this.SearchContextMenuStrip.ResumeLayout(false);
             this.ResumeLayout(false);
 
         }

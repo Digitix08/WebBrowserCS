@@ -14,7 +14,7 @@ namespace WebBrowserCS
         string defaultPath = "file:///" + AppDomain.CurrentDomain.BaseDirectory + "html/";
         string defaultBrowserpath = Properties.Settings.Default.BrowserPrefix;
         string actHome;
-        string defaultsearch;
+        string defaultsearch = Convert.ToString(Properties.Settings.Default.DefaultSearch);
         string defaultOLPage = Properties.Settings.Default.OLHome;
         Options options = new Options();
         DeveloperOptions devoptions;
@@ -39,12 +39,14 @@ namespace WebBrowserCS
             checkOnlinePage();
         }
 
-        public string Check_mode(string url)
+        public string Check_mode(string url, bool RefusePopups = false)
         {
             if (url.StartsWith("http://")) url = url.Substring(7);
             else if (url.StartsWith("https://")) url = url.Substring(8);
 
-            if (url.StartsWith(defaultBrowserpath))
+            if (!url.StartsWith(defaultBrowserpath))
+                return "false";
+            try
             {
                 Uri uri = new Uri(url);
                 url = uri.Host;
@@ -55,11 +57,31 @@ namespace WebBrowserCS
                 if (queryArgs["q"] != null) searchString = queryArgs["q"];
                 switch (url)
                 {
+                    /*case "home":
+                        {
+                            if (!string.IsNullOrEmpty(Properties.Settings.Default.HomePage))
+                            {
+                                string HomeUrl = Properties.Settings.Default.HomePage;
+                                string OrigHomeUrl = Properties.Settings.Default.HomePage;
+                                if (HomeUrl.StartsWith("http://")) HomeUrl = HomeUrl.Substring(7);
+                                else if (HomeUrl.StartsWith("https://")) HomeUrl = HomeUrl.Substring(8);
+                                if (HomeUrl.StartsWith(defaultBrowserpath))
+                                    try
+                                    {
+                                        HomeUrl = new Uri(HomeUrl).Host;
+                                        if (HomeUrl != "home") return Properties.Settings.Default.HomePage;
+                                    } catch { }
+                                string ParsedHome = Check_mode(OrigHomeUrl, true);
+                                if (ParsedHome != "false") return ParsedHome;
+                                return OrigHomeUrl;
+                            }
+                            return actHome;
+                        }*/
                     case "offlinehome": return defaultPath + "home.html";
                     case "onlinehome": return defaultOLPage;
                     case "settings":
-                    case "options": options.Show(); options.BringToFront(); return "about:blank";
-                    case "devoptions": devoptions.Show(); devoptions.BringToFront(); return "about:blank";
+                    case "options": if (!RefusePopups) { options.Show(); options.BringToFront(); } return "about:blank";
+                    case "devoptions": if (!RefusePopups) { devoptions.Show(); devoptions.BringToFront(); } return "about:blank";
                     case "defaultsearch": return defaultsearch + searchString;
                     case string s when s.Contains("search") && int.TryParse(s.Substring(6), out int n):
                         switch (n)
@@ -74,7 +96,7 @@ namespace WebBrowserCS
                     default: return actHome;
                 }
             }
-            return "false";
+            catch { return "false"; }
         }
 
         private async void checkOnlinePage()

@@ -163,6 +163,7 @@ namespace WebBrowserCS
             // GoTo
             // 
             this.GoTo.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GoTo.Image = global::WebBrowserCS.Properties.Resources.go;
             this.GoTo.Location = new System.Drawing.Point(727, 2);
             this.GoTo.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.GoTo.Name = "GoTo";
@@ -201,53 +202,54 @@ namespace WebBrowserCS
             this.Search4,
             this.Search5});
             this.SearchContextMenuStrip.Name = "MoreContextMenuStrip";
-            this.SearchContextMenuStrip.Size = new System.Drawing.Size(211, 176);
+            this.SearchContextMenuStrip.Size = new System.Drawing.Size(164, 148);
             // 
             // SearchTitle
             // 
             this.SearchTitle.Enabled = false;
             this.SearchTitle.Name = "SearchTitle";
-            this.SearchTitle.Size = new System.Drawing.Size(210, 24);
+            this.SearchTitle.Size = new System.Drawing.Size(163, 24);
             this.SearchTitle.Text = "Search with...";
             // 
             // Search1
             // 
             this.Search1.Name = "Search1";
-            this.Search1.Size = new System.Drawing.Size(210, 24);
+            this.Search1.Size = new System.Drawing.Size(163, 24);
             this.Search1.Text = "Search1";
             this.Search1.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search2
             // 
             this.Search2.Name = "Search2";
-            this.Search2.Size = new System.Drawing.Size(210, 24);
+            this.Search2.Size = new System.Drawing.Size(163, 24);
             this.Search2.Text = "Search2";
             this.Search2.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search3
             // 
             this.Search3.Name = "Search3";
-            this.Search3.Size = new System.Drawing.Size(210, 24);
+            this.Search3.Size = new System.Drawing.Size(163, 24);
             this.Search3.Text = "Search3";
             this.Search3.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search4
             // 
             this.Search4.Name = "Search4";
-            this.Search4.Size = new System.Drawing.Size(210, 24);
+            this.Search4.Size = new System.Drawing.Size(163, 24);
             this.Search4.Text = "Search4";
             this.Search4.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Search5
             // 
             this.Search5.Name = "Search5";
-            this.Search5.Size = new System.Drawing.Size(210, 24);
+            this.Search5.Size = new System.Drawing.Size(163, 24);
             this.Search5.Text = "Search5";
             this.Search5.Click += new System.EventHandler(this.DoSearch_Click);
             // 
             // Back
             // 
             this.Back.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Back.Image = global::WebBrowserCS.Properties.Resources.arrow_back;
             this.Back.Location = new System.Drawing.Point(3, 2);
             this.Back.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Back.Name = "Back";
@@ -262,6 +264,7 @@ namespace WebBrowserCS
             // Forward
             // 
             this.Forward.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Forward.Image = global::WebBrowserCS.Properties.Resources.arrow_forward;
             this.Forward.Location = new System.Drawing.Point(123, 2);
             this.Forward.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Forward.Name = "Forward";
@@ -276,6 +279,7 @@ namespace WebBrowserCS
             // Reload
             // 
             this.Reload.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Reload.Image = global::WebBrowserCS.Properties.Resources.arrow_reload;
             this.Reload.Location = new System.Drawing.Point(83, 2);
             this.Reload.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.Reload.Name = "Reload";
@@ -290,6 +294,7 @@ namespace WebBrowserCS
             // GoHome
             // 
             this.GoHome.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.GoHome.Image = global::WebBrowserCS.Properties.Resources.home;
             this.GoHome.Location = new System.Drawing.Point(43, 2);
             this.GoHome.Margin = new System.Windows.Forms.Padding(3, 2, 3, 2);
             this.GoHome.Name = "GoHome";

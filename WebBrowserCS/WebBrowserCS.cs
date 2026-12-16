@@ -105,7 +105,7 @@ namespace WebBrowserCS
 
         private void OLCheck()
         {
-            string result = igNet.Check_mode(Properties.Settings.Default.HomePage);
+            string result = igNet.Check_mode(Properties.Settings.Default.HomePage, true);
             if (result != "false")
                 home = result;
         }
