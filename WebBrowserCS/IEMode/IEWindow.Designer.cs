@@ -122,7 +122,7 @@
             this.tableLayoutPanel1.Controls.Add(this.GoToUrl, 4, 1);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
-            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 4;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
@@ -138,7 +138,7 @@
             this.Search.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Search.Image = global::WebBrowserCS.Properties.Resources.search;
             this.Search.Location = new System.Drawing.Point(572, 26);
-            this.Search.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Search.Margin = new System.Windows.Forms.Padding(2);
             this.Search.Name = "Search";
             this.Search.Size = new System.Drawing.Size(26, 28);
             this.Search.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -208,7 +208,7 @@
             this.GoTo.Dock = System.Windows.Forms.DockStyle.Fill;
             this.GoTo.Image = global::WebBrowserCS.Properties.Resources.go;
             this.GoTo.Location = new System.Drawing.Point(542, 26);
-            this.GoTo.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.GoTo.Margin = new System.Windows.Forms.Padding(2);
             this.GoTo.Name = "GoTo";
             this.GoTo.Size = new System.Drawing.Size(26, 28);
             this.GoTo.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -582,7 +582,7 @@
             this.Forward.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Forward.Image = global::WebBrowserCS.Properties.Resources.arrow_forward;
             this.Forward.Location = new System.Drawing.Point(92, 26);
-            this.Forward.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Forward.Margin = new System.Windows.Forms.Padding(2);
             this.Forward.Name = "Forward";
             this.Forward.Size = new System.Drawing.Size(26, 28);
             this.Forward.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -597,7 +597,7 @@
             this.Reload.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Reload.Image = global::WebBrowserCS.Properties.Resources.arrow_reload;
             this.Reload.Location = new System.Drawing.Point(62, 26);
-            this.Reload.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Reload.Margin = new System.Windows.Forms.Padding(2);
             this.Reload.Name = "Reload";
             this.Reload.Size = new System.Drawing.Size(26, 28);
             this.Reload.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -612,7 +612,7 @@
             this.GoHome.Dock = System.Windows.Forms.DockStyle.Fill;
             this.GoHome.Image = global::WebBrowserCS.Properties.Resources.home;
             this.GoHome.Location = new System.Drawing.Point(32, 26);
-            this.GoHome.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.GoHome.Margin = new System.Windows.Forms.Padding(2);
             this.GoHome.Name = "GoHome";
             this.GoHome.Size = new System.Drawing.Size(26, 28);
             this.GoHome.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -627,7 +627,7 @@
             this.Back.Dock = System.Windows.Forms.DockStyle.Fill;
             this.Back.Image = global::WebBrowserCS.Properties.Resources.arrow_back;
             this.Back.Location = new System.Drawing.Point(2, 26);
-            this.Back.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Back.Margin = new System.Windows.Forms.Padding(2);
             this.Back.Name = "Back";
             this.Back.Size = new System.Drawing.Size(26, 28);
             this.Back.SizeMode = System.Windows.Forms.PictureBoxSizeMode.StretchImage;
@@ -680,7 +680,7 @@
             this.GoToUrl.Dock = System.Windows.Forms.DockStyle.Fill;
             this.GoToUrl.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.GoToUrl.Location = new System.Drawing.Point(122, 26);
-            this.GoToUrl.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.GoToUrl.Margin = new System.Windows.Forms.Padding(2);
             this.GoToUrl.MaximumSize = new System.Drawing.Size(24577, 100);
             this.GoToUrl.Name = "GoToUrl";
             this.GoToUrl.Size = new System.Drawing.Size(416, 29);
@@ -696,7 +696,7 @@
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.KeyPreview = true;
             this.MainMenuStrip = this.menuStrip1;
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "IEWindow";
             this.Text = "WebBrowser";
             this.Load += new System.EventHandler(this.Browser_Load);

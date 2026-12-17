@@ -38,6 +38,7 @@ namespace WebBrowserCS
             this.status = new System.Windows.Forms.ToolStripStatusLabel();
             this.toolStripStatusLabel2 = new System.Windows.Forms.ToolStripStatusLabel();
             this.ScrErr = new System.Windows.Forms.ToolStripStatusLabel();
+            this.toolStripSpacer = new System.Windows.Forms.ToolStripStatusLabel();
             this.GoToUrl = new System.Windows.Forms.TextBox();
             this.GoTo = new System.Windows.Forms.PictureBox();
             this.Search = new System.Windows.Forms.PictureBox();
@@ -53,7 +54,6 @@ namespace WebBrowserCS
             this.Reload = new System.Windows.Forms.PictureBox();
             this.GoHome = new System.Windows.Forms.PictureBox();
             this.spacer = new System.Windows.Forms.ToolStripStatusLabel();
-            this.toolStripSpacer = new System.Windows.Forms.ToolStripStatusLabel();
             this.tableLayoutPanel1.SuspendLayout();
             this.statusStrip1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).BeginInit();
@@ -147,6 +147,12 @@ namespace WebBrowserCS
             this.ScrErr.Size = new System.Drawing.Size(66, 15);
             this.ScrErr.Text = "Log output";
             this.ScrErr.Click += new System.EventHandler(this.ScrErr_Click);
+            // 
+            // toolStripSpacer
+            // 
+            this.toolStripSpacer.Name = "toolStripSpacer";
+            this.toolStripSpacer.Size = new System.Drawing.Size(10, 15);
+            this.toolStripSpacer.Text = " ";
             // 
             // GoToUrl
             // 
@@ -311,12 +317,6 @@ namespace WebBrowserCS
             // 
             this.spacer.Name = "spacer";
             this.spacer.Size = new System.Drawing.Size(23, 23);
-            // 
-            // toolStripSpacer
-            // 
-            this.toolStripSpacer.Name = "toolStripSpacer";
-            this.toolStripSpacer.Size = new System.Drawing.Size(10, 15);
-            this.toolStripSpacer.Text = " ";
             // 
             // IEWebview
             // 

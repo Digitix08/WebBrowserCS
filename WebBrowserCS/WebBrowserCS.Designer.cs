@@ -129,7 +129,7 @@ namespace WebBrowserCS
             this.tableLayoutPanel1.Controls.Add(this.menuStrip1, 0, 0);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
-            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 2;
             this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
@@ -205,7 +205,7 @@ namespace WebBrowserCS
             this.StartTab.Location = new System.Drawing.Point(4, 34);
             this.StartTab.Margin = new System.Windows.Forms.Padding(2);
             this.StartTab.Name = "StartTab";
-            this.StartTab.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.StartTab.Padding = new System.Windows.Forms.Padding(2);
             this.StartTab.Size = new System.Drawing.Size(781, 425);
             this.StartTab.TabIndex = 0;
             this.StartTab.Text = "Start Tab";
@@ -225,7 +225,7 @@ namespace WebBrowserCS
             this.More2.BackgroundImage = global::WebBrowserCS.Properties.Resources.down;
             this.More2.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.More2.Location = new System.Drawing.Point(406, 143);
-            this.More2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.More2.Margin = new System.Windows.Forms.Padding(2);
             this.More2.Name = "More2";
             this.More2.Size = new System.Drawing.Size(25, 24);
             this.More2.TabIndex = 16;
@@ -236,7 +236,7 @@ namespace WebBrowserCS
             // Search
             // 
             this.Search.Location = new System.Drawing.Point(351, 143);
-            this.Search.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Search.Margin = new System.Windows.Forms.Padding(2);
             this.Search.Name = "Search";
             this.Search.Size = new System.Drawing.Size(56, 24);
             this.Search.TabIndex = 15;
@@ -249,7 +249,7 @@ namespace WebBrowserCS
             this.More1.BackgroundImage = global::WebBrowserCS.Properties.Resources.down;
             this.More1.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.More1.Location = new System.Drawing.Point(406, 85);
-            this.More1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.More1.Margin = new System.Windows.Forms.Padding(2);
             this.More1.Name = "More1";
             this.More1.Size = new System.Drawing.Size(25, 24);
             this.More1.TabIndex = 14;
@@ -260,7 +260,7 @@ namespace WebBrowserCS
             // Go
             // 
             this.Go.Location = new System.Drawing.Point(351, 85);
-            this.Go.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Go.Margin = new System.Windows.Forms.Padding(2);
             this.Go.Name = "Go";
             this.Go.Size = new System.Drawing.Size(56, 24);
             this.Go.TabIndex = 13;
@@ -292,7 +292,7 @@ namespace WebBrowserCS
             // 
             this.textBox2.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBox2.Location = new System.Drawing.Point(12, 143);
-            this.textBox2.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox2.Margin = new System.Windows.Forms.Padding(2);
             this.textBox2.Name = "textBox2";
             this.textBox2.Size = new System.Drawing.Size(335, 26);
             this.textBox2.TabIndex = 10;
@@ -302,7 +302,7 @@ namespace WebBrowserCS
             // 
             this.textBox1.Font = new System.Drawing.Font("Microsoft Sans Serif", 12F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBox1.Location = new System.Drawing.Point(12, 85);
-            this.textBox1.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.textBox1.Margin = new System.Windows.Forms.Padding(2);
             this.textBox1.Name = "textBox1";
             this.textBox1.Size = new System.Drawing.Size(335, 26);
             this.textBox1.TabIndex = 9;
@@ -344,10 +344,10 @@ namespace WebBrowserCS
             // creatTab
             // 
             this.creatTab.Location = new System.Drawing.Point(4, 34);
-            this.creatTab.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.creatTab.Margin = new System.Windows.Forms.Padding(2);
             this.creatTab.Name = "creatTab";
-            this.creatTab.Padding = new System.Windows.Forms.Padding(2, 2, 2, 2);
-            this.creatTab.Size = new System.Drawing.Size(780, 425);
+            this.creatTab.Padding = new System.Windows.Forms.Padding(2);
+            this.creatTab.Size = new System.Drawing.Size(781, 425);
             this.creatTab.TabIndex = 1;
             this.creatTab.Text = "new";
             this.creatTab.UseVisualStyleBackColor = true;
@@ -627,19 +627,19 @@ namespace WebBrowserCS
             // toolStripMenuItem2
             // 
             this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-            this.toolStripMenuItem2.Size = new System.Drawing.Size(200, 22);
+            this.toolStripMenuItem2.Size = new System.Drawing.Size(204, 26);
             this.toolStripMenuItem2.Text = "History";
             this.toolStripMenuItem2.Click += new System.EventHandler(this.HistoryToolStripMenuItem_Click);
             // 
             // toolStripSeparator7
             // 
             this.toolStripSeparator7.Name = "toolStripSeparator7";
-            this.toolStripSeparator7.Size = new System.Drawing.Size(197, 6);
+            this.toolStripSeparator7.Size = new System.Drawing.Size(201, 6);
             // 
             // customizeToolStripMenuItem
             // 
             this.customizeToolStripMenuItem.Name = "customizeToolStripMenuItem";
-            this.customizeToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
+            this.customizeToolStripMenuItem.Size = new System.Drawing.Size(204, 26);
             this.customizeToolStripMenuItem.Text = "&Customize";
             this.customizeToolStripMenuItem.Click += new System.EventHandler(this.CustomizeToolStripMenuItem_Click);
             // 
@@ -647,20 +647,20 @@ namespace WebBrowserCS
             // 
             this.optionsToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.Settings;
             this.optionsToolStripMenuItem.Name = "optionsToolStripMenuItem";
-            this.optionsToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
+            this.optionsToolStripMenuItem.Size = new System.Drawing.Size(204, 26);
             this.optionsToolStripMenuItem.Text = "&Options";
             this.optionsToolStripMenuItem.Click += new System.EventHandler(this.OptionsToolStripMenuItem_Click);
             // 
             // toolStripSeparator8
             // 
             this.toolStripSeparator8.Name = "toolStripSeparator8";
-            this.toolStripSeparator8.Size = new System.Drawing.Size(197, 6);
+            this.toolStripSeparator8.Size = new System.Drawing.Size(201, 6);
             // 
             // scriptErrorsToolStripMenuItem
             // 
             this.scriptErrorsToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.ScriptError;
             this.scriptErrorsToolStripMenuItem.Name = "scriptErrorsToolStripMenuItem";
-            this.scriptErrorsToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
+            this.scriptErrorsToolStripMenuItem.Size = new System.Drawing.Size(204, 26);
             this.scriptErrorsToolStripMenuItem.Text = "Extensions logger";
             this.scriptErrorsToolStripMenuItem.Click += new System.EventHandler(this.scriptErrorsToolStripMenuItem_Click);
             // 
@@ -668,7 +668,7 @@ namespace WebBrowserCS
             // 
             this.newIEInstanceactualToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.IEIcon;
             this.newIEInstanceactualToolStripMenuItem.Name = "newIEInstanceactualToolStripMenuItem";
-            this.newIEInstanceactualToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
+            this.newIEInstanceactualToolStripMenuItem.Size = new System.Drawing.Size(204, 26);
             this.newIEInstanceactualToolStripMenuItem.Text = "New IE Instance [actual]";
             this.newIEInstanceactualToolStripMenuItem.Click += new System.EventHandler(this.NewIEInstanceactualToolStripMenuItem_Click);
             // 
@@ -676,7 +676,7 @@ namespace WebBrowserCS
             // 
             this.mdiparentToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.MDIParent;
             this.mdiparentToolStripMenuItem.Name = "mdiparentToolStripMenuItem";
-            this.mdiparentToolStripMenuItem.Size = new System.Drawing.Size(200, 22);
+            this.mdiparentToolStripMenuItem.Size = new System.Drawing.Size(204, 26);
             this.mdiparentToolStripMenuItem.Text = "mdiparent window";
             this.mdiparentToolStripMenuItem.Click += new System.EventHandler(this.mdiparentToolStripMenuItem_Click);
             // 
@@ -695,32 +695,32 @@ namespace WebBrowserCS
             // contentsToolStripMenuItem
             // 
             this.contentsToolStripMenuItem.Name = "contentsToolStripMenuItem";
-            this.contentsToolStripMenuItem.Size = new System.Drawing.Size(122, 22);
+            this.contentsToolStripMenuItem.Size = new System.Drawing.Size(184, 26);
             this.contentsToolStripMenuItem.Text = "&Contents";
             // 
             // indexToolStripMenuItem
             // 
             this.indexToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.help;
             this.indexToolStripMenuItem.Name = "indexToolStripMenuItem";
-            this.indexToolStripMenuItem.Size = new System.Drawing.Size(122, 22);
+            this.indexToolStripMenuItem.Size = new System.Drawing.Size(184, 26);
             this.indexToolStripMenuItem.Text = "&Index";
             // 
             // searchToolStripMenuItem
             // 
             this.searchToolStripMenuItem.Image = global::WebBrowserCS.Properties.Resources.search_help;
             this.searchToolStripMenuItem.Name = "searchToolStripMenuItem";
-            this.searchToolStripMenuItem.Size = new System.Drawing.Size(122, 22);
+            this.searchToolStripMenuItem.Size = new System.Drawing.Size(184, 26);
             this.searchToolStripMenuItem.Text = "&Search";
             // 
             // toolStripSeparator5
             // 
             this.toolStripSeparator5.Name = "toolStripSeparator5";
-            this.toolStripSeparator5.Size = new System.Drawing.Size(119, 6);
+            this.toolStripSeparator5.Size = new System.Drawing.Size(181, 6);
             // 
             // aboutToolStripMenuItem
             // 
             this.aboutToolStripMenuItem.Name = "aboutToolStripMenuItem";
-            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(122, 22);
+            this.aboutToolStripMenuItem.Size = new System.Drawing.Size(184, 26);
             this.aboutToolStripMenuItem.Text = "&About...";
             this.aboutToolStripMenuItem.Click += new System.EventHandler(this.AboutToolStripMenuItem_Click);
             // 
@@ -847,7 +847,7 @@ namespace WebBrowserCS
             this.Controls.Add(this.tableLayoutPanel1);
             this.Icon = global::WebBrowserCS.Properties.Resources.BrowserCSIcon;
             this.MainMenuStrip = this.menuStrip1;
-            this.Margin = new System.Windows.Forms.Padding(2, 2, 2, 2);
+            this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "BrowserCS";
             this.Text = "WebBrowserCS";
             this.Load += new System.EventHandler(this.WebBrowserCS_Load);

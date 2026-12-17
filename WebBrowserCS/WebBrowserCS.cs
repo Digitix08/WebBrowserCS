@@ -22,10 +22,11 @@ namespace WebBrowserCS
         [DllImport("user32.dll")]
         public static extern IntPtr GetParent(IntPtr hWnd);
 
+        
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
-        int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0, charlimit = Properties.Settings.Default.MaxTitleLength;
+        int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0, TabIDCounter = 0, charlimit = Properties.Settings.Default.MaxTitleLength;
         bool NoExtensions = false;
         bool LoadedExtensions = false;
         public IGNetworkHandler igNet;
