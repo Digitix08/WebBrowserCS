@@ -3,6 +3,7 @@ using CefSharp.WinForms;
 using CefSharp.WinForms.Handler;
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -18,6 +19,8 @@ namespace WebBrowserCS
         Panel DebPanel = new Panel();
         readonly string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
+        float IconColwidth;
+        bool CEFReady = false;
         ChromiumWebBrowser chromiumWebBrowser1;
         IGNetworkHandler igNet = new IGNetworkHandler();
         DisplayHandler displayer = new DisplayHandler();
@@ -34,11 +37,11 @@ namespace WebBrowserCS
             if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
             {
                 InitializeComponent();
-                InitializeBrowser();
+                
+                IconColwidth = tableLayoutPanel1.ColumnStyles[0].Width;
                 string result = igNet.Check_mode(home, true);
                 if (result != "false") home = result;
-                webNavigate(home, true);
-                webNavigate(url, true);
+                InitializeCefAsync(home, url);
                 Search1.Text = Properties.Settings.Default.Search1;
                 Search2.Text = Properties.Settings.Default.Search2;
                 Search3.Text = Properties.Settings.Default.Search3;
@@ -48,11 +51,26 @@ namespace WebBrowserCS
             }
         }
 
-        private void InitializeBrowser()
+        private async Task InitializeCefAsync(string home, string url = null)
+        {
+            var settings = new CefSettings();
+
+            bool success = await Cef.InitializeAsync(settings);
+
+            if (!success)
+            {
+                MessageBox.Show("CEF initialization failed!");
+                return;
+            }
+            InitializeBrowser(home, url);
+        }
+
+        private void InitializeBrowser(string home, string url = null)
         {
             displayer.ProgressChanged += ChangedProgress;
             displayer.FaviconChanged += ChangedFavicon;
             chromiumWebBrowser1 = new ChromiumWebBrowser();
+            CEFReady = true;
             tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
             tableLayoutPanel1.SetColumnSpan(chromiumWebBrowser1, 10);
             chromiumWebBrowser1.DisplayHandler = displayer;
@@ -61,6 +79,8 @@ namespace WebBrowserCS
             chromiumWebBrowser1.TitleChanged += ChromiumWebBrowser1_TitleChanged;
             chromiumWebBrowser1.AddressChanged += ChromiumWebBrowser1_AddressChanged;
             chromiumWebBrowser1.LoadingStateChanged += ChromiumWebBrowser1_LoadingStateChanged;
+            webNavigate(home, true);
+            webNavigate(url, true);
         }
 
         private void Setcolor()
@@ -319,6 +339,20 @@ namespace WebBrowserCS
         {
             foreach (ToolStripMenuItem itm in ((ToolStripMenuItem)sender).GetCurrentParent().Items) itm.Checked = false;
             ((ToolStripMenuItem)sender).Checked = true;
+        }
+
+        private void tableLayoutPanel1_Resize(object sender, EventArgs e)
+        {
+            if (tableLayoutPanel1.Width < 300)
+            {
+                tableLayoutPanel1.ColumnStyles[1].Width = 0;
+                tableLayoutPanel1.ColumnStyles[2].Width = 0;
+            }
+            else
+            {
+                tableLayoutPanel1.ColumnStyles[1].Width = IconColwidth;
+                tableLayoutPanel1.ColumnStyles[2].Width = IconColwidth;
+            }
         }
     }
 }

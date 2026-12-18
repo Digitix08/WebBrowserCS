@@ -19,6 +19,7 @@ namespace WebBrowserCS
         bool newtab = true;
         bool useExtJS = false;
         string defaultsearch;
+        float IconColwidth;
         IEExternalScript err;
         IGNetworkHandler igNet = new IGNetworkHandler();
         SCRErrorIE errForm = null;
@@ -28,6 +29,7 @@ namespace WebBrowserCS
             errForm = err.createStandaloneElement(this); 
             InitializeComponent();
             InitIEWebview();
+            IconColwidth = tableLayoutPanel1.ColumnStyles[0].Width;
             string result = igNet.Check_mode(home, true);
             if (result != "false") home = result;
             webNavigate(home, true);
@@ -423,5 +425,19 @@ namespace WebBrowserCS
         private void cutToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Cut", false, null);
         private void copyToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Copy", false, null);
         private void pasteToolStripMenuItem_Click(object sender, EventArgs e) => webBrowser1.Document.ExecCommand("Paste", false, null);
+
+        private void tableLayoutPanel1_Resize(object sender, EventArgs e)
+        {
+            if (tableLayoutPanel1.Width < 300)
+            {
+                tableLayoutPanel1.ColumnStyles[1].Width = 0;
+                tableLayoutPanel1.ColumnStyles[2].Width = 0;
+            }
+            else
+            {
+                tableLayoutPanel1.ColumnStyles[1].Width = IconColwidth;
+                tableLayoutPanel1.ColumnStyles[2].Width = IconColwidth;
+            }
+        }
     }
 }

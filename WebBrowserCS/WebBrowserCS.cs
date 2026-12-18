@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
@@ -37,8 +38,19 @@ namespace WebBrowserCS
         public List<string[]> AvailTabs = new List<string[]>();
         List<ExtensionTab> ExtensionTabs = new List<ExtensionTab>();
 
+        private readonly Stopwatch heartbeatWatch = Stopwatch.StartNew();
+        private long lastTick;
+        private System.Windows.Forms.Timer heartbeatTimer;
+
         public BrowserCS()
         {
+            heartbeatTimer = new System.Windows.Forms.Timer();
+            heartbeatTimer.Interval = 50;
+            heartbeatTimer.Tick += HeartbeatTimer_Tick;
+
+            heartbeatTimer.Start();
+
+            lastTick = heartbeatWatch.ElapsedMilliseconds;
             InitializeComponent();
             Search1.Text = Properties.Settings.Default.Search1;
             Search2.Text = Properties.Settings.Default.Search2;
@@ -51,6 +63,19 @@ namespace WebBrowserCS
             ExtLoadOld = new ExtensionLoader(this);
             ExtLoad = new ExtensionLoaderNew(this);
             ExtLog = new EXTLogger();
+        }
+
+        private void HeartbeatTimer_Tick(object sender, EventArgs e)
+        {
+            long now = heartbeatWatch.ElapsedMilliseconds;
+            long delay = now - lastTick - heartbeatTimer.Interval;
+
+            if (delay > 10)
+            {
+                Debug.WriteLine($"UI delayed by {delay} ms");
+            }
+
+            lastTick = now;
         }
 
         private void Setcolor()

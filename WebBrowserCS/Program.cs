@@ -32,6 +32,21 @@ namespace WebBrowserCS
 
                 return null;
             };
+            AppDomain.CurrentDomain.AssemblyResolve += (sender, args) =>
+            {
+                string folder = Path.Combine(
+                    AppDomain.CurrentDomain.BaseDirectory,
+                    "extensions"
+                );
+
+                string name = new AssemblyName(args.Name).Name + ".dll";
+                string path = Path.Combine(folder, name);
+
+                if (File.Exists(path))
+                    return Assembly.LoadFrom(path);
+
+                return null;
+            };
             StartArgs = CMDArgs;
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

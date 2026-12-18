@@ -23,6 +23,7 @@ namespace WebBrowserCS
         Label lb = new Label {Text = "Log viewer", Dock = DockStyle.Fill, Width = 500 };
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
+        float IconColwidth;
         bool newtab = true;
         bool useExtJS = false;
         bool ScrErrShown = false;
@@ -47,6 +48,7 @@ namespace WebBrowserCS
             Search4.Text = Properties.Settings.Default.Search4;
             Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
+            IconColwidth = tableLayoutPanel1.ColumnStyles[0].Width;
             string result = igNet.Check_mode(home, true);
             if (result != "false") home = result;
             webNavigate(home, true);
@@ -371,6 +373,20 @@ namespace WebBrowserCS
             }
 
             return base.ProcessCmdKey(ref msg, keyData);
+        }
+
+        private void tableLayoutPanel1_Resize(object sender, EventArgs e)
+        {
+            if (tableLayoutPanel1.Width < 300)
+            {
+                tableLayoutPanel1.ColumnStyles[1].Width = 0;
+                tableLayoutPanel1.ColumnStyles[2].Width = 0;
+            }
+            else
+            {
+                tableLayoutPanel1.ColumnStyles[1].Width = IconColwidth;
+                tableLayoutPanel1.ColumnStyles[2].Width = IconColwidth;
+            }
         }
     }
 }
