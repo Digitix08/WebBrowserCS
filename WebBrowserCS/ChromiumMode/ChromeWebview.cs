@@ -3,7 +3,6 @@ using CefSharp.WinForms;
 using CefSharp.WinForms.Handler;
 using System;
 using System.ComponentModel;
-using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
@@ -37,11 +36,11 @@ namespace WebBrowserCS
             if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
             {
                 InitializeComponent();
-                
                 IconColwidth = tableLayoutPanel1.ColumnStyles[0].Width;
                 string result = igNet.Check_mode(home, true);
                 if (result != "false") home = result;
-                InitializeCefAsync(home, url);
+                status.Text = "Starting up CEF...";
+                _ =InitializeCefAsync(home, url);
                 Search1.Text = Properties.Settings.Default.Search1;
                 Search2.Text = Properties.Settings.Default.Search2;
                 Search3.Text = Properties.Settings.Default.Search3;
@@ -51,17 +50,36 @@ namespace WebBrowserCS
             }
         }
 
-        private async Task InitializeCefAsync(string home, string url = null)
+        private async Task InitializeCefAsync(string home, string url = null, bool dontRetry = false)
         {
-            var settings = new CefSettings();
-
-            bool success = await Cef.InitializeAsync(settings);
+            bool success = false;
+            bool? isInit = false;
+            await Task.Run(() => isInit = Cef.IsInitialized);
+            if (isInit != true)
+            {
+                var settings = await Task.Run(() => new CefSettings());
+                PleaseWaitLabel.Text += Environment.NewLine + "Loaded settings...";
+                try
+                {
+                    success = await Cef.InitializeAsync(settings);
+                }
+                catch
+                {
+                    if (!dontRetry){
+                         _ = InitializeCefAsync(home, url, true);
+                        return;
+                    }
+                    success = false;
+                }
+            }
+            else success = true;
 
             if (!success)
             {
                 MessageBox.Show("CEF initialization failed!");
                 return;
             }
+
             InitializeBrowser(home, url);
         }
 
@@ -71,6 +89,8 @@ namespace WebBrowserCS
             displayer.FaviconChanged += ChangedFavicon;
             chromiumWebBrowser1 = new ChromiumWebBrowser();
             CEFReady = true;
+            status.Text = "Ready";
+            tableLayoutPanel1.Controls.Remove(PleaseWaitLabel);
             tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
             tableLayoutPanel1.SetColumnSpan(chromiumWebBrowser1, 10);
             chromiumWebBrowser1.DisplayHandler = displayer;
@@ -137,15 +157,31 @@ namespace WebBrowserCS
             FaviconChanged?.Invoke("", this, true);
         }
 
-        private void Back_Click(object sender, EventArgs e) => chromiumWebBrowser1.Back();
-        private void Reload_Click(object sender, EventArgs e) => chromiumWebBrowser1.Reload();
+        private void Back_Click(object sender, EventArgs e)
+        {
+            if (!CEFReady) return;
+            chromiumWebBrowser1.Back();
+        }
+
+        private void Reload_Click(object sender, EventArgs e)
+        {
+            if (!CEFReady) return;
+            chromiumWebBrowser1.Reload();
+        }
+
         private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
-        private void Forward_Click(object sender, EventArgs e) => chromiumWebBrowser1.Forward();
+        private void Forward_Click(object sender, EventArgs e)
+        {
+            if (!CEFReady) return;
+            chromiumWebBrowser1.Forward();
+        }
+
         private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
         private void Search_Click(object sender, EventArgs e) => webNavigate(defaultsearch + GoToUrl.Text);
         private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
         private void Cancel_Click(object sender, EventArgs e)
         {
+            if (!CEFReady) return;
             chromiumWebBrowser1.Stop();
             Reload.Image = Properties.Resources.arrow_reload;
             Reload.Click -= Cancel_Click;
@@ -281,6 +317,7 @@ namespace WebBrowserCS
 
         private void webNavigate(string text, bool RefusePopups = false)
         {
+            if (!CEFReady) return;
             if (text != null && text.Length > 0)
             {
                 string result = igNet.Check_mode(text, RefusePopups);
