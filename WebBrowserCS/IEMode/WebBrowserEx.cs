@@ -123,7 +123,6 @@ namespace WebBrowserCS
         {
             this.SuspendLayout();
             this.ResumeLayout(false);
-
         }
     }
 
@@ -146,11 +145,13 @@ namespace WebBrowserCS
         }
 
         public const int OLECMDERR_E_NOTSUPPORTED = unchecked((int)0x80040100);
+        public const int E_NOTIMPL = unchecked((int)0x80004001);
         public const int E_POINTER = unchecked((int)0x80004003);
         public const int OLECMDERR_E_UNKNOWNGROUP = unchecked((int)0x80040104);
         public const int OLECMDID_SHOWSCRIPTERROR = 40;
         public static readonly Guid CGID_DocHostCommandHandler = new Guid("f38bc242-b950-11d1-8918-00c04fc2c836");
         public const int S_OK = 0;
+        public const int S_FALSE = 1;
 
         [ComImport, Guid("b722bccb-4e68-101b-a2bc-00aa00404770"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
         public interface IOleCommandTarget

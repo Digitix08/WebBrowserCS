@@ -1,4 +1,6 @@
-﻿using System;
+﻿using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
@@ -110,22 +112,18 @@ namespace WebBrowserCS
         {
             if (callerURL != null && IsInTab)
             {
-                string AvailableTabs = "{\"AvailableTabs\": [";
+                JArray tabs = new JArray();
                 string[][] NewTabs = TabbedWindow.AvailTabs.ToArray();
                 for (int i = 0; i < NewTabs.Length; i++) {
-                    string name = NewTabs[i][0];
-                    string command = NewTabs[i][1];
-                    string CurrTab = "{\"name\":\"" + name + "\", \"command\":\"" + command + "\"";
+                    JObject tab = new JObject();
+                    tab["name"] = NewTabs[i][0];
+                    tab["command"] = NewTabs[i][1];
                     if (NewTabs[i].Length > 2) {
-                        string callsign = NewTabs[i][2];
-                        CurrTab += ", \"tab_name\":\"" + callsign + "\"";
+                        tab["callsign"] = NewTabs[i][2];
                     }
-                    CurrTab += "}";
-                    if (NewTabs.Length>1 && i < NewTabs.Length -1) CurrTab += ", ";
-                    AvailableTabs += CurrTab;
+                    tabs.Add(tab);
                 }
-                AvailableTabs += "] }";
-                return AvailableTabs;
+                return JsonConvert.SerializeObject(new { AvailableTabs = tabs });
             }
             else return null;
         }

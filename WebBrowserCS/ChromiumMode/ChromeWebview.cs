@@ -3,9 +3,11 @@ using CefSharp.WinForms;
 using CefSharp.WinForms.Handler;
 using System;
 using System.ComponentModel;
+using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.ChromiumMode;
 
 namespace WebBrowserCS
 {
@@ -19,10 +21,12 @@ namespace WebBrowserCS
         readonly string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         float IconColwidth;
+        bool DevToolsShown = false;
         bool CEFReady = false;
         ChromiumWebBrowser chromiumWebBrowser1;
         IGNetworkHandler igNet = new IGNetworkHandler();
         DisplayHandler displayer = new DisplayHandler();
+        KeyboardHandler keyhandler = new KeyboardHandler();
 
         public delegate void OnTitleChanged(string value, Control caller);
         public event OnTitleChanged TitleChanged;
@@ -40,7 +44,7 @@ namespace WebBrowserCS
                 string result = igNet.Check_mode(home, true);
                 if (result != "false") home = result;
                 status.Text = "Starting up CEF...";
-                _ =InitializeCefAsync(home, url);
+                _ = InitializeCefAsync(home, url);
                 Search1.Text = Properties.Settings.Default.Search1;
                 Search2.Text = Properties.Settings.Default.Search2;
                 Search3.Text = Properties.Settings.Default.Search3;
@@ -65,8 +69,9 @@ namespace WebBrowserCS
                 }
                 catch
                 {
-                    if (!dontRetry){
-                         _ = InitializeCefAsync(home, url, true);
+                    if (!dontRetry)
+                    {
+                        _ = InitializeCefAsync(home, url, true);
                         return;
                     }
                     success = false;
@@ -87,6 +92,7 @@ namespace WebBrowserCS
         {
             displayer.ProgressChanged += ChangedProgress;
             displayer.FaviconChanged += ChangedFavicon;
+            keyhandler.KeyPress += Keyhandler_KeyPress;
             chromiumWebBrowser1 = new ChromiumWebBrowser();
             CEFReady = true;
             status.Text = "Ready";
@@ -94,6 +100,7 @@ namespace WebBrowserCS
             tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
             tableLayoutPanel1.SetColumnSpan(chromiumWebBrowser1, 10);
             chromiumWebBrowser1.DisplayHandler = displayer;
+            chromiumWebBrowser1.KeyboardHandler = keyhandler;
             chromiumWebBrowser1.Dock = DockStyle.Fill;
             chromiumWebBrowser1.Margin = Padding.Empty;
             chromiumWebBrowser1.TitleChanged += ChromiumWebBrowser1_TitleChanged;
@@ -101,6 +108,83 @@ namespace WebBrowserCS
             chromiumWebBrowser1.LoadingStateChanged += ChromiumWebBrowser1_LoadingStateChanged;
             webNavigate(home, true);
             webNavigate(url, true);
+        }
+
+        private bool Keyhandler_KeyPress(Keys keyData, CefEventFlags modifiers, Control caller)
+        {
+            return HandleShortcut(keyData, (modifiers & CefEventFlags.ControlDown) != 0, (modifiers & CefEventFlags.ShiftDown) != 0, (modifiers & CefEventFlags.AltDown) != 0);
+        }
+
+        private bool HandleShortcut(Keys key, bool ctrl, bool shift, bool alt)
+        {
+            if (key == Keys.Escape)
+            {
+                if (displayer.fullScreenForm != null) DoFullscreen(false);
+                else DoStop();
+                return true;
+            }
+            if (key == Keys.F11)
+            {
+                DoFullscreen();
+                return true;
+            }
+            if (key == Keys.F12)
+            {
+                chromiumWebBrowser1.InvokeOnUiThreadIfRequired(() => ShowDevToolsDocked());
+                return true;
+            }
+            if (ctrl)
+            {
+                if (shift)
+                {
+                    if (key == Keys.R)
+                    {
+                        DoReload(true);
+                        return true;
+                    }
+                }
+                if (key == Keys.R)
+                {
+                    DoReload();
+                    return true;
+                }
+                if (key == Keys.L)
+                {
+                    chromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
+                    {
+                        GoToUrl.Focus();
+                        GoToUrl.SelectAll();
+                    });
+                }
+            }
+
+            if (alt)
+            {
+                if (key == Keys.Left)
+                {
+                    GoBack();
+                    return true;
+                }
+                if (key == Keys.Right)
+                {
+                    GoForward();
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private void DoFullscreen(bool? fullscreen = null)
+        {
+            if (fullscreen == null) fullscreen = displayer.fullScreenForm == null;
+            if (fullscreen == false)
+            {
+                displayer.OnFullscreenModeChange(chromiumWebBrowser1, chromiumWebBrowser1.GetBrowser(), false);
+            }
+            else
+            {
+                displayer.OnFullscreenModeChange(chromiumWebBrowser1, chromiumWebBrowser1.GetBrowser(), true);
+            }
         }
 
         private void Setcolor()
@@ -157,23 +241,29 @@ namespace WebBrowserCS
             FaviconChanged?.Invoke("", this, true);
         }
 
-        private void Back_Click(object sender, EventArgs e)
+        private void Back_Click(object sender, EventArgs e) => GoBack();
+
+        private void GoBack()
         {
             if (!CEFReady) return;
-            chromiumWebBrowser1.Back();
+            if (chromiumWebBrowser1.CanGoBack) chromiumWebBrowser1.Back();
         }
 
-        private void Reload_Click(object sender, EventArgs e)
+        private void Reload_Click(object sender, EventArgs e) => DoReload();
+
+        private void DoReload(bool hard = false)
         {
             if (!CEFReady) return;
-            chromiumWebBrowser1.Reload();
+            chromiumWebBrowser1.Reload(hard);
         }
 
         private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
-        private void Forward_Click(object sender, EventArgs e)
+        private void Forward_Click(object sender, EventArgs e) => GoForward();
+
+        private void GoForward()
         {
             if (!CEFReady) return;
-            chromiumWebBrowser1.Forward();
+            if (chromiumWebBrowser1.CanGoForward) chromiumWebBrowser1.Forward();
         }
 
         private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
@@ -181,12 +271,7 @@ namespace WebBrowserCS
         private void DoSearch_Click(object sender, EventArgs e) => webNavigate(((ToolStripItem)sender).Text + GoToUrl.Text);
         private void Cancel_Click(object sender, EventArgs e)
         {
-            if (!CEFReady) return;
-            chromiumWebBrowser1.Stop();
-            Reload.Image = Properties.Resources.arrow_reload;
-            Reload.Click -= Cancel_Click;
-            Reload.Click += Reload_Click;
-
+            DoStop();
             Bitmap pic = new Bitmap(((PictureBox)sender).Image);
             for (int y = 0; (y <= (pic.Height - 1)); y++)
             {
@@ -198,6 +283,15 @@ namespace WebBrowserCS
                 }
             }
             ((PictureBox)sender).Image = pic;
+        }
+
+        private void DoStop()
+        {
+            if (!CEFReady) return;
+            chromiumWebBrowser1.Stop();
+            Reload.Image = Properties.Resources.arrow_reload;
+            Reload.Click -= Cancel_Click;
+            Reload.Click += Reload_Click;
         }
 
         private async void CurrentUrl_Click(object sender, EventArgs e)
@@ -212,7 +306,7 @@ namespace WebBrowserCS
         {
             UriChanged();
         }
-        
+
         private void ChromiumWebBrowser1_TitleChanged(object sender, TitleChangedEventArgs e)
         {
             UriChanged(e.Title);
@@ -222,8 +316,8 @@ namespace WebBrowserCS
 
         private void ChromiumWebBrowser1_LoadingStateChanged(object sender, LoadingStateChangedEventArgs e)
         {
-            if (e.IsLoading)StartBrowse();
-            if (!e.IsLoading)CompleteBrowse();
+            if (e.IsLoading) StartBrowse();
+            if (!e.IsLoading) CompleteBrowse();
         }
 
         public void AddHistory(string url) => HistoryNewEntry?.Invoke(url, DateTime.Now, this);
@@ -347,29 +441,45 @@ namespace WebBrowserCS
             {
                 if (itm.Checked)
                 {
-                    if (itm.Text == "Docked") {
+                    if (itm.Text == "Docked")
+                    {
                         //MessageBox.Show(DebPanel.Width.ToString() + " " + table.Width.ToString() + " " + table.GetColumnSpan(DebPanel).ToString());
-                        table.Controls.Add(DebPanel, 0, 1);
-                        table.SetColumnSpan(DebPanel, 2);
-                        tableLayoutPanel1.Controls.Remove(chromiumWebBrowser1);
-                        tableLayoutPanel1.Controls.Add(split, 0, 1);
-                        tableLayoutPanel1.SetColumnSpan(split, 10);
-                        DebPanel.Dock = DockStyle.Fill;
-                        if (chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools") == null)
-                            MessageBox.Show("Please reopen the tab", "Error opening DevTools");
-                        chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools");
-                        split.Panel1.Controls.Add(chromiumWebBrowser1);
+                        ShowDevToolsDocked();
                     }
-                    else chromiumWebBrowser1.ShowDevTools();
+                    else ShowDevTools();
                 }
-            }     
+            }
+        }
+
+        private void ShowDevTools() => chromiumWebBrowser1.ShowDevTools();
+        private void ShowDevToolsDocked()
+        {
+            if (!DevToolsShown)
+            {
+                table.Controls.Add(DebPanel, 0, 1);
+                table.SetColumnSpan(DebPanel, 2);
+                tableLayoutPanel1.Controls.Remove(chromiumWebBrowser1);
+                tableLayoutPanel1.Controls.Add(split, 0, 1);
+                tableLayoutPanel1.SetColumnSpan(split, 10);
+                DebPanel.Dock = DockStyle.Fill;
+                if (chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools") == null)
+                    MessageBox.Show("Please reopen the tab", "Error opening DevTools");
+                chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools");
+                split.Panel1.Controls.Add(chromiumWebBrowser1);
+                DevToolsShown = true;
+            }
+            else
+            {
+                split.Panel1.Controls.Remove(chromiumWebBrowser1);
+                tableLayoutPanel1.Controls.Remove(split);
+                tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
+                DevToolsShown = false;
+            }
         }
 
         private void ScrDebClose_Click(object sender, EventArgs e)
         {
-            split.Panel1.Controls.Remove(chromiumWebBrowser1);
-            tableLayoutPanel1.Controls.Remove(split);
-            tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
+            ShowDevToolsDocked();
         }
 
         private void DevToolsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -390,6 +500,15 @@ namespace WebBrowserCS
                 tableLayoutPanel1.ColumnStyles[1].Width = IconColwidth;
                 tableLayoutPanel1.ColumnStyles[2].Width = IconColwidth;
             }
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            //if(!chromiumWebBrowser1.Focused)
+                if (HandleShortcut(keyData & Keys.KeyCode, (keyData & Keys.Control) != 0, (keyData & Keys.Shift) != 0, (keyData & Keys.Alt) != 0))
+                    return true;
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }

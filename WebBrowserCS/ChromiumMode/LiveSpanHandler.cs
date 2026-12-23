@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace WebBrowserCS.ChromiumMode
 {
-    public class IGLiveSpanHandler : ILifeSpanHandler
+    public class LiveSpanHandler : ILifeSpanHandler
     {
         public bool DoClose(IWebBrowser chromiumWebBrowser, IBrowser browser)
         {

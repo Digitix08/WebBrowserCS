@@ -6,15 +6,15 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Windows.Forms;
+using WebBrowserCS.CtrlObj;
 //using CefSharp.MinimalExample.WinForms.Controls;
 namespace WebBrowserCS
 {
     public class DisplayHandler : IDisplayHandler, INotifyPropertyChanged
     {
         private Control parent;
-        private Form fullScreenForm;
-
-        bool isfullscreen = false;
+        public FullScreenForm fullScreenForm;
+        ChromiumWebBrowser chrWebBrowser;
 
         public event PropertyChangedEventHandler PropertyChanged;
 
@@ -58,32 +58,45 @@ namespace WebBrowserCS
 
         public void OnFullscreenModeChange(IWebBrowser chromiumWebBrowser, IBrowser browser, bool fullscreen)
         {
-            var chrWebBrowser = (ChromiumWebBrowser)chromiumWebBrowser;
+            chrWebBrowser = (ChromiumWebBrowser)chromiumWebBrowser;
+            bool isFullscreen = fullScreenForm != null;
             chrWebBrowser.InvokeOnUiThreadIfRequired(() =>
             {
                 if (fullscreen)
                 {
-                    parent = chrWebBrowser.Parent;
-                    parent.Controls.Remove(chrWebBrowser);
-                    fullScreenForm = new Form
+                    if (!isFullscreen)
                     {
-                        FormBorderStyle = FormBorderStyle.None,
-                        WindowState = FormWindowState.Maximized
-                    };
-                    fullScreenForm.Controls.Add(chrWebBrowser);
-                    fullScreenForm.ShowDialog(parent.FindForm());
-                    isfullscreen = true;
+                        isFullscreen = true;
+                        parent = chrWebBrowser.Parent;
+                        parent.Controls.Remove(chrWebBrowser);
+                        fullScreenForm = new FullScreenForm();
+                        fullScreenForm.FormClosing += FullScreenForm_FormClosing;
+                        fullScreenForm.Controls.Add(chrWebBrowser);
+                        fullScreenForm.ShowDialog(parent.FindForm());
+                    }
                 }
                 else
                 {
-                    fullScreenForm.Controls.Remove(chrWebBrowser);
-                    parent.Controls.Add(chrWebBrowser);
-                    fullScreenForm.Close();
-                    fullScreenForm.Dispose();
-                    fullScreenForm = null;
-                    isfullscreen = false;
+                    if (isFullscreen)
+                    {
+                        chrWebBrowser.ExecuteScriptAsync("document.exitFullscreen();");
+                        if (fullScreenForm != null)
+                        {
+                            fullScreenForm.Close();
+                            fullScreenForm = null;
+                            isFullscreen = false;
+
+                        }
+                    }
                 }
             });
+        }
+
+        private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            fullScreenForm.Controls.Remove(chrWebBrowser);
+            parent.Controls.Add(chrWebBrowser);
+            fullScreenForm = null;
         }
 
         public void OnLoadingProgressChange(IWebBrowser chromiumWebBrowser, IBrowser browser, double progress)
