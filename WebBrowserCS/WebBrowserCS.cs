@@ -6,13 +6,16 @@ using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Linq;
+using System.Net;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.ChromiumMode;
 using WebBrowserCS.CtrlObj;
 using WebBrowserCS.Extensions;
+using WebBrowserCS.IEMode;
 
 namespace WebBrowserCS
 {
@@ -23,7 +26,7 @@ namespace WebBrowserCS
         [DllImport("user32.dll")]
         public static extern IntPtr GetParent(IntPtr hWnd);
 
-        
+
         string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
@@ -37,20 +40,8 @@ namespace WebBrowserCS
         public EXTLogger ExtLog;
         public List<string[]> AvailTabs = new List<string[]>();
         List<ExtensionTab> ExtensionTabs = new List<ExtensionTab>();
-
-        /*private readonly Stopwatch heartbeatWatch = Stopwatch.StartNew();
-        private long lastTick;
-        private System.Windows.Forms.Timer heartbeatTimer;*/
-
         public BrowserCS()
         {
-            /*heartbeatTimer = new System.Windows.Forms.Timer();
-            heartbeatTimer.Interval = 50;
-            heartbeatTimer.Tick += HeartbeatTimer_Tick;
-
-            heartbeatTimer.Start();
-
-            lastTick = heartbeatWatch.ElapsedMilliseconds;*/
             InitializeComponent();
             Search1.Text = Properties.Settings.Default.Search1;
             Search2.Text = Properties.Settings.Default.Search2;
@@ -63,19 +54,6 @@ namespace WebBrowserCS
             ExtLoadOld = new ExtensionLoader(this);
             ExtLoad = new ExtensionLoaderNew(this);
             ExtLog = new EXTLogger();
-        }
-
-        private void HeartbeatTimer_Tick(object sender, EventArgs e)
-        {
-            /*long now = heartbeatWatch.ElapsedMilliseconds;
-            long delay = now - lastTick - heartbeatTimer.Interval;
-
-            if (delay > 10)
-            {
-                Debug.WriteLine($"UI delayed by {delay} ms");
-            }
-
-            lastTick = now;*/
         }
 
         private void Setcolor()
@@ -221,54 +199,45 @@ namespace WebBrowserCS
 
         private void CloseTab(Control caller)
         {
-            if (caller != null) //erase the given tag
-            {
-                foreach (TabPage c in Tabs.TabPages)
-                {
-                    if (c == caller || c.Contains(caller))
-                    {
-                        int ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == c);
-                        if (ExtIndex != -1)
-                        {
-                            IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
-                            if (TheExt is ITab TheTab)
-                            {
-                                TheTab.OnTabUnloaded();
-                                TheTab.OnTabClosing();
-                            }
-                            ExtensionTabs.RemoveAt(ExtIndex);
-                        }
-                        Tabs.TabPages.Remove(c);
-                        if (c != caller) caller.Dispose();
-                        c.Dispose();
-                        OpenTabsLabel.Text = (Tabs.TabCount).ToString() + " tabs open";
-                    }
-                }
-            }
-            else //erase the selected tab
+            if (caller == null)
             {
                 if (Tabs.SelectedIndex < Tabs.TabCount - 1)
                 {
-                    TabPage c = Tabs.SelectedTab;
-                    int ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == c);
-                    if (ExtIndex != -1)
-                    {
-                        IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
-                        if (TheExt is ITab TheTab)
-                        {
-                            TheTab.OnTabUnloaded();
-                            TheTab.OnTabClosing();
-                        }
-                        ExtensionTabs.RemoveAt(ExtIndex);
-                    }
-                    Tabs.TabPages.Remove(Tabs.SelectedTab);
-                    c.Dispose();
+                    caller = Tabs.SelectedTab;
                 }
                 else
                 {
-                    MessageBox.Show("you can't do that");
+                    MessageBox.Show("you can't do that"); return;
                 }
-                OpenTabsLabel.Text = (Tabs.TabCount - 1).ToString() + " tabs open";
+            }
+            int index = -1;
+            for (int i = 0; i < Tabs.TabCount; i++)
+            {
+                if (Tabs.TabPages[i] == caller || Tabs.TabPages[i].Contains(caller))
+                {
+                    index = i;
+                    break;
+                }
+            }
+            if (index != -1)
+            {
+                TabPage c = Tabs.TabPages[index];
+                int ExtIndex = ExtensionTabs.FindIndex(x => x.HostCtrl == c);
+                if (ExtIndex != -1)
+                {
+                    IExtension TheExt = ExtensionTabs[ExtIndex].Extension;
+                    if (TheExt is ITab TheTab)
+                    {
+                        TheTab.OnTabUnloaded();
+                        TheTab.OnTabClosing();
+                    }
+                    ExtensionTabs.RemoveAt(ExtIndex);
+                }
+                Tabs.TabPages.Remove(c);
+                FaviconList.Images.RemoveByKey(c.ImageKey);
+                if (c != caller) caller.Dispose();
+                c.Dispose();
+                OpenTabsLabel.Text = (Tabs.TabCount).ToString() + " tabs open";
             }
         }
 
@@ -465,22 +434,51 @@ namespace WebBrowserCS
                 caller.Invoke(new Action(() => ChangeFavicon(url, caller, update)));
                 return;
             }
-            int index = -1;
             for (int i = 0; i < Tabs.TabCount; i++)
             {
                 if (Tabs.TabPages[i] == caller || Tabs.TabPages[i].Contains(caller))
                 {
-                    index = i;
+                    SetFavicon(url, Tabs.TabPages[i].ImageKey);
                     break;
                 }
-            }/*
-            if (index >= 0)
+            }
+        }
+
+        private void SetFavicon(string url, string key)
+        {
+            if (!string.IsNullOrEmpty(url))
             {
-                if (url.Length > 0)
-                    Tabs[index].Tab.setFavicon(url);
-                else
-                    Tabs[index].Tab.clearFavicon();
-            }*/
+                try
+                {
+                    WebClient web = new WebClient();
+                    web.DownloadDataCompleted += (sender, e) =>
+                    {
+                        if (e.Error == null && !e.Cancelled)
+                        {
+                            using (MemoryStream mem = new MemoryStream(e.Result))
+                            using (Image img = Image.FromStream(mem))
+                            {
+                                Bitmap bmp = new Bitmap(img, new Size(16, 16));
+                                int index = FaviconList.Images.IndexOfKey(key);
+                                if (index == -1)
+                                {
+                                    bmp.Dispose();
+                                    return; // Tab was closed
+                                }
+                                FaviconList.Images[index] = bmp;
+                            }
+                            Tabs.Invalidate();
+                            web.Dispose();
+                            return;
+                        }
+                    };
+                    web.DownloadDataAsync(new Uri(url));
+                }
+                catch { }
+            }
+            int existing = FaviconList.Images.IndexOfKey(key);
+            if (existing != -1)
+                FaviconList.Images[existing] = Properties.Resources.globe_16;
         }
 
         private void CloseToolStripMenuItem_Click(object sender, EventArgs e) => CloseTab(null);
@@ -550,6 +548,8 @@ namespace WebBrowserCS
                 if (OpenTabs <= 5)
                 {
                     TabPage myTabPage = new TabPage();
+                    TabIDCounter++;
+                    FaviconList.Images.Add("tab_" + TabIDCounter, Properties.Resources.globe_16);
                     if (Tabs.SelectedIndex == 0 && Tabs.TabCount > 1)
                     {
                         Tabs.TabPages.Insert(Tabs.SelectedIndex + 1, myTabPage);
@@ -560,6 +560,7 @@ namespace WebBrowserCS
                         Tabs.TabPages.Insert(Tabs.SelectedIndex, myTabPage);
                         Tabs.SelectedIndex -= 1;
                     }
+                    myTabPage.ImageKey = "tab_" + TabIDCounter;
                     switch (NewTabType)
                     {
                         case ("IETab"): NewIETab(URL, myTabPage); break;
@@ -597,7 +598,7 @@ namespace WebBrowserCS
             }
         }
 
-        private void mdiparentToolStripMenuItem_Click(object sender, EventArgs e)
+        private void MdiparentToolStripMenuItem_Click(object sender, EventArgs e)
         {
             MDIParent1 mdiParent = new MDIParent1();
             mdiParent.Show();
@@ -622,7 +623,7 @@ namespace WebBrowserCS
             SearchContextMenuStrip.Show(ptLowerLeft);
         }
 
-        private void iETabToolStripMenuItem1_Click(object sender, EventArgs e)
+        private void IETabToolStripMenuItem1_Click(object sender, EventArgs e)
         {
             String Url;
             if (String.IsNullOrEmpty(textBox1.Text)) Url = home;
@@ -630,7 +631,7 @@ namespace WebBrowserCS
             NewTab(Url, "IETab");
         }
 
-        private void chromiumTabToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ChromiumTabToolStripMenuItem_Click(object sender, EventArgs e)
         {
             String Url;
             if (String.IsNullOrEmpty(textBox1.Text)) Url = home;
@@ -638,14 +639,14 @@ namespace WebBrowserCS
             NewTab(Url, "ChromiumTab");
         }
 
-        private void fileTabToolStripMenuItem_Click(object sender, EventArgs e)
+        private void FileTabToolStripMenuItem_Click(object sender, EventArgs e)
         {
             String Path = null;
             if (!String.IsNullOrEmpty(textBox1.Text)) Path = textBox1.Text;
             NewTab(Path, "FileTab");
         }
 
-        private void browseToolStripMenuItem_Click(object sender, EventArgs e)
+        private void BrowseToolStripMenuItem_Click(object sender, EventArgs e)
         {
             OpenFileDialog fd = new OpenFileDialog
             {
@@ -671,19 +672,19 @@ namespace WebBrowserCS
             if (e.KeyData == Keys.Enter) NewTab(defaultsearch + textBox2.Text);
         }
 
-        private void textEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TextEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FileEdit fedit = new FileEdit();
             fedit.Show();
         }
 
-        private void tabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             BrowserCS wbcs = new BrowserCS();
             wbcs.Show();
         }
 
-        private void scriptErrorsToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ScriptErrorsToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ExtLog.Show();
         }

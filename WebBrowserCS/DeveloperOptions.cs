@@ -49,18 +49,18 @@ namespace WebBrowserCS
             }
         }
 
-        private void button5_Click(object sender, EventArgs e)
+        private void LoadExtV1_Click(object sender, EventArgs e)
         {
             mainBrowser.ExtLoadOld.LoadExtensions();
         }
 
-        private void button6_Click(object sender, EventArgs e)
+        private void LoadExtV2_Click(object sender, EventArgs e)
         {
             mainBrowser.ExtLoad.LoadExtensions();
-            loadExtensions();
+            LoadExtensions();
         }
 
-        private void loadExtensions()
+        private void LoadExtensions()
         {
             ExtV2ListView.Items.Clear();
             List<IExtension> extensions = mainBrowser.ExtLoad.extensions;
@@ -73,13 +73,13 @@ namespace WebBrowserCS
             }
         }
 
-        private void button7_Click(object sender, EventArgs e)
+        private void ShowBrowser_Click(object sender, EventArgs e)
         {
             mainBrowser.Show();
             mainBrowser.BringToFront();
         }
 
-        private void button2_Click(object sender, EventArgs e)
+        private void Cancel_Click(object sender, EventArgs e)
         {
             FormClose();
         }
@@ -90,7 +90,7 @@ namespace WebBrowserCS
             this.Close();
         }
 
-        private void button4_Click(object sender, EventArgs e)
+        private void AddHist_Click(object sender, EventArgs e)
         {
             if(HistEntryNumericUpDown.Value > 0)
             {
@@ -104,18 +104,18 @@ namespace WebBrowserCS
             }
         }
 
-        private void button3_Click(object sender, EventArgs e)
+        private void EraseAllHist_Click(object sender, EventArgs e)
         {
             MainHistory hist = new MainHistory(mainBrowser);
             hist.EraseAllHistory(sender, e);
         }
 
-        private void button8_Click(object sender, EventArgs e)
+        private void ReloadListView_Click(object sender, EventArgs e)
         {
-            loadExtensions();
+            LoadExtensions();
         }
 
-        private void button1_Click(object sender, EventArgs e)
+        private void Apply_Click(object sender, EventArgs e)
         {
             Properties.Settings.Default.OLHome = OLHomepageTextBox.Text;
             Properties.Settings.Default.BrowserPrefix = BrowserPrefixTextBox.Text;

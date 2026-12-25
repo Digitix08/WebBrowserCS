@@ -36,8 +36,9 @@ namespace WebBrowserCS
             this.label2 = new System.Windows.Forms.Label();
             this.BrowserPrefixTextBox = new System.Windows.Forms.TextBox();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
-            this.button7 = new System.Windows.Forms.Button();
+            this.ShowBrowser = new System.Windows.Forms.Button();
             this.panel1 = new System.Windows.Forms.Panel();
+            this.ReloadListView = new System.Windows.Forms.Button();
             this.label5 = new System.Windows.Forms.Label();
             this.ExtV2ListView = new System.Windows.Forms.ListView();
             this.ID = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
@@ -52,9 +53,8 @@ namespace WebBrowserCS
             this.label3 = new System.Windows.Forms.Label();
             this.HistEntryNumericUpDown = new System.Windows.Forms.NumericUpDown();
             this.EraseAllHist = new System.Windows.Forms.Button();
-            this.button1 = new System.Windows.Forms.Button();
-            this.button2 = new System.Windows.Forms.Button();
-            this.ReloadListView = new System.Windows.Forms.Button();
+            this.Apply = new System.Windows.Forms.Button();
+            this.Cancel = new System.Windows.Forms.Button();
             this.tableLayoutPanel1.SuspendLayout();
             this.panel1.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.HistEntryNumericUpDown)).BeginInit();
@@ -118,10 +118,10 @@ namespace WebBrowserCS
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 80F));
             this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 80F));
-            this.tableLayoutPanel1.Controls.Add(this.button7, 0, 1);
+            this.tableLayoutPanel1.Controls.Add(this.ShowBrowser, 0, 1);
             this.tableLayoutPanel1.Controls.Add(this.panel1, 0, 0);
-            this.tableLayoutPanel1.Controls.Add(this.button1, 2, 1);
-            this.tableLayoutPanel1.Controls.Add(this.button2, 1, 1);
+            this.tableLayoutPanel1.Controls.Add(this.Apply, 2, 1);
+            this.tableLayoutPanel1.Controls.Add(this.Cancel, 1, 1);
             this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
@@ -131,15 +131,15 @@ namespace WebBrowserCS
             this.tableLayoutPanel1.Size = new System.Drawing.Size(800, 450);
             this.tableLayoutPanel1.TabIndex = 6;
             // 
-            // button7
+            // ShowBrowser
             // 
-            this.button7.Location = new System.Drawing.Point(3, 423);
-            this.button7.Name = "button7";
-            this.button7.Size = new System.Drawing.Size(139, 23);
-            this.button7.TabIndex = 16;
-            this.button7.Text = "Show managed Browser";
-            this.button7.UseVisualStyleBackColor = true;
-            this.button7.Click += new System.EventHandler(this.button7_Click);
+            this.ShowBrowser.Location = new System.Drawing.Point(3, 423);
+            this.ShowBrowser.Name = "ShowBrowser";
+            this.ShowBrowser.Size = new System.Drawing.Size(139, 23);
+            this.ShowBrowser.TabIndex = 16;
+            this.ShowBrowser.Text = "Show managed Browser";
+            this.ShowBrowser.UseVisualStyleBackColor = true;
+            this.ShowBrowser.Click += new System.EventHandler(this.ShowBrowser_Click);
             // 
             // panel1
             // 
@@ -167,6 +167,16 @@ namespace WebBrowserCS
             this.panel1.Name = "panel1";
             this.panel1.Size = new System.Drawing.Size(794, 414);
             this.panel1.TabIndex = 7;
+            // 
+            // ReloadListView
+            // 
+            this.ReloadListView.Location = new System.Drawing.Point(531, 5);
+            this.ReloadListView.Name = "ReloadListView";
+            this.ReloadListView.Size = new System.Drawing.Size(75, 23);
+            this.ReloadListView.TabIndex = 16;
+            this.ReloadListView.Text = "Reload";
+            this.ReloadListView.UseVisualStyleBackColor = true;
+            this.ReloadListView.Click += new System.EventHandler(this.ReloadListView_Click);
             // 
             // label5
             // 
@@ -219,7 +229,7 @@ namespace WebBrowserCS
             this.LoadExtV2.TabIndex = 13;
             this.LoadExtV2.Text = "Load Extensions (new)";
             this.LoadExtV2.UseVisualStyleBackColor = true;
-            this.LoadExtV2.Click += new System.EventHandler(this.button6_Click);
+            this.LoadExtV2.Click += new System.EventHandler(this.LoadExtV2_Click);
             // 
             // LoadExtV1
             // 
@@ -229,7 +239,7 @@ namespace WebBrowserCS
             this.LoadExtV1.TabIndex = 12;
             this.LoadExtV1.Text = "Load Extensions (old)";
             this.LoadExtV1.UseVisualStyleBackColor = true;
-            this.LoadExtV1.Click += new System.EventHandler(this.button5_Click);
+            this.LoadExtV1.Click += new System.EventHandler(this.LoadExtV1_Click);
             // 
             // HistEntryTextBox
             // 
@@ -256,7 +266,7 @@ namespace WebBrowserCS
             this.AddHist.TabIndex = 9;
             this.AddHist.Text = "Add History Entries";
             this.AddHist.UseVisualStyleBackColor = true;
-            this.AddHist.Click += new System.EventHandler(this.button4_Click);
+            this.AddHist.Click += new System.EventHandler(this.AddHist_Click);
             // 
             // label3
             // 
@@ -282,39 +292,29 @@ namespace WebBrowserCS
             this.EraseAllHist.TabIndex = 6;
             this.EraseAllHist.Text = "Erase All History";
             this.EraseAllHist.UseVisualStyleBackColor = true;
-            this.EraseAllHist.Click += new System.EventHandler(this.button3_Click);
+            this.EraseAllHist.Click += new System.EventHandler(this.EraseAllHist_Click);
             // 
-            // button1
+            // Apply
             // 
-            this.button1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.button1.Location = new System.Drawing.Point(723, 423);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(74, 24);
-            this.button1.TabIndex = 8;
-            this.button1.Text = "Apply";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.button1_Click);
+            this.Apply.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Apply.Location = new System.Drawing.Point(723, 423);
+            this.Apply.Name = "Apply";
+            this.Apply.Size = new System.Drawing.Size(74, 24);
+            this.Apply.TabIndex = 8;
+            this.Apply.Text = "Apply";
+            this.Apply.UseVisualStyleBackColor = true;
+            this.Apply.Click += new System.EventHandler(this.Apply_Click);
             // 
-            // button2
+            // Cancel
             // 
-            this.button2.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.button2.Location = new System.Drawing.Point(643, 423);
-            this.button2.Name = "button2";
-            this.button2.Size = new System.Drawing.Size(74, 24);
-            this.button2.TabIndex = 9;
-            this.button2.Text = "Cancel";
-            this.button2.UseVisualStyleBackColor = true;
-            this.button2.Click += new System.EventHandler(this.button2_Click);
-            // 
-            // ReloadListView
-            // 
-            this.ReloadListView.Location = new System.Drawing.Point(531, 5);
-            this.ReloadListView.Name = "ReloadListView";
-            this.ReloadListView.Size = new System.Drawing.Size(75, 23);
-            this.ReloadListView.TabIndex = 16;
-            this.ReloadListView.Text = "Reload";
-            this.ReloadListView.UseVisualStyleBackColor = true;
-            this.ReloadListView.Click += new System.EventHandler(this.button8_Click);
+            this.Cancel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Cancel.Location = new System.Drawing.Point(643, 423);
+            this.Cancel.Name = "Cancel";
+            this.Cancel.Size = new System.Drawing.Size(74, 24);
+            this.Cancel.TabIndex = 9;
+            this.Cancel.Text = "Cancel";
+            this.Cancel.UseVisualStyleBackColor = true;
+            this.Cancel.Click += new System.EventHandler(this.Cancel_Click);
             // 
             // DeveloperOptions
             // 
@@ -351,15 +351,15 @@ namespace WebBrowserCS
         private System.Windows.Forms.Label label3;
         private System.Windows.Forms.NumericUpDown HistEntryNumericUpDown;
         private System.Windows.Forms.Button EraseAllHist;
-        private System.Windows.Forms.Button button1;
-        private System.Windows.Forms.Button button2;
+        private System.Windows.Forms.Button Apply;
+        private System.Windows.Forms.Button Cancel;
         private System.Windows.Forms.Label label5;
         private System.Windows.Forms.ListView ExtV2ListView;
         private System.Windows.Forms.ColumnHeader ID;
         private System.Windows.Forms.ColumnHeader DisplayName;
         private System.Windows.Forms.ColumnHeader Author;
         private System.Windows.Forms.ColumnHeader Version;
-        private System.Windows.Forms.Button button7;
+        private System.Windows.Forms.Button ShowBrowser;
         private System.Windows.Forms.Button ReloadListView;
     }
 }

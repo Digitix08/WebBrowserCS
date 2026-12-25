@@ -161,7 +161,7 @@
     <Compile Include="ChromiumMode\ChromeWebview.Designer.cs">
       <DependentUpon>ChromeWebview.cs</DependentUpon>
     </Compile>
-    <Compile Include="ChromiumMode\ChromiumMode.cs" />
+    <Compile Include="ChromiumMode\CtrlExtensions.cs" />
     <Compile Include="ChromiumMode\KeyboardHandler.cs" />
     <Compile Include="ChromiumMode\LiveSpanHandler.cs" />
     <Compile Include="CtrlObj\FullScreenForm.cs">
@@ -190,7 +190,6 @@
     <Compile Include="sqlBroker.cs" />
     <Compile Include="IGNetworkHandler.cs" />
     <Compile Include="ColorSet.cs" />
-    <Compile Include="ChromiumMode\CtrlExtensions.cs" />
     <Compile Include="ChromiumMode\DisplayHandler.cs" />
     <Compile Include="FileMode\FileEdit.cs">
       <SubType>Form</SubType>
@@ -392,6 +391,8 @@
     <Content Include="html\home.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </Content>
+    <None Include="Resources\plus.png" />
+    <None Include="Resources\gloob_16.png" />
     <None Include="Resources\search.ico" />
     <None Include="Resources\more.png" />
     <None Include="Scr.ico" />

@@ -1,5 +1,5 @@
 ﻿
-namespace WebBrowserCS
+namespace WebBrowserCS.ChromiumMode
 {
     partial class ChromeBrowser
     {
@@ -31,7 +31,7 @@ namespace WebBrowserCS
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(ChromeBrowser));
-            this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
+            this.MainLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
             this.Search = new System.Windows.Forms.PictureBox();
             this.GoTo = new System.Windows.Forms.PictureBox();
             this.menuStrip1 = new System.Windows.Forms.MenuStrip();
@@ -91,7 +91,7 @@ namespace WebBrowserCS
             this.Search3 = new System.Windows.Forms.ToolStripMenuItem();
             this.Search4 = new System.Windows.Forms.ToolStripMenuItem();
             this.Search5 = new System.Windows.Forms.ToolStripMenuItem();
-            this.tableLayoutPanel1.SuspendLayout();
+            this.MainLayoutPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Search)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).BeginInit();
             this.menuStrip1.SuspendLayout();
@@ -103,37 +103,38 @@ namespace WebBrowserCS
             this.SearchContextMenuStrip.SuspendLayout();
             this.SuspendLayout();
             // 
-            // tableLayoutPanel1
+            // MainLayoutPanel
             // 
-            this.tableLayoutPanel1.ColumnCount = 7;
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.Controls.Add(this.Search, 6, 1);
-            this.tableLayoutPanel1.Controls.Add(this.GoTo, 5, 1);
-            this.tableLayoutPanel1.Controls.Add(this.menuStrip1, 0, 0);
-            this.tableLayoutPanel1.Controls.Add(this.Forward, 3, 1);
-            this.tableLayoutPanel1.Controls.Add(this.GoHome, 1, 1);
-            this.tableLayoutPanel1.Controls.Add(this.Back, 0, 1);
-            this.tableLayoutPanel1.Controls.Add(this.chromiumWebBrowser1, 0, 2);
-            this.tableLayoutPanel1.Controls.Add(this.statusStrip1, 0, 3);
-            this.tableLayoutPanel1.Controls.Add(this.Reload, 2, 1);
-            this.tableLayoutPanel1.Controls.Add(this.GoToUrl, 4, 1);
-            this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
-            this.tableLayoutPanel1.Margin = new System.Windows.Forms.Padding(2);
-            this.tableLayoutPanel1.Name = "tableLayoutPanel1";
-            this.tableLayoutPanel1.RowCount = 4;
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(600, 366);
-            this.tableLayoutPanel1.TabIndex = 1;
+            this.MainLayoutPanel.ColumnCount = 7;
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.Controls.Add(this.Search, 6, 1);
+            this.MainLayoutPanel.Controls.Add(this.GoTo, 5, 1);
+            this.MainLayoutPanel.Controls.Add(this.menuStrip1, 0, 0);
+            this.MainLayoutPanel.Controls.Add(this.Forward, 3, 1);
+            this.MainLayoutPanel.Controls.Add(this.GoHome, 1, 1);
+            this.MainLayoutPanel.Controls.Add(this.Back, 0, 1);
+            this.MainLayoutPanel.Controls.Add(this.chromiumWebBrowser1, 0, 2);
+            this.MainLayoutPanel.Controls.Add(this.statusStrip1, 0, 3);
+            this.MainLayoutPanel.Controls.Add(this.Reload, 2, 1);
+            this.MainLayoutPanel.Controls.Add(this.GoToUrl, 4, 1);
+            this.MainLayoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.MainLayoutPanel.Location = new System.Drawing.Point(0, 0);
+            this.MainLayoutPanel.Margin = new System.Windows.Forms.Padding(2);
+            this.MainLayoutPanel.Name = "MainLayoutPanel";
+            this.MainLayoutPanel.RowCount = 4;
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 24F));
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 32F));
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.MainLayoutPanel.Size = new System.Drawing.Size(600, 366);
+            this.MainLayoutPanel.TabIndex = 1;
+            this.MainLayoutPanel.Resize += new System.EventHandler(this.MainLayoutPanel_Resize);
             // 
             // Search
             // 
@@ -167,7 +168,7 @@ namespace WebBrowserCS
             // 
             // menuStrip1
             // 
-            this.tableLayoutPanel1.SetColumnSpan(this.menuStrip1, 10);
+            this.MainLayoutPanel.SetColumnSpan(this.menuStrip1, 10);
             this.menuStrip1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.menuStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.menuStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -218,7 +219,7 @@ namespace WebBrowserCS
             this.iEWindowToolStripMenuItem.Name = "iEWindowToolStripMenuItem";
             this.iEWindowToolStripMenuItem.Size = new System.Drawing.Size(177, 22);
             this.iEWindowToolStripMenuItem.Text = "IE window";
-            this.iEWindowToolStripMenuItem.Click += new System.EventHandler(this.iEWindowToolStripMenuItem_Click);
+            this.iEWindowToolStripMenuItem.Click += new System.EventHandler(this.IEWindowToolStripMenuItem_Click);
             // 
             // chromiumWindowToolStripMenuItem
             // 
@@ -226,14 +227,14 @@ namespace WebBrowserCS
             this.chromiumWindowToolStripMenuItem.Name = "chromiumWindowToolStripMenuItem";
             this.chromiumWindowToolStripMenuItem.Size = new System.Drawing.Size(177, 22);
             this.chromiumWindowToolStripMenuItem.Text = "Chromium window";
-            this.chromiumWindowToolStripMenuItem.Click += new System.EventHandler(this.chromiumWindowToolStripMenuItem_Click);
+            this.chromiumWindowToolStripMenuItem.Click += new System.EventHandler(this.ChromiumWindowToolStripMenuItem_Click);
             // 
             // textEditWindowToolStripMenuItem
             // 
             this.textEditWindowToolStripMenuItem.Name = "textEditWindowToolStripMenuItem";
             this.textEditWindowToolStripMenuItem.Size = new System.Drawing.Size(177, 22);
             this.textEditWindowToolStripMenuItem.Text = "Text edit window";
-            this.textEditWindowToolStripMenuItem.Click += new System.EventHandler(this.textEditWindowToolStripMenuItem_Click);
+            this.textEditWindowToolStripMenuItem.Click += new System.EventHandler(this.TextEditWindowToolStripMenuItem_Click);
             // 
             // tabbedWindowToolStripMenuItem
             // 
@@ -241,7 +242,7 @@ namespace WebBrowserCS
             this.tabbedWindowToolStripMenuItem.Name = "tabbedWindowToolStripMenuItem";
             this.tabbedWindowToolStripMenuItem.Size = new System.Drawing.Size(177, 22);
             this.tabbedWindowToolStripMenuItem.Text = "Tabbed window";
-            this.tabbedWindowToolStripMenuItem.Click += new System.EventHandler(this.tabbedWindowToolStripMenuItem_Click);
+            this.tabbedWindowToolStripMenuItem.Click += new System.EventHandler(this.TabbedWindowToolStripMenuItem_Click);
             // 
             // openToolStripMenuItem
             // 
@@ -297,7 +298,7 @@ namespace WebBrowserCS
             this.printToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P)));
             this.printToolStripMenuItem.Size = new System.Drawing.Size(176, 22);
             this.printToolStripMenuItem.Text = "&Print";
-            this.printToolStripMenuItem.Click += new System.EventHandler(this.printToolStripMenuItem_Click);
+            this.printToolStripMenuItem.Click += new System.EventHandler(this.PrintToolStripMenuItem_Click);
             // 
             // printPreviewToolStripMenuItem
             // 
@@ -348,7 +349,7 @@ namespace WebBrowserCS
             this.undoToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Z)));
             this.undoToolStripMenuItem.Size = new System.Drawing.Size(144, 22);
             this.undoToolStripMenuItem.Text = "&Undo";
-            this.undoToolStripMenuItem.Click += new System.EventHandler(this.undoToolStripMenuItem_Click);
+            this.undoToolStripMenuItem.Click += new System.EventHandler(this.UndoToolStripMenuItem_Click);
             // 
             // redoToolStripMenuItem
             // 
@@ -357,7 +358,7 @@ namespace WebBrowserCS
             this.redoToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.Y)));
             this.redoToolStripMenuItem.Size = new System.Drawing.Size(144, 22);
             this.redoToolStripMenuItem.Text = "&Redo";
-            this.redoToolStripMenuItem.Click += new System.EventHandler(this.redoToolStripMenuItem_Click);
+            this.redoToolStripMenuItem.Click += new System.EventHandler(this.RedoToolStripMenuItem_Click);
             // 
             // toolStripSeparator3
             // 
@@ -372,7 +373,7 @@ namespace WebBrowserCS
             this.cutToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.X)));
             this.cutToolStripMenuItem.Size = new System.Drawing.Size(144, 22);
             this.cutToolStripMenuItem.Text = "Cu&t";
-            this.cutToolStripMenuItem.Click += new System.EventHandler(this.cutToolStripMenuItem_Click);
+            this.cutToolStripMenuItem.Click += new System.EventHandler(this.CutToolStripMenuItem_Click);
             // 
             // copyToolStripMenuItem
             // 
@@ -382,7 +383,7 @@ namespace WebBrowserCS
             this.copyToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.C)));
             this.copyToolStripMenuItem.Size = new System.Drawing.Size(144, 22);
             this.copyToolStripMenuItem.Text = "&Copy";
-            this.copyToolStripMenuItem.Click += new System.EventHandler(this.copyToolStripMenuItem_Click);
+            this.copyToolStripMenuItem.Click += new System.EventHandler(this.CopyToolStripMenuItem_Click);
             // 
             // pasteToolStripMenuItem
             // 
@@ -392,7 +393,7 @@ namespace WebBrowserCS
             this.pasteToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.V)));
             this.pasteToolStripMenuItem.Size = new System.Drawing.Size(144, 22);
             this.pasteToolStripMenuItem.Text = "&Paste";
-            this.pasteToolStripMenuItem.Click += new System.EventHandler(this.pasteToolStripMenuItem_Click);
+            this.pasteToolStripMenuItem.Click += new System.EventHandler(this.PasteToolStripMenuItem_Click);
             // 
             // toolStripSeparator4
             // 
@@ -404,7 +405,7 @@ namespace WebBrowserCS
             this.selectAllToolStripMenuItem.Name = "selectAllToolStripMenuItem";
             this.selectAllToolStripMenuItem.Size = new System.Drawing.Size(144, 22);
             this.selectAllToolStripMenuItem.Text = "Select &All";
-            this.selectAllToolStripMenuItem.Click += new System.EventHandler(this.selectAllToolStripMenuItem_Click);
+            this.selectAllToolStripMenuItem.Click += new System.EventHandler(this.SelectAllToolStripMenuItem_Click);
             // 
             // toolsToolStripMenuItem
             // 
@@ -452,14 +453,14 @@ namespace WebBrowserCS
             this.dockedToolStripMenuItem.Name = "dockedToolStripMenuItem";
             this.dockedToolStripMenuItem.Size = new System.Drawing.Size(178, 22);
             this.dockedToolStripMenuItem.Text = "Docked";
-            this.dockedToolStripMenuItem.Click += new System.EventHandler(this.dockedToolStripMenuItem_Click);
+            this.dockedToolStripMenuItem.Click += new System.EventHandler(this.DockedToolStripMenuItem_Click);
             // 
             // standaloneWindowToolStripMenuItem
             // 
             this.standaloneWindowToolStripMenuItem.Name = "standaloneWindowToolStripMenuItem";
             this.standaloneWindowToolStripMenuItem.Size = new System.Drawing.Size(178, 22);
             this.standaloneWindowToolStripMenuItem.Text = "Standalone window";
-            this.standaloneWindowToolStripMenuItem.Click += new System.EventHandler(this.standaloneWindowToolStripMenuItem_Click);
+            this.standaloneWindowToolStripMenuItem.Click += new System.EventHandler(this.StandaloneWindowToolStripMenuItem_Click);
             // 
             // helpToolStripMenuItem
             // 
@@ -553,7 +554,7 @@ namespace WebBrowserCS
             // chromiumWebBrowser1
             // 
             this.chromiumWebBrowser1.ActivateBrowserOnCreation = true;
-            this.tableLayoutPanel1.SetColumnSpan(this.chromiumWebBrowser1, 10);
+            this.MainLayoutPanel.SetColumnSpan(this.chromiumWebBrowser1, 10);
             this.chromiumWebBrowser1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.chromiumWebBrowser1.Location = new System.Drawing.Point(0, 56);
             this.chromiumWebBrowser1.Margin = new System.Windows.Forms.Padding(0);
@@ -566,7 +567,7 @@ namespace WebBrowserCS
             // 
             // statusStrip1
             // 
-            this.tableLayoutPanel1.SetColumnSpan(this.statusStrip1, 10);
+            this.MainLayoutPanel.SetColumnSpan(this.statusStrip1, 10);
             this.statusStrip1.Dock = System.Windows.Forms.DockStyle.Fill;
             this.statusStrip1.ImageScalingSize = new System.Drawing.Size(20, 20);
             this.statusStrip1.Items.AddRange(new System.Windows.Forms.ToolStripItem[] {
@@ -682,14 +683,14 @@ namespace WebBrowserCS
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(600, 366);
-            this.Controls.Add(this.tableLayoutPanel1);
+            this.Controls.Add(this.MainLayoutPanel);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Margin = new System.Windows.Forms.Padding(2);
             this.Name = "ChromeBrowser";
             this.Text = "ChromeBrowser";
             this.Load += new System.EventHandler(this.ChromeBrowser_Load);
-            this.tableLayoutPanel1.ResumeLayout(false);
-            this.tableLayoutPanel1.PerformLayout();
+            this.MainLayoutPanel.ResumeLayout(false);
+            this.MainLayoutPanel.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.Search)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).EndInit();
             this.menuStrip1.ResumeLayout(false);
@@ -706,7 +707,7 @@ namespace WebBrowserCS
         }
 
         #endregion
-        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
+        private System.Windows.Forms.TableLayoutPanel MainLayoutPanel;
         private System.Windows.Forms.StatusStrip statusStrip1;
         private System.Windows.Forms.ToolStripProgressBar toolStripProgressBar1;
         private System.Windows.Forms.ToolStripStatusLabel CurrentUrl;

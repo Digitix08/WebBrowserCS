@@ -38,7 +38,7 @@ namespace WebBrowserCS
             sqlite.Close();
         }
 
-        public DataTable selectQuery(string query, string[] data = null)
+        public DataTable SelectQuery(string query, string[] data = null)
         {
             if (data != null)
             {
@@ -67,7 +67,7 @@ namespace WebBrowserCS
             return dt;
         }
 
-        public int writeQuery(string[] data, string query)
+        public int WriteQuery(string[] data, string query)
         {
             int fail = 0;
 

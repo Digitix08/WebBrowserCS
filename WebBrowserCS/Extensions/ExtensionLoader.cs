@@ -64,7 +64,10 @@ namespace WebBrowserCS.Extensions
             string loc = Directory.GetCurrentDirectory() + "\\" + args[0];
             string exe = args[1];
 
-            Assembly DLL; Type theType; var c = new object(); MethodInfo method;
+            Assembly DLL;
+            Type theType;
+            var c = new object();
+            MethodInfo method;
             if (File.Exists(loc))
             {
                 if (isTab) try

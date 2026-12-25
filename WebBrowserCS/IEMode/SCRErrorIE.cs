@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     public partial class SCRErrorIE : Form
     {

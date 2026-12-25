@@ -13,11 +13,11 @@ namespace WebBrowserCS
 {
     public partial class MainHistory : Form
     {
-        DataClass dbtools = new DataClass();
-        BrowserCS MainWindow;
-        string histQueryAdd = "INSERT INTO history (date_time, website, browser_eng) VALUES ('{0}', '{1}', '{2}') Returning id";
-        string histQueryRead = "SELECT id, date_time, website, browser_eng FROM history ORDER BY date_time DESC";
-        string histQueryDelete = "DELETE FROM history WHERE id {0}";
+        private readonly DataClass Dbtools = new DataClass();
+        private readonly BrowserCS MainWindow;
+        private const string HistQueryAdd = "INSERT INTO history (date_time, website, browser_eng) VALUES ('{0}', '{1}', '{2}') Returning id";
+        private const string HistQueryRead = "SELECT id, date_time, website, browser_eng FROM history ORDER BY date_time DESC";
+        private const string HistQueryDelete = "DELETE FROM history WHERE id {0}";
         public MainHistory(BrowserCS sender)
         {
             InitializeComponent();
@@ -26,7 +26,7 @@ namespace WebBrowserCS
         }
 
         private void LoadHistoryData() {
-            DataTable dt = dbtools.selectQuery(histQueryRead);
+            DataTable dt = Dbtools.SelectQuery(HistQueryRead);
             foreach (DataRow row in dt.Rows)
             {
                 string id = row["id"].ToString();
@@ -43,7 +43,7 @@ namespace WebBrowserCS
             
             string date = time.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture);
             string[] histData = new string[] { date, url, sender.Name };
-            DataTable result = dbtools.selectQuery(histQueryAdd, histData);
+            DataTable result = Dbtools.SelectQuery(HistQueryAdd, histData);
             if (result == null)
                 MessageBox.Show("write failed ()");
             else
@@ -55,27 +55,27 @@ namespace WebBrowserCS
         public void InsText(string id, string desc, string text, string senderName)
         {
             string[] row = { text, senderName, id };
-            var listViewItem = listView1.Items.Insert(0, desc);
+            var listViewItem = HistView.Items.Insert(0, desc);
             listViewItem.SubItems.AddRange(row);
         }
 
         public void AppendText(string id, string desc, string text, string senderName)
         {
             string[] row = { text, senderName, id };
-            var listViewItem = listView1.Items.Add(desc);
+            var listViewItem = HistView.Items.Add(desc);
             listViewItem.SubItems.AddRange(row);
         }
 
-        private void listView1_ColumnClick(object sender, ColumnClickEventArgs e)
+        private void HistView_ColumnClick(object sender, ColumnClickEventArgs e)
         {
             if (e.Column == 0)
-                if (listView1.Sorting == (SortOrder)1) listView1.Sorting = (SortOrder)2;
-                else listView1.Sorting = (SortOrder)1;
+                if (HistView.Sorting == (SortOrder)1) HistView.Sorting = (SortOrder)2;
+                else HistView.Sorting = (SortOrder)1;
         }
 
         internal void EraseAllHistory(object sender, EventArgs e)
         {
-            dbtools.selectQuery("DELETE FROM history");
+            Dbtools.SelectQuery("DELETE FROM history");
             MessageBox.Show("Deleted all history items", "Deleted history items", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
@@ -87,18 +87,18 @@ namespace WebBrowserCS
 
         private void LoadHistoryElem()
         {
-            if (listView1.SelectedItems.Count > 0)
+            if (HistView.SelectedItems.Count > 0)
             {
-                MainWindow.NewTab(listView1.SelectedItems[0].SubItems[1].Text); //, listView1.SelectedItems[0].SubItems[2].Text);
+                MainWindow.NewTab(HistView.SelectedItems[0].SubItems[1].Text); //, listView1.SelectedItems[0].SubItems[2].Text);
                 this.Hide();
             }
         }
 
         private void EraseHistoryElem(object sender, EventArgs e)
         {
-            button1.Text = "Erasing history...";
-            button1.Enabled = false;
-            ListView.SelectedListViewItemCollection selItems = listView1.SelectedItems;
+            Clear.Text = "Erasing history...";
+            Clear.Enabled = false;
+            ListView.SelectedListViewItemCollection selItems = HistView.SelectedItems;
             int count = selItems.Count;
             long[] toErase = new long[selItems.Count];
             string elem = "in (";
@@ -112,16 +112,16 @@ namespace WebBrowserCS
                 }
                 elem += ")";
                 string[] thingArray = new string[] { elem };
-                dbtools.selectQuery(histQueryDelete, thingArray);
+                Dbtools.SelectQuery(HistQueryDelete, thingArray);
                 while (selItems.Count > 0)
                 {
-                    listView1.Items.Remove(selItems[0]);
+                    HistView.Items.Remove(selItems[0]);
                 }
             }
             MessageBox.Show(count.ToString() + " elements erased", "Deleted history items", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-            button1.Enabled = true;
-            listView1_SelectedIndexChanged(sender, e);
+            Clear.Enabled = true;
+            HistView_SelectedIndexChanged(sender, e);
         }
 
         private void MainHistory_FormClosing(object sender, FormClosingEventArgs e)
@@ -133,46 +133,46 @@ namespace WebBrowserCS
             }
         }
 
-        private void listView1_SelectedIndexChanged(object sender, EventArgs e)
+        private void HistView_SelectedIndexChanged(object sender, EventArgs e)
         {
-            if (listView1.SelectedItems.Count > 0)
+            if (HistView.SelectedItems.Count > 0)
             {
-                button1.Text = "Erase selected";
-                button1.Enabled = true;
+                Clear.Text = "Erase selected";
+                Clear.Enabled = true;
             }
             else
             {
-                button1.Text = "Delete history...";
-                button1.Enabled = true;
+                Clear.Text = "Delete history...";
+                Clear.Enabled = true;
             }
         }
 
-        private void listView1_MouseClick(object sender, MouseEventArgs e)
+        private void HistView_MouseClick(object sender, MouseEventArgs e)
         {
             if(e.Button == MouseButtons.Right)
             {
                 Point ContextLoc = Control.MousePosition;
-                if (listView1.SelectedItems.Count == 1)
+                if (HistView.SelectedItems.Count == 1)
                 {
                     SingleElemContextMenu.Show(ContextLoc);
                 }
-                else if(listView1.SelectedItems.Count > 1)
+                else if(HistView.SelectedItems.Count > 1)
                 {
                     MoreElemContextMenu.Show(ContextLoc);
                 }
             }
         }
 
-        private void navigateToEntryToolStripMenuItem_Click(object sender, EventArgs e)
+        private void NavigateToEntryToolStripMenuItem_Click(object sender, EventArgs e)
         {
             LoadHistoryElem();
         }
 
-        private void copyEntryToolStripMenuItem_Click(object sender, EventArgs e)
+        private void CopyEntryToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            if (listView1.SelectedItems.Count > 0)
+            if (HistView.SelectedItems.Count > 0)
             {
-                string url = listView1.SelectedItems[0].SubItems[1].Text; //, listView1.SelectedItems[0].SubItems[2].Text);
+                string url = HistView.SelectedItems[0].SubItems[1].Text; //, listView1.SelectedItems[0].SubItems[2].Text);
                 Clipboard.SetText(url);
             }
         }

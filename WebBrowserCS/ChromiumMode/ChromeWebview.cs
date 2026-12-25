@@ -7,9 +7,9 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using WebBrowserCS.ChromiumMode;
+using WebBrowserCS.CtrlObj;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.ChromiumMode
 {
     public partial class ChromeWebview : UserControl
     {
@@ -22,9 +22,11 @@ namespace WebBrowserCS
         string defaultsearch;
         float IconColwidth;
         bool DevToolsShown = false;
+        bool isFullscreen = false;
         bool CEFReady = false;
         ChromiumWebBrowser chromiumWebBrowser1;
         IGNetworkHandler igNet = new IGNetworkHandler();
+        FullScreenForm fullScreenForm;
         DisplayHandler displayer = new DisplayHandler();
         KeyboardHandler keyhandler = new KeyboardHandler();
 
@@ -40,7 +42,7 @@ namespace WebBrowserCS
             if (LicenseManager.UsageMode != LicenseUsageMode.Designtime)
             {
                 InitializeComponent();
-                IconColwidth = tableLayoutPanel1.ColumnStyles[0].Width;
+                IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
                 string result = igNet.Check_mode(home, true);
                 if (result != "false") home = result;
                 status.Text = "Starting up CEF...";
@@ -92,13 +94,14 @@ namespace WebBrowserCS
         {
             displayer.ProgressChanged += ChangedProgress;
             displayer.FaviconChanged += ChangedFavicon;
+            displayer.FullscreenChange += FullscreenChange; ;
             keyhandler.KeyPress += Keyhandler_KeyPress;
             chromiumWebBrowser1 = new ChromiumWebBrowser();
             CEFReady = true;
             status.Text = "Ready";
-            tableLayoutPanel1.Controls.Remove(PleaseWaitLabel);
-            tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
-            tableLayoutPanel1.SetColumnSpan(chromiumWebBrowser1, 10);
+            MainLayoutPanel.Controls.Remove(PleaseWaitLabel);
+            MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
+            MainLayoutPanel.SetColumnSpan(chromiumWebBrowser1, 10);
             chromiumWebBrowser1.DisplayHandler = displayer;
             chromiumWebBrowser1.KeyboardHandler = keyhandler;
             chromiumWebBrowser1.Dock = DockStyle.Fill;
@@ -110,6 +113,8 @@ namespace WebBrowserCS
             webNavigate(url, true);
         }
 
+        private void FullscreenChange(bool fullscreen) => DoFullscreen(fullscreen);
+
         private bool Keyhandler_KeyPress(Keys keyData, CefEventFlags modifiers, Control caller)
         {
             return HandleShortcut(keyData, (modifiers & CefEventFlags.ControlDown) != 0, (modifiers & CefEventFlags.ShiftDown) != 0, (modifiers & CefEventFlags.AltDown) != 0);
@@ -119,7 +124,7 @@ namespace WebBrowserCS
         {
             if (key == Keys.Escape)
             {
-                if (displayer.fullScreenForm != null) DoFullscreen(false);
+                if (fullScreenForm != null) DoFullscreen(false);
                 else DoStop();
                 return true;
             }
@@ -172,19 +177,6 @@ namespace WebBrowserCS
                 }
             }
             return false;
-        }
-
-        private void DoFullscreen(bool? fullscreen = null)
-        {
-            if (fullscreen == null) fullscreen = displayer.fullScreenForm == null;
-            if (fullscreen == false)
-            {
-                displayer.OnFullscreenModeChange(chromiumWebBrowser1, chromiumWebBrowser1.GetBrowser(), false);
-            }
-            else
-            {
-                displayer.OnFullscreenModeChange(chromiumWebBrowser1, chromiumWebBrowser1.GetBrowser(), true);
-            }
         }
 
         private void Setcolor()
@@ -294,6 +286,57 @@ namespace WebBrowserCS
             Reload.Click += Reload_Click;
         }
 
+        private void DoFullscreen(bool? fullscreen = null)
+        {
+            if (fullscreen == null) fullscreen = !isFullscreen;
+            chromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
+            {
+                if (fullscreen == false)
+                {
+                    chromiumWebBrowser1.ExecuteScriptAsync("document.exitFullscreen();");
+                    if (fullScreenForm != null)
+                    {
+                        fullScreenForm.Close();
+                        fullScreenForm = null;
+                    }
+                    isFullscreen = false;
+                }
+                else if (!isFullscreen)
+                {
+                    Controls.Remove(chromiumWebBrowser1);
+                    fullScreenForm = new FullScreenForm();
+                    isFullscreen = true;
+                    fullScreenForm.FormClosing += FullScreenForm_FormClosing;
+                    fullScreenForm.KeyDown += FullScreenForm_KeyDown;
+                    fullScreenForm.URLChanged += URLChanged;
+                    fullScreenForm.ReloadFrame += ReloadFrame;
+                    fullScreenForm.Controls.Add(chromiumWebBrowser1);
+                    fullScreenForm.ShowDialog(FindForm());
+                }
+            });
+        }
+
+        private void ReloadFrame(Control caller) => DoReload();
+        private void URLChanged(string url, Control caller) => webNavigate(url);
+
+        private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            fullScreenForm.Controls.Remove(chromiumWebBrowser1);
+            MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
+            MainLayoutPanel.SetColumnSpan(chromiumWebBrowser1, 10);
+            fullScreenForm = null;
+            isFullscreen = false;
+        }
+
+        private void FullScreenForm_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.KeyCode == Keys.Escape || e.KeyCode == Keys.F11)
+            {
+                DoFullscreen(false);
+                e.Handled = true;
+            }
+        }
+
         private async void CurrentUrl_Click(object sender, EventArgs e)
         {
             Clipboard.SetText(status.Text);
@@ -340,6 +383,10 @@ namespace WebBrowserCS
                 Reload.Image = Properties.Resources.cancel;
                 Reload.Click -= Reload_Click;
                 Reload.Click += Cancel_Click;
+                if (isFullscreen && fullScreenForm != null)
+                {
+                    fullScreenForm.ShowFullscreenNavBar(chromiumWebBrowser1.Address);
+                }
             }
         }
 
@@ -356,6 +403,10 @@ namespace WebBrowserCS
                 if (progress >= 1) toolStripProgressBar1.Style = ProgressBarStyle.Blocks;
                 toolStripProgressBar1.Value = System.Convert.ToInt32(progress);
                 status.Text = "Downloading...";
+                if (isFullscreen && fullScreenForm != null)
+                {
+                    fullScreenForm.ShowFullscreenProgressBar(System.Convert.ToInt32(progress));
+                }
             }
         }
 
@@ -458,9 +509,9 @@ namespace WebBrowserCS
             {
                 table.Controls.Add(DebPanel, 0, 1);
                 table.SetColumnSpan(DebPanel, 2);
-                tableLayoutPanel1.Controls.Remove(chromiumWebBrowser1);
-                tableLayoutPanel1.Controls.Add(split, 0, 1);
-                tableLayoutPanel1.SetColumnSpan(split, 10);
+                MainLayoutPanel.Controls.Remove(chromiumWebBrowser1);
+                MainLayoutPanel.Controls.Add(split, 0, 1);
+                MainLayoutPanel.SetColumnSpan(split, 10);
                 DebPanel.Dock = DockStyle.Fill;
                 if (chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools") == null)
                     MessageBox.Show("Please reopen the tab", "Error opening DevTools");
@@ -471,8 +522,8 @@ namespace WebBrowserCS
             else
             {
                 split.Panel1.Controls.Remove(chromiumWebBrowser1);
-                tableLayoutPanel1.Controls.Remove(split);
-                tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
+                MainLayoutPanel.Controls.Remove(split);
+                MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
                 DevToolsShown = false;
             }
         }
@@ -488,17 +539,17 @@ namespace WebBrowserCS
             ((ToolStripMenuItem)sender).Checked = true;
         }
 
-        private void tableLayoutPanel1_Resize(object sender, EventArgs e)
+        private void MainLayoutPanel_Resize(object sender, EventArgs e)
         {
-            if (tableLayoutPanel1.Width < 300)
+            if (MainLayoutPanel.Width < 300)
             {
-                tableLayoutPanel1.ColumnStyles[1].Width = 0;
-                tableLayoutPanel1.ColumnStyles[2].Width = 0;
+                MainLayoutPanel.ColumnStyles[1].Width = 0;
+                MainLayoutPanel.ColumnStyles[2].Width = 0;
             }
             else
             {
-                tableLayoutPanel1.ColumnStyles[1].Width = IconColwidth;
-                tableLayoutPanel1.ColumnStyles[2].Width = IconColwidth;
+                MainLayoutPanel.ColumnStyles[1].Width = IconColwidth;
+                MainLayoutPanel.ColumnStyles[2].Width = IconColwidth;
             }
         }
 

@@ -31,13 +31,13 @@ namespace WebBrowserCS
         {
             this.components = new System.ComponentModel.Container();
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainHistory));
-            this.listView1 = new System.Windows.Forms.ListView();
+            this.HistView = new System.Windows.Forms.ListView();
             this.TimeHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.URLHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
             this.BrowserHeader = ((System.Windows.Forms.ColumnHeader)(new System.Windows.Forms.ColumnHeader()));
-            this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
+            this.MainLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
             this.label2 = new System.Windows.Forms.Label();
-            this.button1 = new System.Windows.Forms.Button();
+            this.Clear = new System.Windows.Forms.Button();
             this.label1 = new System.Windows.Forms.Label();
             this.SingleElemContextMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.navigateToEntryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -45,33 +45,33 @@ namespace WebBrowserCS
             this.deleteEntryToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.MoreElemContextMenu = new System.Windows.Forms.ContextMenuStrip(this.components);
             this.deleteEntriesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.tableLayoutPanel1.SuspendLayout();
+            this.MainLayoutPanel.SuspendLayout();
             this.SingleElemContextMenu.SuspendLayout();
             this.MoreElemContextMenu.SuspendLayout();
             this.SuspendLayout();
             // 
-            // listView1
+            // HistView
             // 
-            this.listView1.Activation = System.Windows.Forms.ItemActivation.OneClick;
-            this.listView1.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
+            this.HistView.Activation = System.Windows.Forms.ItemActivation.OneClick;
+            this.HistView.Columns.AddRange(new System.Windows.Forms.ColumnHeader[] {
             this.TimeHeader,
             this.URLHeader,
             this.BrowserHeader});
-            this.tableLayoutPanel1.SetColumnSpan(this.listView1, 2);
-            this.listView1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.listView1.FullRowSelect = true;
-            this.listView1.HideSelection = false;
-            this.listView1.HoverSelection = true;
-            this.listView1.Location = new System.Drawing.Point(3, 28);
-            this.listView1.Name = "listView1";
-            this.listView1.Size = new System.Drawing.Size(794, 389);
-            this.listView1.TabIndex = 0;
-            this.listView1.UseCompatibleStateImageBehavior = false;
-            this.listView1.View = System.Windows.Forms.View.Details;
-            this.listView1.ColumnClick += new System.Windows.Forms.ColumnClickEventHandler(this.listView1_ColumnClick);
-            this.listView1.DoubleClick += new System.EventHandler(this.listView1_DoubleClick);
-            this.listView1.KeyDown += new System.Windows.Forms.KeyEventHandler(this.listView1_KeyDown);
-            this.listView1.MouseClick += new System.Windows.Forms.MouseEventHandler(this.listView1_MouseClick);
+            this.MainLayoutPanel.SetColumnSpan(this.HistView, 2);
+            this.HistView.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.HistView.FullRowSelect = true;
+            this.HistView.HideSelection = false;
+            this.HistView.HoverSelection = true;
+            this.HistView.Location = new System.Drawing.Point(3, 28);
+            this.HistView.Name = "HistView";
+            this.HistView.Size = new System.Drawing.Size(794, 389);
+            this.HistView.TabIndex = 0;
+            this.HistView.UseCompatibleStateImageBehavior = false;
+            this.HistView.View = System.Windows.Forms.View.Details;
+            this.HistView.ColumnClick += new System.Windows.Forms.ColumnClickEventHandler(this.HistView_ColumnClick);
+            this.HistView.DoubleClick += new System.EventHandler(this.listView1_DoubleClick);
+            this.HistView.KeyDown += new System.Windows.Forms.KeyEventHandler(this.listView1_KeyDown);
+            this.HistView.MouseClick += new System.Windows.Forms.MouseEventHandler(this.HistView_MouseClick);
             // 
             // TimeHeader
             // 
@@ -88,25 +88,25 @@ namespace WebBrowserCS
             this.BrowserHeader.Text = "Browser";
             this.BrowserHeader.Width = 95;
             // 
-            // tableLayoutPanel1
+            // MainLayoutPanel
             // 
-            this.tableLayoutPanel1.ColumnCount = 2;
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
-            this.tableLayoutPanel1.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.Controls.Add(this.label2, 1, 2);
-            this.tableLayoutPanel1.Controls.Add(this.listView1, 0, 1);
-            this.tableLayoutPanel1.Controls.Add(this.button1, 0, 2);
-            this.tableLayoutPanel1.Controls.Add(this.label1, 1, 0);
-            this.tableLayoutPanel1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel1.Location = new System.Drawing.Point(0, 0);
-            this.tableLayoutPanel1.Name = "tableLayoutPanel1";
-            this.tableLayoutPanel1.RowCount = 3;
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 25F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 30F));
-            this.tableLayoutPanel1.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tableLayoutPanel1.Size = new System.Drawing.Size(800, 450);
-            this.tableLayoutPanel1.TabIndex = 2;
+            this.MainLayoutPanel.ColumnCount = 2;
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 100F));
+            this.MainLayoutPanel.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.MainLayoutPanel.Controls.Add(this.label2, 1, 2);
+            this.MainLayoutPanel.Controls.Add(this.HistView, 0, 1);
+            this.MainLayoutPanel.Controls.Add(this.Clear, 0, 2);
+            this.MainLayoutPanel.Controls.Add(this.label1, 1, 0);
+            this.MainLayoutPanel.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.MainLayoutPanel.Location = new System.Drawing.Point(0, 0);
+            this.MainLayoutPanel.Name = "MainLayoutPanel";
+            this.MainLayoutPanel.RowCount = 3;
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 25F));
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 30F));
+            this.MainLayoutPanel.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
+            this.MainLayoutPanel.Size = new System.Drawing.Size(800, 450);
+            this.MainLayoutPanel.TabIndex = 2;
             // 
             // label2
             // 
@@ -120,15 +120,16 @@ namespace WebBrowserCS
             this.label2.Text = "Note: All history entries will open in the default browser engine";
             this.label2.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
-            // button1
+            // Clear
             // 
-            this.button1.Location = new System.Drawing.Point(3, 423);
-            this.button1.Name = "button1";
-            this.button1.Size = new System.Drawing.Size(75, 23);
-            this.button1.TabIndex = 1;
-            this.button1.Text = "Clear";
-            this.button1.UseVisualStyleBackColor = true;
-            this.button1.Click += new System.EventHandler(this.EraseHistoryElem);
+            this.Clear.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.Clear.Location = new System.Drawing.Point(3, 423);
+            this.Clear.Name = "Clear";
+            this.Clear.Size = new System.Drawing.Size(94, 24);
+            this.Clear.TabIndex = 1;
+            this.Clear.Text = "Clear";
+            this.Clear.UseVisualStyleBackColor = true;
+            this.Clear.Click += new System.EventHandler(this.EraseHistoryElem);
             // 
             // label1
             // 
@@ -156,14 +157,14 @@ namespace WebBrowserCS
             this.navigateToEntryToolStripMenuItem.Name = "navigateToEntryToolStripMenuItem";
             this.navigateToEntryToolStripMenuItem.Size = new System.Drawing.Size(159, 22);
             this.navigateToEntryToolStripMenuItem.Text = "Navigate to URL";
-            this.navigateToEntryToolStripMenuItem.Click += new System.EventHandler(this.navigateToEntryToolStripMenuItem_Click);
+            this.navigateToEntryToolStripMenuItem.Click += new System.EventHandler(this.NavigateToEntryToolStripMenuItem_Click);
             // 
             // copyEntryToolStripMenuItem
             // 
             this.copyEntryToolStripMenuItem.Name = "copyEntryToolStripMenuItem";
             this.copyEntryToolStripMenuItem.Size = new System.Drawing.Size(159, 22);
             this.copyEntryToolStripMenuItem.Text = "Copy URL";
-            this.copyEntryToolStripMenuItem.Click += new System.EventHandler(this.copyEntryToolStripMenuItem_Click);
+            this.copyEntryToolStripMenuItem.Click += new System.EventHandler(this.CopyEntryToolStripMenuItem_Click);
             // 
             // deleteEntryToolStripMenuItem
             // 
@@ -191,13 +192,13 @@ namespace WebBrowserCS
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
             this.ClientSize = new System.Drawing.Size(800, 450);
-            this.Controls.Add(this.tableLayoutPanel1);
+            this.Controls.Add(this.MainLayoutPanel);
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.Name = "MainHistory";
             this.Text = "Browser history";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.MainHistory_FormClosing);
-            this.tableLayoutPanel1.ResumeLayout(false);
-            this.tableLayoutPanel1.PerformLayout();
+            this.MainLayoutPanel.ResumeLayout(false);
+            this.MainLayoutPanel.PerformLayout();
             this.SingleElemContextMenu.ResumeLayout(false);
             this.MoreElemContextMenu.ResumeLayout(false);
             this.ResumeLayout(false);
@@ -207,8 +208,8 @@ namespace WebBrowserCS
         #endregion
         private System.Windows.Forms.ColumnHeader TimeHeader;
         private System.Windows.Forms.ColumnHeader URLHeader;
-        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
-        private System.Windows.Forms.Button button1;
+        private System.Windows.Forms.TableLayoutPanel MainLayoutPanel;
+        private System.Windows.Forms.Button Clear;
         private System.Windows.Forms.ColumnHeader BrowserHeader;
         private System.Windows.Forms.Label label1;
         private System.Windows.Forms.Label label2;
@@ -218,6 +219,6 @@ namespace WebBrowserCS
         private System.Windows.Forms.ToolStripMenuItem deleteEntryToolStripMenuItem;
         private System.Windows.Forms.ContextMenuStrip MoreElemContextMenu;
         private System.Windows.Forms.ToolStripMenuItem deleteEntriesToolStripMenuItem;
-        public System.Windows.Forms.ListView listView1;
+        public System.Windows.Forms.ListView HistView;
     }
 }

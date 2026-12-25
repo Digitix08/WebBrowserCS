@@ -10,8 +10,9 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.IEMode;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.ChromiumMode
 {
     public partial class ChromeBrowser : Form
     {
@@ -22,11 +23,13 @@ namespace WebBrowserCS
         Panel DebPanel = new Panel();
         readonly string home = Properties.Settings.Default.HomePage;
         string defaultsearch;
+        float IconColwidth;
         IGNetworkHandler igNet = new IGNetworkHandler();
         DisplayHandler displayer = new DisplayHandler();
         public ChromeBrowser(string url = null)
         {
             InitializeComponent();
+            IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
             chromiumWebBrowser1.DisplayHandler = displayer;
             string result = igNet.Check_mode(home, true);
             if (result != "false") home = result;
@@ -227,24 +230,24 @@ namespace WebBrowserCS
             settings.Show();
         }
 
-        private void iEWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void IEWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             IEWindow browser = new IEWindow();
             browser.Show();
         }
 
-        private void chromiumWindowToolStripMenuItem_Click(object sender, EventArgs e) {
+        private void ChromiumWindowToolStripMenuItem_Click(object sender, EventArgs e) {
             ChromeBrowser chrome = new ChromeBrowser();
             chrome.Show();
         }
 
-        private void textEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TextEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FileEdit file = new FileEdit();
             file.Show();
         }
 
-        private void tabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             BrowserCS TabbedWindow = new BrowserCS();
             TabbedWindow.Show();
@@ -348,8 +351,8 @@ namespace WebBrowserCS
         private void ScrDebClose_Click(object sender, EventArgs e)
         {
             split.Panel1.Controls.Remove(chromiumWebBrowser1);
-            tableLayoutPanel1.Controls.Remove(split);
-            tableLayoutPanel1.Controls.Add(chromiumWebBrowser1, 0, 1);
+            MainLayoutPanel.Controls.Remove(split);
+            MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
         }
 
         private void DevToolsToolStripMenuItem_Click(object sender, EventArgs e)
@@ -358,14 +361,14 @@ namespace WebBrowserCS
             ((ToolStripMenuItem)sender).Checked = true;
         }
 
-        private void dockedToolStripMenuItem_Click(object sender, EventArgs e)
+        private void DockedToolStripMenuItem_Click(object sender, EventArgs e)
         {
             //MessageBox.Show(DebPanel.Width.ToString() + " " + table.Width.ToString() + " " + table.GetColumnSpan(DebPanel).ToString());
             table.Controls.Add(DebPanel, 0, 1);
             table.SetColumnSpan(DebPanel, 2);
-            tableLayoutPanel1.Controls.Remove(chromiumWebBrowser1);
-            tableLayoutPanel1.Controls.Add(split, 0, 1);
-            tableLayoutPanel1.SetColumnSpan(split, 10);
+            MainLayoutPanel.Controls.Remove(chromiumWebBrowser1);
+            MainLayoutPanel.Controls.Add(split, 0, 1);
+            MainLayoutPanel.SetColumnSpan(split, 10);
             DebPanel.Dock = DockStyle.Fill;
             if (chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools") == null)
                 MessageBox.Show("Please reopen the window", "Error opening DevTools");
@@ -373,13 +376,27 @@ namespace WebBrowserCS
             split.Panel1.Controls.Add(chromiumWebBrowser1);
         }
 
-        private void standaloneWindowToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.ShowDevTools();
-        private void undoToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Undo();
-        private void redoToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Redo();
-        private void cutToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Cut();
-        private void copyToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Copy();
-        private void pasteToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Paste();
-        private void selectAllToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.SelectAll();
-        private void printToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Print();
+        private void StandaloneWindowToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.ShowDevTools();
+        private void UndoToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Undo();
+        private void RedoToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Redo();
+        private void CutToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Cut();
+        private void CopyToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Copy();
+        private void PasteToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Paste();
+        private void SelectAllToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.SelectAll();
+        private void PrintToolStripMenuItem_Click(object sender, EventArgs e) => chromiumWebBrowser1.Print();
+
+        private void MainLayoutPanel_Resize(object sender, EventArgs e)
+        {
+            if (MainLayoutPanel.Width < 300)
+            {
+                MainLayoutPanel.ColumnStyles[1].Width = 0;
+                MainLayoutPanel.ColumnStyles[2].Width = 0;
+            }
+            else
+            {
+                MainLayoutPanel.ColumnStyles[1].Width = IconColwidth;
+                MainLayoutPanel.ColumnStyles[2].Width = IconColwidth;
+            }
+        }
     }
 }

@@ -8,9 +8,8 @@ using System.Globalization;
 using mshtml;
 using System.Net;
 using WebBrowserCS.CtrlObj;
-using WebBrowserCS.IEMode;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     public partial class IEWebview : UserControl
     {
@@ -42,11 +41,11 @@ namespace WebBrowserCS
 
         public IEWebview(string url, BrowserCS parent)
         {
-            err = new IEExternalScript();
             TabbedWindow = parent;
+            err = new IEExternalScript();
             errCtrl = err.createElement(this, TabbedWindow);
             shandle = new ShortcutHandler(this);
-            shandle.ShortcutKeyPress += WebBrowser1_ShortcutKeyPress;
+            shandle.ShortcutKeyPress += ShortcutKeyPress;
             InitializeComponent();
             InitIEWebview();
             Search1.Text = Properties.Settings.Default.Search1;
@@ -54,15 +53,15 @@ namespace WebBrowserCS
             Search3.Text = Properties.Settings.Default.Search3;
             Search4.Text = Properties.Settings.Default.Search4;
             Search5.Text = Properties.Settings.Default.Search5;
-            defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
-            IconColwidth = tableLayoutPanel1.ColumnStyles[0].Width;
+            defaultsearch = Properties.Settings.Default.DefaultSearch.ToString();
+            IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
             string result = igNet.Check_mode(home, true);
             if (result != "false") home = result;
             webNavigate(home, true);
             webNavigate(url, true);
-            tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
-            tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
-            err.sendData(this, webBrowser1.ScriptErrorsSuppressed);
+            MainLayoutPanel.Controls.Add(webBrowser1, 0, 1);
+            MainLayoutPanel.SetColumnSpan(webBrowser1, 10);
+            err.SendData(this, webBrowser1.ScriptErrorsSuppressed);
         }
         private void InitIEWebview()
         {
@@ -81,7 +80,7 @@ namespace WebBrowserCS
             webBrowser1.ScriptError += WebBrowser1_ScriptError;
         }
 
-        private bool WebBrowser1_ShortcutKeyPress(Keys keyData)
+        private bool ShortcutKeyPress(Keys keyData)
         {
             if (keyData == Keys.Escape)
             {
@@ -123,6 +122,12 @@ namespace WebBrowserCS
                 return true;
             }
             return false;
+        }
+
+        private bool IsShortcut(Keys keyData, Keys modifier, Keys key)
+        {
+            return (keyData & Keys.Modifiers) == modifier &&
+                   (keyData & Keys.KeyCode) == key;
         }
 
         private void WebBrowser1_ScriptError(string page, string row, string column, string error, string text)
@@ -262,7 +267,7 @@ namespace WebBrowserCS
                 shandle.SetTarget(this);
                 isFullscreen = false;
             }
-            else
+            else if (!isFullscreen)
             {
                 Controls.Remove(webBrowser1);
                 fullScreenForm = new FullScreenForm();
@@ -283,8 +288,8 @@ namespace WebBrowserCS
         private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
         {
             fullScreenForm.Controls.Remove(webBrowser1);
-            tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
-            tableLayoutPanel1.SetColumnSpan(webBrowser1, 10);
+            MainLayoutPanel.Controls.Add(webBrowser1, 0, 3);
+            MainLayoutPanel.SetColumnSpan(webBrowser1, 10);
             fullScreenForm = null;
             isFullscreen = false;
         }
@@ -331,9 +336,7 @@ namespace WebBrowserCS
                             if (!String.IsNullOrEmpty(link.rel) && !String.IsNullOrEmpty(link.href) &&
                                 link.rel.Equals("shortcut icon", StringComparison.CurrentCultureIgnoreCase))
                             {
-                                //TODO: Bug - Can't handle relative favicon URL's
-                                favicon = link.href;
-                                if (!favicon.Contains("://")) favicon = String.Format("{0}://{1}/{2}", url.Scheme, url.Host, favicon);
+                                favicon = new Uri(url, link.href).AbsoluteUri;
                             }
                         }
                     }
@@ -481,48 +484,42 @@ namespace WebBrowserCS
         {
             if(ScrErrShown == false)
             {
-                tableLayoutPanel1.Controls.Remove(webBrowser1);
-                tableLayoutPanel1.Controls.Add(split, 0, 1);
+                MainLayoutPanel.Controls.Remove(webBrowser1);
+                MainLayoutPanel.Controls.Add(split, 0, 1);
                 split.Panel1.Controls.Add(webBrowser1);
-                tableLayoutPanel1.SetColumnSpan(split, 10);
+                MainLayoutPanel.SetColumnSpan(split, 10);
                 ScrErrShown = true;
             }
             else
             {
                 split.Panel1.Controls.Remove(webBrowser1);
-                tableLayoutPanel1.Controls.Remove(split);
-                tableLayoutPanel1.Controls.Add(webBrowser1, 0, 1);
+                MainLayoutPanel.Controls.Remove(split);
+                MainLayoutPanel.Controls.Add(webBrowser1, 0, 1);
                 ScrErrShown = false;
             }
-        }
-
-        private bool IsShortcut(Keys keyData, Keys modifier, Keys key)
-        {
-            return (keyData & Keys.Modifiers) == modifier &&
-                   (keyData & Keys.KeyCode) == key;
         }
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
             if (!webBrowser1.Focused)
             {
-                bool result = WebBrowser1_ShortcutKeyPress(keyData);
+                bool result = ShortcutKeyPress(keyData);
                 if (result == true) return true;
             }
             return base.ProcessCmdKey(ref msg, keyData);
         }
 
-        private void tableLayoutPanel1_Resize(object sender, EventArgs e)
+        private void MainLayoutPanel_Resize(object sender, EventArgs e)
         {
-            if (tableLayoutPanel1.Width < 300)
+            if (MainLayoutPanel.Width < 300)
             {
-                tableLayoutPanel1.ColumnStyles[1].Width = 0;
-                tableLayoutPanel1.ColumnStyles[2].Width = 0;
+                MainLayoutPanel.ColumnStyles[1].Width = 0;
+                MainLayoutPanel.ColumnStyles[2].Width = 0;
             }
             else
             {
-                tableLayoutPanel1.ColumnStyles[1].Width = IconColwidth;
-                tableLayoutPanel1.ColumnStyles[2].Width = IconColwidth;
+                MainLayoutPanel.ColumnStyles[1].Width = IconColwidth;
+                MainLayoutPanel.ColumnStyles[2].Width = IconColwidth;
             }
         }
     }

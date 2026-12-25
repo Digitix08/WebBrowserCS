@@ -10,7 +10,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using WebBrowserCS.Extensions;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     [ComVisible(true)]
     public class IEExternalScript
@@ -79,33 +79,20 @@ namespace WebBrowserCS
         {
             if (callerURL != null)
             {
-                string searchEngines = "{\"SearchEngines\": [";
-                int nr = 0;
-                if (Properties.Settings.Default.Search1.Length > 0 && Properties.Settings.Default.Search1 != "undefined") { searchEngines += "\"" + Properties.Settings.Default.Search1 + "\""; nr++; }
-                if (Properties.Settings.Default.Search2.Length > 0 && Properties.Settings.Default.Search2 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search2 + "\""; nr++;
-                }
-                if (Properties.Settings.Default.Search3.Length > 0 && Properties.Settings.Default.Search3 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search3 + "\""; nr++;
-                }
-                if (Properties.Settings.Default.Search4.Length > 0 && Properties.Settings.Default.Search4 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search4 + "\""; nr++;
-                }
-                if (Properties.Settings.Default.Search5.Length > 0 && Properties.Settings.Default.Search5 != "undefined")
-                {
-                    if (nr > 0) searchEngines += ", ";
-                    searchEngines += "\"" + Properties.Settings.Default.Search5 + "\""; nr++;
-                }
-                searchEngines += "] }";
-                return searchEngines;
+                JArray searchEngines = new JArray();
+                if (CheckEmpty(Properties.Settings.Default.Search1)) searchEngines.Add(Properties.Settings.Default.Search1);
+                if (CheckEmpty(Properties.Settings.Default.Search2)) searchEngines.Add(Properties.Settings.Default.Search2);
+                if (CheckEmpty(Properties.Settings.Default.Search3)) searchEngines.Add(Properties.Settings.Default.Search3);
+                if (CheckEmpty(Properties.Settings.Default.Search4)) searchEngines.Add(Properties.Settings.Default.Search4);
+                if (CheckEmpty(Properties.Settings.Default.Search5)) searchEngines.Add(Properties.Settings.Default.Search5);
+                return JsonConvert.SerializeObject(new { SearchEngines = searchEngines });
             }
             else return null;
+        }
+
+        private bool CheckEmpty(string text)
+        {
+            return text != null && text.Length > 0 && text != "undefined";
         }
 
         public string GetAvailableTabs(string callerURL)
@@ -152,11 +139,11 @@ namespace WebBrowserCS
             } 
         }
 
-        public void sendData(object sender, bool JsDisable)
+        public void SendData(object sender, bool JsDisable)
         {
             if (sender is UserControl)
             {
-                if (IsInTab) ScrErrorCtrl.sendData(JsDisable);
+                if (IsInTab) ScrErrorCtrl.SendData(JsDisable);
             }
         }
 

@@ -12,7 +12,6 @@ namespace WebBrowserCS.ChromiumMode
     {
         public delegate bool OnKeyPress(Keys key, CefEventFlags modifiers, Control caller);
         public event OnKeyPress KeyPress;
-        bool isfullscreen = false;
         public bool OnKeyEvent(IWebBrowser chromiumWebBrowser, IBrowser browser, KeyType type, int windowsKeyCode, int nativeKeyCode, CefEventFlags modifiers, bool isSystemKey)
         {
             if (type != KeyType.RawKeyDown)

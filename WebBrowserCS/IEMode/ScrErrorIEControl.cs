@@ -9,7 +9,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     public partial class SCRErrorIEControl : UserControl
     {
@@ -17,7 +17,7 @@ namespace WebBrowserCS
         IEWindow standalone = null;
         TextBox textBox1 = new TextBox() { Multiline = true };
         DateTime time = new DateTime();
-        public void sendData(bool JSDisabled)
+        public void SendData(bool JSDisabled)
         {
             disableJS.Checked = JSDisabled;
             string JStatus = "Browser has JS ";

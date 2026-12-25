@@ -186,7 +186,7 @@
             this.printToolStripMenuItem.ShortcutKeys = ((System.Windows.Forms.Keys)((System.Windows.Forms.Keys.Control | System.Windows.Forms.Keys.P)));
             this.printToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
             this.printToolStripMenuItem.Text = "&Print";
-            this.printToolStripMenuItem.Click += new System.EventHandler(this.printToolStripMenuItem_Click);
+            this.printToolStripMenuItem.Click += new System.EventHandler(this.PrintToolStripMenuItem_Click);
             // 
             // printPreviewToolStripMenuItem
             // 
@@ -195,7 +195,7 @@
             this.printPreviewToolStripMenuItem.Name = "printPreviewToolStripMenuItem";
             this.printPreviewToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
             this.printPreviewToolStripMenuItem.Text = "Print Pre&view";
-            this.printPreviewToolStripMenuItem.Click += new System.EventHandler(this.printPreviewToolStripMenuItem_Click);
+            this.printPreviewToolStripMenuItem.Click += new System.EventHandler(this.PrintPreviewToolStripMenuItem_Click);
             // 
             // toolStripSeparator2
             // 
@@ -409,7 +409,7 @@
             this.iEWindowToolStripMenuItem.Name = "iEWindowToolStripMenuItem";
             this.iEWindowToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
             this.iEWindowToolStripMenuItem.Text = "IE window";
-            this.iEWindowToolStripMenuItem.Click += new System.EventHandler(this.iEWindowToolStripMenuItem_Click);
+            this.iEWindowToolStripMenuItem.Click += new System.EventHandler(this.IEWindowToolStripMenuItem_Click);
             // 
             // chromiumWindowToolStripMenuItem
             // 
@@ -417,14 +417,14 @@
             this.chromiumWindowToolStripMenuItem.Name = "chromiumWindowToolStripMenuItem";
             this.chromiumWindowToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
             this.chromiumWindowToolStripMenuItem.Text = "Chromium window";
-            this.chromiumWindowToolStripMenuItem.Click += new System.EventHandler(this.chromiumWindowToolStripMenuItem_Click);
+            this.chromiumWindowToolStripMenuItem.Click += new System.EventHandler(this.ChromiumWindowToolStripMenuItem_Click);
             // 
             // textEditWindowToolStripMenuItem
             // 
             this.textEditWindowToolStripMenuItem.Name = "textEditWindowToolStripMenuItem";
             this.textEditWindowToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
             this.textEditWindowToolStripMenuItem.Text = "Text edit window";
-            this.textEditWindowToolStripMenuItem.Click += new System.EventHandler(this.textEditWindowToolStripMenuItem_Click);
+            this.textEditWindowToolStripMenuItem.Click += new System.EventHandler(this.TextEditWindowToolStripMenuItem_Click);
             // 
             // tabbedWindowToolStripMenuItem
             // 
@@ -432,7 +432,7 @@
             this.tabbedWindowToolStripMenuItem.Name = "tabbedWindowToolStripMenuItem";
             this.tabbedWindowToolStripMenuItem.Size = new System.Drawing.Size(224, 26);
             this.tabbedWindowToolStripMenuItem.Text = "Tabbed window";
-            this.tabbedWindowToolStripMenuItem.Click += new System.EventHandler(this.tabbedWindowToolStripMenuItem_Click);
+            this.tabbedWindowToolStripMenuItem.Click += new System.EventHandler(this.TabbedWindowToolStripMenuItem_Click);
             // 
             // FileEdit
             // 

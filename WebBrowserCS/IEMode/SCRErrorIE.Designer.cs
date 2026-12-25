@@ -1,5 +1,5 @@
 ﻿
-namespace WebBrowserCS
+namespace WebBrowserCS.IEMode
 {
     partial class SCRErrorIE
     {

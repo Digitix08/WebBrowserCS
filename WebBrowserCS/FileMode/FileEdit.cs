@@ -10,6 +10,8 @@ using System.Net;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.ChromiumMode;
+using WebBrowserCS.IEMode;
 
 namespace WebBrowserCS
 {
@@ -219,38 +221,38 @@ namespace WebBrowserCS
             if (MainText.SelectedText != null) MainText.Copy();
         }
 
-        private void iEWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void IEWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             IEWindow browser = new IEWindow();
             browser.Show();
         }
 
-        private void chromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ChromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ChromeBrowser browser = new ChromeBrowser();
             browser.Show();
         }
 
-        private void textEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TextEditWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             FileEdit textedit = new FileEdit();
             textedit.Show();
         }
 
-        private void tabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void TabbedWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             BrowserCS tabbed = new BrowserCS();
             tabbed.Show();
         }
 
-        private void printPreviewToolStripMenuItem_Click(object sender, EventArgs e)
+        private void PrintPreviewToolStripMenuItem_Click(object sender, EventArgs e)
         {
             currentPos = 0;
             diag.ShowDialog();
             diag.BringToFront();
         }
 
-        private void printToolStripMenuItem_Click(object sender, EventArgs e)
+        private void PrintToolStripMenuItem_Click(object sender, EventArgs e)
         {
             PrintDialog printer = new PrintDialog() { Document = doc };
             if (printer.ShowDialog() == DialogResult.OK) doc.Print();
