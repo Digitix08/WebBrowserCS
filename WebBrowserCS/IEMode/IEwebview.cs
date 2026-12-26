@@ -15,7 +15,7 @@ namespace WebBrowserCS.IEMode
     {
         WebBrowserEx webBrowser1;
         BrowserCS TabbedWindow;
-        FullScreenForm fullScreenForm;
+        FullScreenForm FullscreenForm;
         IEExternalScript err;
         IGNetworkHandler igNet = new IGNetworkHandler();
         UserControl errCtrl = null;
@@ -73,7 +73,6 @@ namespace WebBrowserCS.IEMode
                 WebBrowserShortcutsEnabled = false
             };
             webBrowser1.ProgressChanged += WebBrowser1_ProgressChanged;
-            webBrowser1.NewWindow += WebBrowser1_NewWindow;
             webBrowser1.Navigated += WebBrowser1_Navigated;
             webBrowser1.Navigating += WebBrowser1_Navigating;
             webBrowser1.DocumentCompleted += WebBrowser1_DocumentCompleted;
@@ -178,6 +177,19 @@ namespace WebBrowserCS.IEMode
             ScrErrorClose.Click += ScrErrClose_Click;
             split.Panel2.Controls.Add(table);
             Setcolor();
+            SHDocVw.WebBrowser_V1 axBrowser = (SHDocVw.WebBrowser_V1)webBrowser1.ActiveXInstance;
+            axBrowser.NewWindow += AxBrowser_NewWindow;
+        }
+
+        void AxBrowser_NewWindow(string URL, int Flags, string TargetFrameName, ref object PostData, string Headers, ref bool Processed)
+        {
+            if (newtab)
+            {
+                Processed = true;
+                IEWindow browser = new IEWindow();
+                browser.Show();
+                browser.GoToOuter(URL);
+            }
         }
 
         public void ChangeTitle(string text) => TitleChanged?.Invoke(text, this);
@@ -199,6 +211,10 @@ namespace WebBrowserCS.IEMode
             if (!GoToUrl.Focused)
             {
                 GoToUrl.Text = url;
+            }
+            if (isFullscreen && FullscreenForm != null)
+            {
+                FullscreenForm.ShowFullscreenNavBar(url);
             }
             ChangeTitle(title);
             ChangeFavicon("");
@@ -259,10 +275,10 @@ namespace WebBrowserCS.IEMode
             if (fullscreen == null) fullscreen = !isFullscreen;
             if (fullscreen == false)
             {
-                if (fullScreenForm != null)
+                if (FullscreenForm != null)
                 {
-                    fullScreenForm.Close();
-                    fullScreenForm = null;
+                    FullscreenForm.Close();
+                    FullscreenForm = null;
                 }
                 shandle.SetTarget(this);
                 isFullscreen = false;
@@ -270,15 +286,16 @@ namespace WebBrowserCS.IEMode
             else if (!isFullscreen)
             {
                 Controls.Remove(webBrowser1);
-                fullScreenForm = new FullScreenForm();
-                shandle.SetTarget(fullScreenForm);
+                FullscreenForm = new FullScreenForm();
+                shandle.SetTarget(FullscreenForm);
                 isFullscreen = true;
-                fullScreenForm.FormClosing += FullScreenForm_FormClosing;
-                fullScreenForm.KeyDown += FullScreenForm_KeyDown;
-                fullScreenForm.URLChanged += URLChanged;
-                fullScreenForm.ReloadFrame += ReloadFrame;
-                fullScreenForm.Controls.Add(webBrowser1);
-                fullScreenForm.ShowDialog(FindForm());
+                FullscreenForm.FormClosing += FullScreenForm_FormClosing;
+                FullscreenForm.KeyDown += FullScreenForm_KeyDown;
+                FullscreenForm.URLChanged += URLChanged;
+                FullscreenForm.ReloadFrame += ReloadFrame;
+                FullscreenForm.Controls.Add(webBrowser1);
+                if (webBrowser1.Url != null) FullscreenForm.ShowFullscreenNavBar(webBrowser1.Url.ToString(), 0);
+                FullscreenForm.ShowDialog(FindForm());
             }
         }
 
@@ -287,10 +304,10 @@ namespace WebBrowserCS.IEMode
 
         private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            fullScreenForm.Controls.Remove(webBrowser1);
-            MainLayoutPanel.Controls.Add(webBrowser1, 0, 3);
+            FullscreenForm.Controls.Remove(webBrowser1);
+            MainLayoutPanel.Controls.Add(webBrowser1, 0, 1);
             MainLayoutPanel.SetColumnSpan(webBrowser1, 10);
-            fullScreenForm = null;
+            FullscreenForm = null;
             isFullscreen = false;
         }
 
@@ -405,22 +422,6 @@ namespace WebBrowserCS.IEMode
             Reload.Image = Properties.Resources.cancel;
             Reload.Click -= Reload_Click;
             Reload.Click += Cancel_Click;
-            if (isFullscreen && fullScreenForm != null)
-            {
-                fullScreenForm.ShowFullscreenNavBar(e.Url.ToString());
-            }
-        }
-
-        private void WebBrowser1_NewWindow(object sender, CancelEventArgs e)
-        {
-            var url = webBrowser1.Document.ActiveElement.GetAttribute("href");
-            if (newtab)
-            {
-                e.Cancel = true;
-                IEWindow browser = new IEWindow();
-                browser.Show();
-                browser.GoToOuter(url);
-            }
         }
 
         private void WebBrowser1_ProgressChanged(object sender, WebBrowserProgressChangedEventArgs e)
@@ -432,9 +433,9 @@ namespace WebBrowserCS.IEMode
                 toolStripProgressBar1.Value = System.Convert.ToInt32(progress);
                 if (status.Text != "Loading Scripts")
                     status.Text = "Downloading...";
-                if (isFullscreen && fullScreenForm != null)
+                if (isFullscreen && FullscreenForm != null)
                 {
-                    fullScreenForm.ShowFullscreenProgressBar(Convert.ToInt32(progress));
+                    FullscreenForm.ShowFullscreenProgressBar(Convert.ToInt32(progress));
                 }
             }
         }

@@ -102,9 +102,11 @@ namespace WebBrowserCS.IEMode
                 JArray tabs = new JArray();
                 string[][] NewTabs = TabbedWindow.AvailTabs.ToArray();
                 for (int i = 0; i < NewTabs.Length; i++) {
-                    JObject tab = new JObject();
-                    tab["name"] = NewTabs[i][0];
-                    tab["command"] = NewTabs[i][1];
+                    JObject tab = new JObject
+                    {
+                        ["name"] = NewTabs[i][0],
+                        ["command"] = NewTabs[i][1]
+                    };
                     if (NewTabs[i].Length > 2) {
                         tab["callsign"] = NewTabs[i][2];
                     }

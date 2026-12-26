@@ -13,22 +13,22 @@ namespace WebBrowserCS.ChromiumMode
 {
     public partial class ChromeWebview : UserControl
     {
-        TableLayoutPanel table = new TableLayoutPanel();
-        Button ScrErrorClose = new Button { Text = "Close DevTools" };
-        SplitContainer split = new SplitContainer();
-        Label lb = new Label { Text = "Html dev tools" };
-        Panel DebPanel = new Panel();
+        private readonly TableLayoutPanel table = new TableLayoutPanel();
+        private readonly Button ScrErrorClose = new Button { Text = "Close DevTools" };
+        private readonly SplitContainer split = new SplitContainer();
+        private readonly Label lb = new Label { Text = "Html dev tools" };
+        private readonly Panel DebPanel = new Panel();
+        private readonly IGNetworkHandler igNet = new IGNetworkHandler();
+        private readonly DisplayHandler displayer = new DisplayHandler();
+        private readonly KeyboardHandler keyhandler = new KeyboardHandler();
         readonly string home = Properties.Settings.Default.HomePage;
-        string defaultsearch;
-        float IconColwidth;
-        bool DevToolsShown = false;
-        bool isFullscreen = false;
-        bool CEFReady = false;
-        ChromiumWebBrowser chromiumWebBrowser1;
-        IGNetworkHandler igNet = new IGNetworkHandler();
-        FullScreenForm fullScreenForm;
-        DisplayHandler displayer = new DisplayHandler();
-        KeyboardHandler keyhandler = new KeyboardHandler();
+        private string defaultsearch;
+        private float IconColwidth;
+        private bool DevToolsShown = false;
+        private bool isFullscreen = false;
+        private bool CEFReady = false;
+        ChromiumWebBrowser ChromiumWebBrowser1;
+        FullScreenForm FullscreenForm;
 
         public delegate void OnTitleChanged(string value, Control caller);
         public event OnTitleChanged TitleChanged;
@@ -94,21 +94,21 @@ namespace WebBrowserCS.ChromiumMode
         {
             displayer.ProgressChanged += ChangedProgress;
             displayer.FaviconChanged += ChangedFavicon;
-            displayer.FullscreenChange += FullscreenChange; ;
+            displayer.FullscreenChange += FullscreenChange;
             keyhandler.KeyPress += Keyhandler_KeyPress;
-            chromiumWebBrowser1 = new ChromiumWebBrowser();
+            ChromiumWebBrowser1 = new ChromiumWebBrowser();
             CEFReady = true;
             status.Text = "Ready";
             MainLayoutPanel.Controls.Remove(PleaseWaitLabel);
-            MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
-            MainLayoutPanel.SetColumnSpan(chromiumWebBrowser1, 10);
-            chromiumWebBrowser1.DisplayHandler = displayer;
-            chromiumWebBrowser1.KeyboardHandler = keyhandler;
-            chromiumWebBrowser1.Dock = DockStyle.Fill;
-            chromiumWebBrowser1.Margin = Padding.Empty;
-            chromiumWebBrowser1.TitleChanged += ChromiumWebBrowser1_TitleChanged;
-            chromiumWebBrowser1.AddressChanged += ChromiumWebBrowser1_AddressChanged;
-            chromiumWebBrowser1.LoadingStateChanged += ChromiumWebBrowser1_LoadingStateChanged;
+            MainLayoutPanel.Controls.Add(ChromiumWebBrowser1, 0, 1);
+            MainLayoutPanel.SetColumnSpan(ChromiumWebBrowser1, 10);
+            ChromiumWebBrowser1.DisplayHandler = displayer;
+            ChromiumWebBrowser1.KeyboardHandler = keyhandler;
+            ChromiumWebBrowser1.Dock = DockStyle.Fill;
+            ChromiumWebBrowser1.Margin = Padding.Empty;
+            ChromiumWebBrowser1.TitleChanged += ChromiumWebBrowser1_TitleChanged;
+            ChromiumWebBrowser1.AddressChanged += ChromiumWebBrowser1_AddressChanged;
+            ChromiumWebBrowser1.LoadingStateChanged += ChromiumWebBrowser1_LoadingStateChanged;
             webNavigate(home, true);
             webNavigate(url, true);
         }
@@ -124,7 +124,7 @@ namespace WebBrowserCS.ChromiumMode
         {
             if (key == Keys.Escape)
             {
-                if (fullScreenForm != null) DoFullscreen(false);
+                if (FullscreenForm != null) DoFullscreen(false);
                 else DoStop();
                 return true;
             }
@@ -135,7 +135,7 @@ namespace WebBrowserCS.ChromiumMode
             }
             if (key == Keys.F12)
             {
-                chromiumWebBrowser1.InvokeOnUiThreadIfRequired(() => ShowDevToolsDocked());
+                ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() => ShowDevToolsDocked());
                 return true;
             }
             if (ctrl)
@@ -155,7 +155,7 @@ namespace WebBrowserCS.ChromiumMode
                 }
                 if (key == Keys.L)
                 {
-                    chromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
+                    ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
                     {
                         GoToUrl.Focus();
                         GoToUrl.SelectAll();
@@ -214,23 +214,29 @@ namespace WebBrowserCS.ChromiumMode
 
         private void UriChanged(string text = null)
         {
-            string url = "New Page";
-            string title = url;
-            if (chromiumWebBrowser1.Address != null)
+            ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
             {
-                url = chromiumWebBrowser1.Address;
-                title = url;
-            }
-            if (text != null) title = text;
-            CurrentUrl.GetCurrentParent().Invoke(new Action(() => CurrentUrl.Text = url));
-            bool isFocused = false;
-            GoToUrl.Invoke(new Action(() => isFocused = GoToUrl.Focused));
-            if (!isFocused)
-            {
-                GoToUrl.Invoke(new Action(() => GoToUrl.Text = url));
-            }
-            ChangeTitle(title);
-            FaviconChanged?.Invoke("", this, true);
+                string url = "New Page";
+                string title = url;
+                if (ChromiumWebBrowser1.Address != null)
+                {
+                    url = ChromiumWebBrowser1.Address;
+                    title = url;
+                }
+                if (text != null) title = text;
+                CurrentUrl.Text = url;
+                bool isFocused = GoToUrl.Focused;
+                if (!isFocused)
+                {
+                    GoToUrl.Text = url;
+                }
+                ChangeTitle(title);
+                if (isFullscreen && FullscreenForm != null)
+                {
+                    FullscreenForm.ShowFullscreenNavBar(url);
+                }
+                FaviconChanged?.Invoke("", this, true);
+            });
         }
 
         private void Back_Click(object sender, EventArgs e) => GoBack();
@@ -238,7 +244,7 @@ namespace WebBrowserCS.ChromiumMode
         private void GoBack()
         {
             if (!CEFReady) return;
-            if (chromiumWebBrowser1.CanGoBack) chromiumWebBrowser1.Back();
+            if (ChromiumWebBrowser1.CanGoBack) ChromiumWebBrowser1.Back();
         }
 
         private void Reload_Click(object sender, EventArgs e) => DoReload();
@@ -246,7 +252,7 @@ namespace WebBrowserCS.ChromiumMode
         private void DoReload(bool hard = false)
         {
             if (!CEFReady) return;
-            chromiumWebBrowser1.Reload(hard);
+            ChromiumWebBrowser1.Reload(hard);
         }
 
         private void GoHome_Click(object sender, EventArgs e) => webNavigate(home, true);
@@ -255,7 +261,7 @@ namespace WebBrowserCS.ChromiumMode
         private void GoForward()
         {
             if (!CEFReady) return;
-            if (chromiumWebBrowser1.CanGoForward) chromiumWebBrowser1.Forward();
+            if (ChromiumWebBrowser1.CanGoForward) ChromiumWebBrowser1.Forward();
         }
 
         private void GoTo_Click(object sender, EventArgs e) => webNavigate(GoToUrl.Text);
@@ -280,7 +286,7 @@ namespace WebBrowserCS.ChromiumMode
         private void DoStop()
         {
             if (!CEFReady) return;
-            chromiumWebBrowser1.Stop();
+            ChromiumWebBrowser1.Stop();
             Reload.Image = Properties.Resources.arrow_reload;
             Reload.Click -= Cancel_Click;
             Reload.Click += Reload_Click;
@@ -289,29 +295,30 @@ namespace WebBrowserCS.ChromiumMode
         private void DoFullscreen(bool? fullscreen = null)
         {
             if (fullscreen == null) fullscreen = !isFullscreen;
-            chromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
+            ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
             {
                 if (fullscreen == false)
                 {
-                    chromiumWebBrowser1.ExecuteScriptAsync("document.exitFullscreen();");
-                    if (fullScreenForm != null)
+                    ChromiumWebBrowser1.ExecuteScriptAsync("document.exitFullscreen();");
+                    if (FullscreenForm != null)
                     {
-                        fullScreenForm.Close();
-                        fullScreenForm = null;
+                        FullscreenForm.Close();
+                        FullscreenForm = null;
                     }
                     isFullscreen = false;
                 }
                 else if (!isFullscreen)
                 {
-                    Controls.Remove(chromiumWebBrowser1);
-                    fullScreenForm = new FullScreenForm();
+                    Controls.Remove(ChromiumWebBrowser1);
+                    FullscreenForm = new FullScreenForm();
                     isFullscreen = true;
-                    fullScreenForm.FormClosing += FullScreenForm_FormClosing;
-                    fullScreenForm.KeyDown += FullScreenForm_KeyDown;
-                    fullScreenForm.URLChanged += URLChanged;
-                    fullScreenForm.ReloadFrame += ReloadFrame;
-                    fullScreenForm.Controls.Add(chromiumWebBrowser1);
-                    fullScreenForm.ShowDialog(FindForm());
+                    FullscreenForm.FormClosing += FullScreenForm_FormClosing;
+                    FullscreenForm.KeyDown += FullScreenForm_KeyDown;
+                    FullscreenForm.URLChanged += URLChanged;
+                    FullscreenForm.ReloadFrame += ReloadFrame;
+                    FullscreenForm.Controls.Add(ChromiumWebBrowser1);
+                    FullscreenForm.ShowFullscreenNavBar(ChromiumWebBrowser1.Address, 0);
+                    FullscreenForm.ShowDialog(FindForm());
                 }
             });
         }
@@ -321,10 +328,10 @@ namespace WebBrowserCS.ChromiumMode
 
         private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            fullScreenForm.Controls.Remove(chromiumWebBrowser1);
-            MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
-            MainLayoutPanel.SetColumnSpan(chromiumWebBrowser1, 10);
-            fullScreenForm = null;
+            FullscreenForm.Controls.Remove(ChromiumWebBrowser1);
+            MainLayoutPanel.Controls.Add(ChromiumWebBrowser1, 0, 1);
+            MainLayoutPanel.SetColumnSpan(ChromiumWebBrowser1, 10);
+            FullscreenForm = null;
             isFullscreen = false;
         }
 
@@ -342,7 +349,7 @@ namespace WebBrowserCS.ChromiumMode
             Clipboard.SetText(status.Text);
             status.Text = "Copied to clipboard";
             await Task.Delay(500);
-            status.Text = System.Convert.ToString(chromiumWebBrowser1.Address);
+            status.Text = System.Convert.ToString(ChromiumWebBrowser1.Address);
         }
 
         private void ChromiumWebBrowser1_AddressChanged(object sender, AddressChangedEventArgs e)
@@ -376,17 +383,13 @@ namespace WebBrowserCS.ChromiumMode
             {
                 toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
                 toolStripProgressBar1.Value = 50;
-                if (igNet.Check_mode(chromiumWebBrowser1.Address) != "false")
-                    chromiumWebBrowser1.Load(igNet.Check_mode(chromiumWebBrowser1.Address));
-                else AddHistory(chromiumWebBrowser1.Address);
+                if (igNet.Check_mode(ChromiumWebBrowser1.Address) != "false")
+                    ChromiumWebBrowser1.Load(igNet.Check_mode(ChromiumWebBrowser1.Address));
+                else AddHistory(ChromiumWebBrowser1.Address);
                 status.Text = "Loading...";
                 Reload.Image = Properties.Resources.cancel;
                 Reload.Click -= Reload_Click;
                 Reload.Click += Cancel_Click;
-                if (isFullscreen && fullScreenForm != null)
-                {
-                    fullScreenForm.ShowFullscreenNavBar(chromiumWebBrowser1.Address);
-                }
             }
         }
 
@@ -403,9 +406,9 @@ namespace WebBrowserCS.ChromiumMode
                 if (progress >= 1) toolStripProgressBar1.Style = ProgressBarStyle.Blocks;
                 toolStripProgressBar1.Value = System.Convert.ToInt32(progress);
                 status.Text = "Downloading...";
-                if (isFullscreen && fullScreenForm != null)
+                if (isFullscreen && FullscreenForm != null)
                 {
-                    fullScreenForm.ShowFullscreenProgressBar(System.Convert.ToInt32(progress));
+                    FullscreenForm.ShowFullscreenProgressBar(System.Convert.ToInt32(progress));
                 }
             }
         }
@@ -429,14 +432,14 @@ namespace WebBrowserCS.ChromiumMode
                     toolStripProgressBar1.Style = ProgressBarStyle.Blocks;
                     toolStripProgressBar1.Value = 100;
                 }
-                string title = chromiumWebBrowser1.Address;
+                string title = ChromiumWebBrowser1.Address;
                 status.Text = "Done";
                 Reload.Image = Properties.Resources.arrow_reload;
                 Reload.Click -= Cancel_Click;
                 Reload.Click += Reload_Click;
-                if (!chromiumWebBrowser1.CanGoBack) Change(Back, false, Properties.Resources.arrow_back_disabled);
+                if (!ChromiumWebBrowser1.CanGoBack) Change(Back, false, Properties.Resources.arrow_back_disabled);
                 else Change(Back, true, Properties.Resources.arrow_back);
-                if (!chromiumWebBrowser1.CanGoForward) Change(Forward, false, Properties.Resources.arrow_forward_disabled);
+                if (!ChromiumWebBrowser1.CanGoForward) Change(Forward, false, Properties.Resources.arrow_forward_disabled);
                 else Change(Forward, true, Properties.Resources.arrow_forward);
             }
         }
@@ -466,8 +469,8 @@ namespace WebBrowserCS.ChromiumMode
             if (text != null && text.Length > 0)
             {
                 string result = igNet.Check_mode(text, RefusePopups);
-                if (result != "false") chromiumWebBrowser1.Load(result);
-                chromiumWebBrowser1.Load(text);
+                if (result != "false") ChromiumWebBrowser1.Load(result);
+                ChromiumWebBrowser1.Load(text);
             }
         }
 
@@ -502,28 +505,30 @@ namespace WebBrowserCS.ChromiumMode
             }
         }
 
-        private void ShowDevTools() => chromiumWebBrowser1.ShowDevTools();
+        private void ShowDevTools() => ChromiumWebBrowser1.ShowDevTools();
         private void ShowDevToolsDocked()
         {
             if (!DevToolsShown)
             {
                 table.Controls.Add(DebPanel, 0, 1);
                 table.SetColumnSpan(DebPanel, 2);
-                MainLayoutPanel.Controls.Remove(chromiumWebBrowser1);
+                MainLayoutPanel.Controls.Remove(ChromiumWebBrowser1);
                 MainLayoutPanel.Controls.Add(split, 0, 1);
                 MainLayoutPanel.SetColumnSpan(split, 10);
                 DebPanel.Dock = DockStyle.Fill;
-                if (chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools") == null)
+                if (ChromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools") == null)
                     MessageBox.Show("Please reopen the tab", "Error opening DevTools");
-                chromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools");
-                split.Panel1.Controls.Add(chromiumWebBrowser1);
+                ChromiumWebBrowser1.ShowDevToolsDocked(DebPanel, "DevTools");
+                split.Panel1.Controls.Add(ChromiumWebBrowser1);
+                standaloneWindowToolStripMenuItem.Enabled = false;
                 DevToolsShown = true;
             }
             else
             {
-                split.Panel1.Controls.Remove(chromiumWebBrowser1);
+                split.Panel1.Controls.Remove(ChromiumWebBrowser1);
                 MainLayoutPanel.Controls.Remove(split);
-                MainLayoutPanel.Controls.Add(chromiumWebBrowser1, 0, 1);
+                MainLayoutPanel.Controls.Add(ChromiumWebBrowser1, 0, 1);
+                standaloneWindowToolStripMenuItem.Enabled = true;
                 DevToolsShown = false;
             }
         }
@@ -555,9 +560,8 @@ namespace WebBrowserCS.ChromiumMode
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            //if(!chromiumWebBrowser1.Focused)
-                if (HandleShortcut(keyData & Keys.KeyCode, (keyData & Keys.Control) != 0, (keyData & Keys.Shift) != 0, (keyData & Keys.Alt) != 0))
-                    return true;
+            if (HandleShortcut(keyData & Keys.KeyCode, (keyData & Keys.Control) != 0, (keyData & Keys.Shift) != 0, (keyData & Keys.Alt) != 0))
+                return true;
 
             return base.ProcessCmdKey(ref msg, keyData);
         }

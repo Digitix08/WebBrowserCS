@@ -275,7 +275,7 @@
             this.iEWindowToolStripMenuItem.Name = "iEWindowToolStripMenuItem";
             this.iEWindowToolStripMenuItem.Size = new System.Drawing.Size(177, 22);
             this.iEWindowToolStripMenuItem.Text = "IE window";
-            this.iEWindowToolStripMenuItem.Click += new System.EventHandler(this.iEWindowToolStripMenuItem_Click);
+            this.iEWindowToolStripMenuItem.Click += new System.EventHandler(this.IEWindowToolStripMenuItem_Click);
             // 
             // chromiumWindowToolStripMenuItem
             // 
@@ -283,7 +283,7 @@
             this.chromiumWindowToolStripMenuItem.Name = "chromiumWindowToolStripMenuItem";
             this.chromiumWindowToolStripMenuItem.Size = new System.Drawing.Size(177, 22);
             this.chromiumWindowToolStripMenuItem.Text = "Chromium window";
-            this.chromiumWindowToolStripMenuItem.Click += new System.EventHandler(this.chromiumWindowToolStripMenuItem_Click);
+            this.chromiumWindowToolStripMenuItem.Click += new System.EventHandler(this.ChromiumWindowToolStripMenuItem_Click);
             // 
             // textEditWindowToolStripMenuItem
             // 

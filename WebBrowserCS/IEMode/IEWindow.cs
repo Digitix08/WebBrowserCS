@@ -17,7 +17,7 @@ namespace WebBrowserCS.IEMode
     public partial class IEWindow : Form
     {
         public WebBrowserEx webBrowser1;
-        FullScreenForm fullScreenForm;
+        FullScreenForm FullscreenForm;
         IEExternalScript err;
         IGNetworkHandler igNet = new IGNetworkHandler();
         SCRErrorIE errForm = null;
@@ -61,7 +61,6 @@ namespace WebBrowserCS.IEMode
                 ObjectForScripting = err
             };
             webBrowser1.ProgressChanged += WebBrowser1_ProgressChanged;
-            webBrowser1.NewWindow += WebBrowser1_NewWindow;
             webBrowser1.Navigated += WebBrowser1_Navigated;
             webBrowser1.Navigating += WebBrowser1_Navigating;
             webBrowser1.DocumentCompleted += WebBrowser1_DocumentCompleted;
@@ -173,6 +172,19 @@ namespace WebBrowserCS.IEMode
             else if (defaultsearch == "2") defaultsearch = Properties.Settings.Default.Search3;
             else if (defaultsearch == "1") defaultsearch = Properties.Settings.Default.Search4;
             else if (defaultsearch == "0") defaultsearch = Properties.Settings.Default.Search5;
+            SHDocVw.WebBrowser_V1 axBrowser = (SHDocVw.WebBrowser_V1)webBrowser1.ActiveXInstance;
+            axBrowser.NewWindow += AxBrowser_NewWindow;
+        }
+
+        void AxBrowser_NewWindow(string URL, int Flags, string TargetFrameName, ref object PostData, string Headers, ref bool Processed)
+        {
+            if (newtab)
+            {
+                Processed = true;
+                IEWindow browser = new IEWindow();
+                browser.Show();
+                browser.GoToOuter(URL);
+            }
         }
 
         private void UriChanged(string text = null)
@@ -191,6 +203,10 @@ namespace WebBrowserCS.IEMode
             if (!GoToUrl.Focused)
             {
                 GoToUrl.Text = url;
+            }
+            if (isFullscreen && FullscreenForm != null)
+            {
+                FullscreenForm.ShowFullscreenNavBar(url);
             }
             this.Text = title;
         }
@@ -220,13 +236,13 @@ namespace WebBrowserCS.IEMode
             aboutBox.ShowDialog();
         }
 
-        private void iEWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void IEWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             IEWindow browser = new IEWindow();
             browser.Show();
         }
 
-        private void chromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
+        private void ChromiumWindowToolStripMenuItem_Click(object sender, EventArgs e)
         {
             ChromeBrowser chrome = new ChromeBrowser();
             chrome.Show();
@@ -301,10 +317,10 @@ namespace WebBrowserCS.IEMode
             if (fullscreen == null) fullscreen = !isFullscreen;
             if (fullscreen == false)
             {
-                if (fullScreenForm != null)
+                if (FullscreenForm != null)
                 {
-                    fullScreenForm.Close();
-                    fullScreenForm = null;
+                    FullscreenForm.Close();
+                    FullscreenForm = null;
                 }
                 shandle.SetTarget(this);
                 isFullscreen = false;
@@ -312,15 +328,16 @@ namespace WebBrowserCS.IEMode
             else if (!isFullscreen)
             {
                 Controls.Remove(webBrowser1);
-                fullScreenForm = new FullScreenForm();
-                shandle.SetTarget(fullScreenForm);
+                FullscreenForm = new FullScreenForm();
+                shandle.SetTarget(FullscreenForm);
                 isFullscreen = true;
-                fullScreenForm.FormClosing += FullScreenForm_FormClosing;
-                fullScreenForm.KeyDown += FullScreenForm_KeyDown;
-                fullScreenForm.URLChanged += URLChanged;
-                fullScreenForm.ReloadFrame += ReloadFrame;
-                fullScreenForm.Controls.Add(webBrowser1);
-                fullScreenForm.ShowDialog(FindForm());
+                FullscreenForm.FormClosing += FullScreenForm_FormClosing;
+                FullscreenForm.KeyDown += FullScreenForm_KeyDown;
+                FullscreenForm.URLChanged += URLChanged;
+                FullscreenForm.ReloadFrame += ReloadFrame;
+                FullscreenForm.Controls.Add(webBrowser1);
+                if (webBrowser1.Url != null) FullscreenForm.ShowFullscreenNavBar(webBrowser1.Url.ToString(), 0);
+                FullscreenForm.ShowDialog(FindForm());
             }
         }
 
@@ -329,10 +346,10 @@ namespace WebBrowserCS.IEMode
 
         private void FullScreenForm_FormClosing(object sender, FormClosingEventArgs e)
         {
-            fullScreenForm.Controls.Remove(webBrowser1);
-            MainLayoutPanel.Controls.Add(webBrowser1, 0, 1);
+            FullscreenForm.Controls.Remove(webBrowser1);
+            MainLayoutPanel.Controls.Add(webBrowser1, 0, 2);
             MainLayoutPanel.SetColumnSpan(webBrowser1, 10);
-            fullScreenForm = null;
+            FullscreenForm = null;
             isFullscreen = false;
         }
 
@@ -413,22 +430,7 @@ namespace WebBrowserCS.IEMode
             Reload.Click += Cancel_Click;
         }
 
-        internal void GoToOuter(string url)
-        {
-            webBrowser1.Navigate(url);
-        }
-
-        private void WebBrowser1_NewWindow(object sender, CancelEventArgs e)
-        {
-            var url = CurrentUrl.Text;
-            if (newtab)
-            {
-                e.Cancel = true;
-                IEWindow browser = new IEWindow();
-                browser.Show();
-                browser.GoToOuter(url);
-            }
-        }
+        internal void GoToOuter(string url) => webNavigate(url);
 
         private void WebBrowser1_ProgressChanged(object sender, WebBrowserProgressChangedEventArgs e)
         {
@@ -439,6 +441,10 @@ namespace WebBrowserCS.IEMode
                 toolStripProgressBar1.Value = System.Convert.ToInt32(progress);
                 if (status.Text != "Loading Scripts")
                     status.Text = "Downloading...";
+                if (isFullscreen && FullscreenForm != null)
+                {
+                    FullscreenForm.ShowFullscreenProgressBar(Convert.ToInt32(progress));
+                }
             }
         }
 
@@ -495,7 +501,7 @@ namespace WebBrowserCS.IEMode
             if (e.KeyData == Keys.V && e.Modifiers == Keys.Control) (sender as TextBox).Paste();
         }
 
-        private void webNavigate(string text, bool RefusePopups = false)
+        public void webNavigate(string text, bool RefusePopups = false)
         {
             if (text != null && text.Length > 0)
             {

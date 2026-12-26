@@ -65,29 +65,25 @@ namespace WebBrowserCS.CtrlObj
             catch (TaskCanceledException) { }
         }
 
-        public async void ShowFullscreenNavBar(string url)
+        public async void ShowFullscreenNavBar(string url = null, int duration = 1000)
         {
             urlBarDelay?.Cancel();
             urlBarDelay = new CancellationTokenSource();
             urlBar.Location = new Point(0, 0);
             urlBar.Width = ClientRectangle.Width;
             urlBar.BringToFront();
-            if (!GoToUrl.Focused)
+            if (!GoToUrl.Focused && url != null)
             {
                 GoToUrl.Text = url;
             }
             urlBar.Visible = true;
             try
             {
-                await Task.Delay(1000, urlBarDelay.Token);
-                if (!urlBar.ClientRectangle.Contains(urlBar.PointToClient(Cursor.Position)))
+                await Task.Delay(duration, urlBarDelay.Token);
+                if (duration == 0 || (!urlBar.ClientRectangle.Contains(urlBar.PointToClient(Cursor.Position)) && !GoToUrl.Focused))
                 {
                     urlBar.SendToBack();
                     urlBar.Visible = false;
-                    if (GoToUrl.Focused)
-                    {
-                        this.ActiveControl = null;
-                    }
                 }
                 else ShowFullscreenNavBar(url);
             }
@@ -113,7 +109,12 @@ namespace WebBrowserCS.CtrlObj
             catch (TaskCanceledException) { }
         }
 
-        private void FullScreenForm_Load(object sender, EventArgs e) => ShowFullscreenToast();
+        private void FullScreenForm_Load(object sender, EventArgs e)
+        {
+            TopPanel.Visible = true;
+            ShowFullscreenToast();
+        }
+
         private void Reload_Click(object sender, EventArgs e) => ReloadFrame?.Invoke(this);
         private void GoTo_Click(object sender, EventArgs e) => URLChanged?.Invoke(GoToUrl.Text, this);
 
@@ -122,7 +123,16 @@ namespace WebBrowserCS.CtrlObj
             if(e.KeyCode == Keys.Enter)
             {
                 URLChanged?.Invoke(GoToUrl.Text, this);
+                if (GoToUrl.Focused)
+                {
+                    this.ActiveControl = null;
+                }
             }
+        }
+
+        private void TopPanel_MouseEnter(object sender, EventArgs e)
+        {
+            ShowFullscreenNavBar();
         }
     }
 }

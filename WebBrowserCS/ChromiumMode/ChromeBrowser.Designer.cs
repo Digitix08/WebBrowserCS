@@ -77,7 +77,7 @@ namespace WebBrowserCS.ChromiumMode
             this.Forward = new System.Windows.Forms.PictureBox();
             this.GoHome = new System.Windows.Forms.PictureBox();
             this.Back = new System.Windows.Forms.PictureBox();
-            this.chromiumWebBrowser1 = new CefSharp.WinForms.ChromiumWebBrowser();
+            this.ChromiumWebBrowser1 = new CefSharp.WinForms.ChromiumWebBrowser();
             this.statusStrip1 = new System.Windows.Forms.StatusStrip();
             this.toolStripProgressBar1 = new System.Windows.Forms.ToolStripProgressBar();
             this.CurrentUrl = new System.Windows.Forms.ToolStripStatusLabel();
@@ -119,7 +119,7 @@ namespace WebBrowserCS.ChromiumMode
             this.MainLayoutPanel.Controls.Add(this.Forward, 3, 1);
             this.MainLayoutPanel.Controls.Add(this.GoHome, 1, 1);
             this.MainLayoutPanel.Controls.Add(this.Back, 0, 1);
-            this.MainLayoutPanel.Controls.Add(this.chromiumWebBrowser1, 0, 2);
+            this.MainLayoutPanel.Controls.Add(this.ChromiumWebBrowser1, 0, 2);
             this.MainLayoutPanel.Controls.Add(this.statusStrip1, 0, 3);
             this.MainLayoutPanel.Controls.Add(this.Reload, 2, 1);
             this.MainLayoutPanel.Controls.Add(this.GoToUrl, 4, 1);
@@ -551,19 +551,19 @@ namespace WebBrowserCS.ChromiumMode
             this.Back.MouseDown += new System.Windows.Forms.MouseEventHandler(this.Picture_invert);
             this.Back.MouseUp += new System.Windows.Forms.MouseEventHandler(this.Picture_invert);
             // 
-            // chromiumWebBrowser1
+            // ChromiumWebBrowser1
             // 
-            this.chromiumWebBrowser1.ActivateBrowserOnCreation = true;
-            this.MainLayoutPanel.SetColumnSpan(this.chromiumWebBrowser1, 10);
-            this.chromiumWebBrowser1.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.chromiumWebBrowser1.Location = new System.Drawing.Point(0, 56);
-            this.chromiumWebBrowser1.Margin = new System.Windows.Forms.Padding(0);
-            this.chromiumWebBrowser1.Name = "chromiumWebBrowser1";
-            this.chromiumWebBrowser1.Size = new System.Drawing.Size(600, 290);
-            this.chromiumWebBrowser1.TabIndex = 0;
-            this.chromiumWebBrowser1.AddressChanged += new System.EventHandler<CefSharp.AddressChangedEventArgs>(this.ChromiumWebBrowser1_AddressChanged);
-            this.chromiumWebBrowser1.TitleChanged += new System.EventHandler<CefSharp.TitleChangedEventArgs>(this.ChromiumWebBrowser1_TitleChanged);
-            this.chromiumWebBrowser1.LoadingStateChanged += new System.EventHandler<CefSharp.LoadingStateChangedEventArgs>(this.ChromiumWebBrowser1_LoadingStateChanged);
+            this.ChromiumWebBrowser1.ActivateBrowserOnCreation = true;
+            this.MainLayoutPanel.SetColumnSpan(this.ChromiumWebBrowser1, 10);
+            this.ChromiumWebBrowser1.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.ChromiumWebBrowser1.Location = new System.Drawing.Point(0, 56);
+            this.ChromiumWebBrowser1.Margin = new System.Windows.Forms.Padding(0);
+            this.ChromiumWebBrowser1.Name = "ChromiumWebBrowser1";
+            this.ChromiumWebBrowser1.Size = new System.Drawing.Size(600, 290);
+            this.ChromiumWebBrowser1.TabIndex = 0;
+            this.ChromiumWebBrowser1.AddressChanged += new System.EventHandler<CefSharp.AddressChangedEventArgs>(this.ChromiumWebBrowser1_AddressChanged);
+            this.ChromiumWebBrowser1.TitleChanged += new System.EventHandler<CefSharp.TitleChangedEventArgs>(this.ChromiumWebBrowser1_TitleChanged);
+            this.ChromiumWebBrowser1.LoadingStateChanged += new System.EventHandler<CefSharp.LoadingStateChangedEventArgs>(this.ChromiumWebBrowser1_LoadingStateChanged);
             // 
             // statusStrip1
             // 
@@ -752,7 +752,7 @@ namespace WebBrowserCS.ChromiumMode
         private System.Windows.Forms.PictureBox Forward;
         private System.Windows.Forms.TextBox GoToUrl;
         private System.Windows.Forms.PictureBox GoTo;
-        private CefSharp.WinForms.ChromiumWebBrowser chromiumWebBrowser1;
+        private CefSharp.WinForms.ChromiumWebBrowser ChromiumWebBrowser1;
         private System.Windows.Forms.ToolStripMenuItem dockedToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem standaloneWindowToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem iEWindowToolStripMenuItem;

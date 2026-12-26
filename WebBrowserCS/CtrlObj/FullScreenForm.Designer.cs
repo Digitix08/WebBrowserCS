@@ -35,6 +35,7 @@ namespace WebBrowserCS.CtrlObj
             this.GoTo = new System.Windows.Forms.PictureBox();
             this.Reload = new System.Windows.Forms.PictureBox();
             this.progressBar = new System.Windows.Forms.ProgressBar();
+            this.TopPanel = new System.Windows.Forms.Panel();
             this.urlBar.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.GoTo)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.Reload)).BeginInit();
@@ -64,9 +65,10 @@ namespace WebBrowserCS.CtrlObj
             this.urlBar.Controls.Add(this.Reload, 0, 0);
             this.urlBar.Location = new System.Drawing.Point(0, 0);
             this.urlBar.Name = "urlBar";
+            this.urlBar.Padding = new System.Windows.Forms.Padding(0, 0, 0, 2);
             this.urlBar.RowCount = 1;
             this.urlBar.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.urlBar.Size = new System.Drawing.Size(642, 30);
+            this.urlBar.Size = new System.Drawing.Size(642, 32);
             this.urlBar.TabIndex = 1;
             // 
             // GoToUrl
@@ -117,14 +119,26 @@ namespace WebBrowserCS.CtrlObj
             this.progressBar.TabIndex = 2;
             this.progressBar.Value = 50;
             // 
+            // TopPanel
+            // 
+            this.TopPanel.Dock = System.Windows.Forms.DockStyle.Top;
+            this.TopPanel.Location = new System.Drawing.Point(0, 0);
+            this.TopPanel.Name = "TopPanel";
+            this.TopPanel.Size = new System.Drawing.Size(800, 1);
+            this.TopPanel.TabIndex = 3;
+            this.TopPanel.MouseEnter += new System.EventHandler(this.TopPanel_MouseEnter);
+            // 
             // FullScreenForm
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.BackColor = System.Drawing.Color.Black;
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(this.TopPanel);
             this.Controls.Add(this.progressBar);
             this.Controls.Add(this.urlBar);
             this.Controls.Add(this.toast);
+            this.ForeColor = System.Drawing.Color.White;
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.None;
             this.Name = "FullScreenForm";
             this.Text = "WebBrowserCS";
@@ -147,5 +161,6 @@ namespace WebBrowserCS.CtrlObj
         private System.Windows.Forms.PictureBox GoTo;
         private System.Windows.Forms.PictureBox Reload;
         private System.Windows.Forms.ProgressBar progressBar;
+        private System.Windows.Forms.Panel TopPanel;
     }
 }
