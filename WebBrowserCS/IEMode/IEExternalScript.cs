@@ -50,24 +50,34 @@ namespace WebBrowserCS.IEMode
 
         public void log(string s)
         {
-            if (IsInTab) ScrErrorCtrl.log(s);
-            else ScrError.log(s);
+            if (IsInTab) ScrErrorCtrl.Log(s);
+            else ScrError.Log(s);
         }
 
         public void info(string s)
         {
-            if (IsInTab) ScrErrorCtrl.info(s);
-            else ScrError.info(s);
+            if (IsInTab) ScrErrorCtrl.Info(s);
+            else ScrError.Info(s);
         }
         public void warn(string s)
         {
-            if (IsInTab) ScrErrorCtrl.warn(s);
-            else ScrError.warn(s);
+            if (IsInTab) ScrErrorCtrl.Warn(s);
+            else ScrError.Warn(s);
         }
         public void error(string s)
         {
-            if (IsInTab) ScrErrorCtrl.error(s);
-            else ScrError.error(s);
+            if (IsInTab) ScrErrorCtrl.Error(s);
+            else ScrError.Error(s);
+        }
+        public void debug(string s)
+        {
+            if (IsInTab) ScrErrorCtrl.Deblog(s);
+            else ScrError.Deblog(s);
+        }
+        public void clear()
+        {
+            if (IsInTab) ScrErrorCtrl.Clrlog();
+            else ScrError.Clrlog();
         }
 
         public string GetBrowserVer()

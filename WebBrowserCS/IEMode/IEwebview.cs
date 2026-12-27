@@ -8,6 +8,7 @@ using System.Globalization;
 using mshtml;
 using System.Net;
 using WebBrowserCS.CtrlObj;
+using System.IO;
 
 namespace WebBrowserCS.IEMode
 {
@@ -28,9 +29,10 @@ namespace WebBrowserCS.IEMode
         string defaultsearch;
         float IconColwidth;
         bool newtab = true;
-        bool useExtJS = false;
+        bool useExtJS = true;
         bool ScrErrShown = false;
         bool isFullscreen = false;
+        bool ScriptInjected = false;
 
         public delegate void OnTitleChanged(string value, Control caller);
         public event OnTitleChanged TitleChanged;
@@ -387,14 +389,36 @@ namespace WebBrowserCS.IEMode
             if(useExtJS)
             try
             {
+                InjectIntoWindowScope();
+                HTMLDocumentEvents2_Event docEvents = (HTMLDocumentEvents2_Event)webBrowser1.Document.DomDocument;
+                docEvents.onreadystatechange += (evt) => InjectIntoWindowScope();
                 HtmlElement head = webBrowser1.Document.GetElementsByTagName("head")[0];
                 HtmlElement scriptEl = webBrowser1.Document.CreateElement("script");
-                ((IHTMLScriptElement)scriptEl.DomElement).src = AppDomain.CurrentDomain.BaseDirectory + "func190520251642343Mon.js";
-                head.InsertAdjacentElement(HtmlElementInsertionOrientation.AfterBegin, scriptEl);
-                err.log("FOR DEBUG:" + head.InnerHtml);
             }
-            catch (System.Runtime.InteropServices.COMException) { err.error("Cannot debug the page " + CurrentUrl.Text); }
-            catch (System.NullReferenceException) { }
+            catch (COMException) { err.error("Cannot debug the page " + CurrentUrl.Text); }
+        }
+
+        private void InjectIntoWindowScope()
+        {
+            if (ScriptInjected || webBrowser1.Document == null) return;
+
+            try
+            {
+                IHTMLDocument2 doc = (IHTMLDocument2)webBrowser1.Document.DomDocument;
+                IHTMLWindow2 win = doc.parentWindow;
+                if (win == null) return;
+
+                string jsPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "func190520251642343Mon.js");
+                string jsCode = File.ReadAllText(jsPath);
+
+                // Execute immediately
+                win.execScript(jsCode, "JScript");
+                ScriptInjected = true;
+            }
+            catch (COMException)
+            {
+                //wait as the document aint ready yet
+            }
         }
 
         public void AddHistory(string url)
@@ -422,6 +446,7 @@ namespace WebBrowserCS.IEMode
             Reload.Image = Properties.Resources.cancel;
             Reload.Click -= Reload_Click;
             Reload.Click += Cancel_Click;
+            ScriptInjected = false;
         }
 
         private void WebBrowser1_ProgressChanged(object sender, WebBrowserProgressChangedEventArgs e)
@@ -459,7 +484,7 @@ namespace WebBrowserCS.IEMode
             {
                 string result = igNet.Check_mode(text, RefusePopups);
                 if (result != "false") webBrowser1.Navigate(result);
-                webBrowser1.Navigate(text);
+                else webBrowser1.Navigate(text);
             }
         }
 

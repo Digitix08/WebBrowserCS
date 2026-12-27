@@ -380,13 +380,13 @@
     <None Include="Resources\open.png" />
   </ItemGroup>
   <ItemGroup>
+    <Content Include="func190520251642343Mon.js">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="IGExtensionCS.dll" />
     <Content Include="Resources\arrow_back_disabled.png" />
     <Content Include="Resources\arrow_forward_disabled.png" />
     <Content Include="Resources\cancel.png" />
-    <Content Include="func190520251642343Mon.js">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </Content>
     <Content Include="Icon.ico" />
     <Content Include="html\home.html">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>

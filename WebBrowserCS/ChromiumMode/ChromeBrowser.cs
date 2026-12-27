@@ -320,12 +320,7 @@ namespace WebBrowserCS.ChromiumMode
 
         private void ChangedProgress(int value)
         {
-            if (this.InvokeRequired)
-            {
-                Action safeWrite = delegate { ChangedProgress(value); };
-                this.Invoke(safeWrite);
-            }
-            else
+            ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
             {
                 long progress = value;
                 if (progress >= 1) toolStripProgressBar1.Style = ProgressBarStyle.Blocks;
@@ -335,7 +330,7 @@ namespace WebBrowserCS.ChromiumMode
                 {
                     FullscreenForm.ShowFullscreenProgressBar(System.Convert.ToInt32(progress));
                 }
-            }
+            });
         }
 
         private void CompleteBrowse()
