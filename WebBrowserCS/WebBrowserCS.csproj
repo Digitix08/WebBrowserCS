@@ -164,6 +164,7 @@
     <Compile Include="ChromiumMode\CtrlExtensions.cs" />
     <Compile Include="ChromiumMode\KeyboardHandler.cs" />
     <Compile Include="ChromiumMode\LiveSpanHandler.cs" />
+    <Compile Include="CtrlObj\CommonBrowser.cs" />
     <Compile Include="CtrlObj\FullScreenForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -179,6 +180,7 @@
     </Compile>
     <Compile Include="Extensions\DummyExtension.cs" />
     <Compile Include="Extensions\ExtensionLoader.cs" />
+    <Compile Include="Extensions\ExtensionManager.cs" />
     <Compile Include="Extensions\ExtLoadNew.cs" />
     <Compile Include="Extensions\EXTLogger.cs">
       <SubType>Form</SubType>
@@ -188,7 +190,7 @@
     </Compile>
     <Compile Include="IEMode\ShortcutHandler.cs" />
     <Compile Include="sqlBroker.cs" />
-    <Compile Include="IGNetworkHandler.cs" />
+    <Compile Include="CtrlObj\IGNetworkHandler.cs" />
     <Compile Include="ColorSet.cs" />
     <Compile Include="ChromiumMode\DisplayHandler.cs" />
     <Compile Include="FileMode\FileEdit.cs">

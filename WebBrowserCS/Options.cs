@@ -190,7 +190,8 @@ namespace WebBrowserCS
 
         private void Options_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.F12) (new DeveloperOptions()).Show();
+            BrowserCS browser = new BrowserCS();
+            if (e.KeyCode == Keys.F12) (new DeveloperOptions(browser.Common)).Show();
         }
     }
 }

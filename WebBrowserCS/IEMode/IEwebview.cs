@@ -18,7 +18,7 @@ namespace WebBrowserCS.IEMode
         BrowserCS TabbedWindow;
         FullScreenForm FullscreenForm;
         IEExternalScript err;
-        IGNetworkHandler igNet = new IGNetworkHandler();
+        private readonly CommonBrowser Common = new CommonBrowser();
         UserControl errCtrl = null;
         TableLayoutPanel table = new TableLayoutPanel();
         Button ScrErrorClose = new Button {Text = "Close Log", Dock = DockStyle.Fill };
@@ -57,7 +57,8 @@ namespace WebBrowserCS.IEMode
             Search5.Text = Properties.Settings.Default.Search5;
             defaultsearch = Properties.Settings.Default.DefaultSearch.ToString();
             IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
-            string result = igNet.Check_mode(home, true);
+            Common.FormRequested += () => { return ParentForm; };
+            string result = Common.IGNet.Check_mode(home, true);
             if (result != "false") home = result;
             webNavigate(home, true);
             webNavigate(url, true);
@@ -431,7 +432,7 @@ namespace WebBrowserCS.IEMode
         {
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Value = 50;
-            string result = igNet.Check_mode(e.Url.ToString());
+            string result = Common.IGNet.Check_mode(e.Url.ToString());
             if (result != "false")
             {
                 if (result != e.Url.ToString())
@@ -482,7 +483,7 @@ namespace WebBrowserCS.IEMode
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text, RefusePopups);
+                string result = Common.IGNet.Check_mode(text, RefusePopups);
                 if (result != "false") webBrowser1.Navigate(result);
                 else webBrowser1.Navigate(text);
             }

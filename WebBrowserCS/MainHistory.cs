@@ -8,17 +8,18 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.CtrlObj;
 
 namespace WebBrowserCS
 {
     public partial class MainHistory : Form
     {
         private readonly DataClass Dbtools = new DataClass();
-        private readonly BrowserCS MainWindow;
+        private readonly CommonBrowser MainWindow;
         private const string HistQueryAdd = "INSERT INTO history (date_time, website, browser_eng) VALUES ('{0}', '{1}', '{2}') Returning id";
         private const string HistQueryRead = "SELECT id, date_time, website, browser_eng FROM history ORDER BY date_time DESC";
         private const string HistQueryDelete = "DELETE FROM history WHERE id {0}";
-        public MainHistory(BrowserCS sender)
+        public MainHistory(CommonBrowser sender)
         {
             InitializeComponent();
             MainWindow = sender;
@@ -89,7 +90,7 @@ namespace WebBrowserCS
         {
             if (HistView.SelectedItems.Count > 0)
             {
-                MainWindow.NewTab(HistView.SelectedItems[0].SubItems[1].Text); //, listView1.SelectedItems[0].SubItems[2].Text);
+                MainWindow.Navigate_New(HistView.SelectedItems[0].SubItems[1].Text); //, listView1.SelectedItems[0].SubItems[2].Text);
                 this.Hide();
             }
         }

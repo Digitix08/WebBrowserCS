@@ -8,18 +8,24 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using WebBrowserCS.CtrlObj;
 
 namespace WebBrowserCS
 {
     public partial class DeveloperOptions : Form
     {
-        BrowserCS mainBrowser;
+        Form mainBrowser;
+        CommonBrowser browser;
+        bool browserReady = false;
 
-        public DeveloperOptions(BrowserCS host = null)
+        public DeveloperOptions(CommonBrowser host)
         {
-            if (host != null) mainBrowser = host;
-            else mainBrowser = new BrowserCS();
-            mainBrowser.FormClosing += MainBrowser_FormClosing;
+            browser = host;
+            mainBrowser = host.GetForm();
+            if (mainBrowser != null)
+            {
+                mainBrowser.FormClosing += MainBrowser_FormClosing;
+            }
             InitializeComponent();
         }
 
@@ -47,23 +53,31 @@ namespace WebBrowserCS
                 if (exts.Contains("ExtV1")) ExtV1CheckBox.Checked = true;
                 if (exts.Contains("ExtV2")) ExtV2CheckBox.Checked = true;
             }
+            mainBrowser = browser.GetForm();
+            if (mainBrowser != null)
+            {
+                mainBrowser.FormClosing += MainBrowser_FormClosing;
+            }
         }
 
         private void LoadExtV1_Click(object sender, EventArgs e)
         {
-            mainBrowser.ExtLoadOld.LoadExtensions();
+            browser.ExtMng.LoadExtV1();
         }
 
         private void LoadExtV2_Click(object sender, EventArgs e)
         {
-            mainBrowser.ExtLoad.LoadExtensions();
+            browser.ExtMng.LoadExtV2();
             LoadExtensions();
         }
 
         private void LoadExtensions()
         {
             ExtV2ListView.Items.Clear();
-            List<IExtension> extensions = mainBrowser.ExtLoad.extensions;
+            List<IExtension> extensions = new List<IExtension>();
+            extensions.AddRange(browser.ExtMng.ExtV2Tabs);
+            extensions.AddRange(browser.ExtMng.ExtV2Windows);
+            extensions.AddRange(browser.ExtMng.ExtV2Others);
             foreach (IExtension extension in extensions)
             {
                 ListViewItem itm = new ListViewItem() { Text = extension.Id };
@@ -75,8 +89,12 @@ namespace WebBrowserCS
 
         private void ShowBrowser_Click(object sender, EventArgs e)
         {
-            mainBrowser.Show();
-            mainBrowser.BringToFront();
+            if (!browserReady)
+            {
+                mainBrowser.Show();
+                mainBrowser.BringToFront();
+            }
+            else MessageBox.Show("No MainBrowser ready!");
         }
 
         private void Cancel_Click(object sender, EventArgs e)
@@ -86,7 +104,11 @@ namespace WebBrowserCS
 
         private void FormClose()
         {
-            mainBrowser.Close();
+            if (!browserReady)
+            {
+                if (browser.GetForm()?.Visible != true)
+                mainBrowser.Close();
+            }
             this.Close();
         }
 
@@ -98,7 +120,7 @@ namespace WebBrowserCS
                 {
                     for(int i = 0; i < HistEntryNumericUpDown.Value; i++)
                     {
-                        mainBrowser.AppendHistory(HistEntryTextBox.Text, DateTime.Now, this);
+                        browser.AppendHistory(HistEntryTextBox.Text, DateTime.Now, this);
                     }
                 }
             }
@@ -106,8 +128,7 @@ namespace WebBrowserCS
 
         private void EraseAllHist_Click(object sender, EventArgs e)
         {
-            MainHistory hist = new MainHistory(mainBrowser);
-            hist.EraseAllHistory(sender, e);
+            browser.History.EraseAllHistory(sender, e);
         }
 
         private void ReloadListView_Click(object sender, EventArgs e)

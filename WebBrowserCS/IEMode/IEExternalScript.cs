@@ -21,7 +21,7 @@ namespace WebBrowserCS.IEMode
         IEWebview IETab;
         IEWindow IEWindow;
         BrowserCS TabbedWindow;
-        ExtensionLoader ExtLoad;
+        ExtensionManager ExtMng;
 
         public UserControl createElement(IEWebview sender, BrowserCS parent)
         {
@@ -31,7 +31,7 @@ namespace WebBrowserCS.IEMode
                 ScrError.Dispose();
                 IETab = sender;
                 TabbedWindow = parent;
-                ExtLoad = new ExtensionLoader(parent);
+                ExtMng = parent.Common.ExtMng;
                 return ScrErrorCtrl;
             }
             return null;
@@ -139,7 +139,7 @@ namespace WebBrowserCS.IEMode
 
         public void NewUserTab(string callerURL, string tabID, string URLToGo = null)
         {
-            var Tabs = TabbedWindow.newTabToolStripMenuItem;
+            /*var Tabs = TabbedWindow.newTabToolStripMenuItem;
             for(int i=0; i< Tabs.DropDownItems.Count; i++){
                 ToolStripItem Tab = Tabs.DropDownItems[i];
                 if (Tab.Tag!=null && !string.IsNullOrEmpty(Tab.Tag.ToString())){
@@ -148,7 +148,7 @@ namespace WebBrowserCS.IEMode
                         ExtLoad.LaunchExtension(Tag, tabID, true, URLToGo);
                     }
                 }
-            } 
+            } */
         }
 
         public void SendData(object sender, bool JsDisable)

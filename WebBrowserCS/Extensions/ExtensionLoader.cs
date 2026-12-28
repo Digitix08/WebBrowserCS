@@ -11,19 +11,26 @@ namespace WebBrowserCS.Extensions
 {
     public class ExtensionLoader
     {
-        BrowserCS Host;
+        ExtensionManager Host;
         string ExtFile = "AvailableExtensions.txt";
         string[] ExtDelimit = new string[] { "_;_" };
-        public ExtensionLoader(BrowserCS caller)
+        public ExtensionLoader(ExtensionManager caller)
         {
             Host = caller;
         }
 
+        /***************** EXT V1 LOADER *********************
+        This class is only to be used to load OLD (1.2.x) extensions!
+        Note: for the forever asking, args is structured as
+        Name IS NOT in args!
+        args[0] is dllName
+        args[1] is callsign
+        args[2] is "isTab" flag
+        *****************************************************/
         public void LoadExtensions()
         {
-            if (File.Exists(ExtFile))
+            if (File.Exists(ExtFile)) using (StreamReader extens = new StreamReader(ExtFile))
             {
-                StreamReader extens = new StreamReader(ExtFile);
                 string line = extens.ReadLine();
                 while (line != null)
                 {
@@ -43,26 +50,53 @@ namespace WebBrowserCS.Extensions
                         {
                             if (isTab)
                             {
-                                Host.ProcessTab(Name, Tag, args);
+                                Host.ProcessTab(Name, args);
                             }
                             else
                             {
-                                Host.ProcessWindow(Name, Tag, args);
+                                Host.ProcessWindow(Name, args);
                             }
                         }
                         else ErrorExtension("The file " + path + " does not exist");
                     }
                     line = extens.ReadLine();
                 }
-                extens.Close();
             }
         }
 
-        public void LaunchExtension(string tag, string name, bool isTab, string vars = "")
+        public void LaunchExtension(DummyTab tab, DummyWindow window, string Id, bool IsTab = false, string vars = "")
         {
-            string[] args = tag.Split(ExtDelimit, StringSplitOptions.None);
-            string loc = Directory.GetCurrentDirectory() + "\\" + args[0];
-            string exe = args[1];
+            string loc;
+            string exe;
+            string name;
+
+            if (window == null && tab == null)
+            {
+                ErrorExtension("Invalid extension: The extension you are trying to start does not exist." + Environment.NewLine + "ID: " + Id);
+                return;
+            }
+            if (tab == null && IsTab)
+            {
+                ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "ID: " + Id);
+                return;
+            }
+            if (window == null && !IsTab)
+            {
+                ErrorExtension("Invalid extension call mode: The extension you are using does not support windows." + Environment.NewLine + "ID: " + Id);
+                return;
+            }
+            if (IsTab)
+            {
+                name = tab.Name;
+                loc = Directory.GetCurrentDirectory() + "\\" + tab.DllName;
+                exe = tab.ClassName;
+            }
+            else
+            {
+                name = window.Name;
+                loc = Directory.GetCurrentDirectory() + "\\" + window.DllName;
+                exe = window.ClassName;
+            }
 
             Assembly DLL;
             Type theType;
@@ -70,25 +104,28 @@ namespace WebBrowserCS.Extensions
             MethodInfo method;
             if (File.Exists(loc))
             {
-                if (isTab) try
+                if (IsTab)
+                {
+                    try
                     {
                         DLL = Assembly.LoadFile(loc);
                         theType = DLL.GetType(exe + ".IGTab");
                         c = Activator.CreateInstance(theType);
                         method = theType.GetMethod("init");
                         var tabRaw = method.Invoke(c, new object[] { @vars });
-                        if (tabRaw is UserControl tab)
+                        if (tabRaw is UserControl tabCtrl)
                         {
-                            Host.LoadTabOld(tab, args, name);
+                            Host.LoadTab(Id, tab, tabCtrl);
                         }
                         else ErrorExtension("The call did not return the adequate contents for a tab");
                     }
                     catch (Exception ex)
                     {
                         if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { ErrorExtension("Invalid extension runtime version: The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
-                        if (ex is System.ArgumentNullException) { ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
+                        else if (ex is System.ArgumentNullException) { ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
                         else LogExtError(ex.Message, ex.StackTrace, ex.Source, ex.HResult.ToString());
                     }
+                }
                 else try
                     {
                         DLL = Assembly.LoadFile(loc);

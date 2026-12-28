@@ -7,7 +7,7 @@ using System.Text;
 using System.Threading.Tasks;
 using System.Web;
 
-namespace WebBrowserCS
+namespace WebBrowserCS.CtrlObj
 {
     public class IGNetworkHandler
     {
@@ -22,10 +22,10 @@ namespace WebBrowserCS
         public delegate void OnOLStateChanged(bool online);
         public event OnOLStateChanged OlStateChanged;
 
-        public IGNetworkHandler(BrowserCS browserCS = null)
+        public IGNetworkHandler(CommonBrowser browser)
         {
-            if (browserCS != null) devoptions = new DeveloperOptions(browserCS);
-            else devoptions = new DeveloperOptions();
+            if (browser != null) devoptions = new DeveloperOptions(browser);
+            else devoptions = new DeveloperOptions(browser);
             actHome = defaultPath + "home.html";
             switch (defaultsearch)
             {

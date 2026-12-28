@@ -22,7 +22,7 @@ namespace WebBrowserCS.ChromiumMode
         private readonly SplitContainer split = new SplitContainer();
         private readonly Label lb = new Label { Text = "Html dev tools" };
         private readonly Panel DebPanel = new Panel();
-        private readonly IGNetworkHandler igNet = new IGNetworkHandler();
+        private readonly CommonBrowser Common = new CommonBrowser();
         private readonly DisplayHandler displayer = new DisplayHandler();
         private readonly KeyboardHandler keyhandler = new KeyboardHandler();
         readonly string home = Properties.Settings.Default.HomePage;
@@ -35,12 +35,13 @@ namespace WebBrowserCS.ChromiumMode
         {
             InitializeComponent();
             IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
+            Common.FormRequested += () => { return this; };
             ChromiumWebBrowser1.DisplayHandler = displayer;
             displayer.FullscreenChange += FullscreenChange;
             displayer.ProgressChanged += ChangedProgress;
             ChromiumWebBrowser1.KeyboardHandler = keyhandler;
             keyhandler.KeyPress += Keyhandler_KeyPress;
-            string result = igNet.Check_mode(home, true);
+            string result = Common.IGNet.Check_mode(home, true);
             if (result != "false") home = result;
             webNavigate(home, true);
             webNavigate(url, true);
@@ -310,7 +311,7 @@ namespace WebBrowserCS.ChromiumMode
             {
                 toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
                 toolStripProgressBar1.Value = 50;
-                string result = igNet.Check_mode(ChromiumWebBrowser1.Address);
+                string result = Common.IGNet.Check_mode(ChromiumWebBrowser1.Address);
                 if (result != "false") ChromiumWebBrowser1.Load(result);
                 status.Text = "Loading...";
                 Reload.Image = Properties.Resources.cancel;
@@ -472,7 +473,7 @@ namespace WebBrowserCS.ChromiumMode
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text, RefusePopups);
+                string result = Common.IGNet.Check_mode(text, RefusePopups);
                 if (result != "false") ChromiumWebBrowser1.Load(result);
                 ChromiumWebBrowser1.Load(text);
             }

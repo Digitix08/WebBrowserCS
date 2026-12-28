@@ -20,10 +20,10 @@ namespace WebBrowserCS.IEMode
     {
         public WebBrowserEx webBrowser1;
         FullScreenForm FullscreenForm;
-        IEExternalScript err;
-        IGNetworkHandler igNet = new IGNetworkHandler();
-        SCRErrorIE errForm = null;
-        ShortcutHandler shandle;
+        private readonly IEExternalScript err;
+        private readonly CommonBrowser Common = new CommonBrowser();
+        private readonly SCRErrorIE errForm = null;
+        private readonly ShortcutHandler shandle;
         string home = Properties.Settings.Default.HomePage;
         bool newtab = true;
         bool useExtJS = true;
@@ -41,7 +41,8 @@ namespace WebBrowserCS.IEMode
             InitializeComponent();
             InitIEWebview();
             IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;
-            string result = igNet.Check_mode(home, true);
+            Common.FormRequested += () => { return this; };
+            string result = Common.IGNet.Check_mode(home, true);
             if (result != "false") home = result;
             webNavigate(home, true);
             webNavigate(url, true);
@@ -139,8 +140,8 @@ namespace WebBrowserCS.IEMode
         {
             newtab = false;
             string urlHome = home;
-            if (igNet.Check_mode(urlHome) != "false")
-                urlHome = igNet.Check_mode(urlHome);
+            if (Common.IGNet.Check_mode(urlHome) != "false")
+                urlHome = Common.IGNet.Check_mode(urlHome);
             webBrowser1.Navigate(urlHome, "_blank");
             newtab = true;
             this.Close();
@@ -438,7 +439,7 @@ namespace WebBrowserCS.IEMode
         {
             toolStripProgressBar1.Style = ProgressBarStyle.Marquee;
             toolStripProgressBar1.Value = 50;
-            string result = igNet.Check_mode(e.Url.ToString());
+            string result = Common.IGNet.Check_mode(e.Url.ToString());
             if (result != "false")
             {
                 if (result != e.Url.ToString())
@@ -531,7 +532,7 @@ namespace WebBrowserCS.IEMode
         {
             if (text != null && text.Length > 0)
             {
-                string result = igNet.Check_mode(text, RefusePopups);
+                string result = Common.IGNet.Check_mode(text, RefusePopups);
                 if (result != "false") webBrowser1.Navigate(result);
                 webBrowser1.Navigate(text);
             }
