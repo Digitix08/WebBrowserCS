@@ -32,13 +32,16 @@ namespace WebBrowserCS
         string[] SupportedHTMLTypes = { ".htm", ".html", ".xhtm", ".xhtml", ".mhtm", ".mhtml" };
         int OpenTabs = 0, SelectedTab = 0, SelTabOld = 0, TabIDCounter = 0, charlimit = Properties.Settings.Default.MaxTitleLength;
         bool NoExtensions = false;
-        bool LoadedExtensions = false;
+        bool LoadedExtV1 = false;
+        bool LoadedExtV2 = false;
         public CommonBrowser Common;
         
         public ExtensionManager ExtMng;
         public EXTLogger ExtLog;
         public List<string[]> AvailTabs = new List<string[]>();
         List<ExtensionTab> ExtensionTabs = new List<ExtensionTab>();
+        List<ToolStripItem> ExtV1Ctrl = new List<ToolStripItem>();
+        List<ToolStripItem> ExtV2Ctrl = new List<ToolStripItem>();
         public BrowserCS()
         {
             InitializeComponent();
@@ -50,9 +53,12 @@ namespace WebBrowserCS
             defaultsearch = System.Convert.ToString(Properties.Settings.Default.DefaultSearch);
             Common = new CommonBrowser();
             Common.FormRequested += () => { return this; };
+            Common.NavigateNewTo += (url) => NewTab(url);
             ExtMng = Common.ExtMng;
             ExtMng.TabV1Launched += LoadTabOld;
             ExtMng.TabV2Launched += LoadTab;
+            ExtMng.ExtV1Ready += ExtV1Ready;
+            ExtMng.ExtV2Ready += ExtV2Ready;
             ExtLog = new EXTLogger();
         }
 
@@ -101,8 +107,8 @@ namespace WebBrowserCS
             {
                 string extensions = Properties.Settings.Default.EnabledExt;
                 string[] exts = extensions.Split(',');
-                if (exts.Contains("ExtV1")) ExtMng.LoadExtV1();
                 if (exts.Contains("ExtV2")) ExtMng.LoadExtV2();
+                if (exts.Contains("ExtV1")) ExtMng.LoadExtV1();
             }
             SelectTab(Tabs.TabCount - 1);
         }
@@ -256,28 +262,103 @@ namespace WebBrowserCS
         }
 
         //ecternal launch
-        public void ProcessTab(string Name, string Tag, string[] args, bool isNew = false)
+
+        private void ExtV2Ready(List<IExtension> tabs, List<IExtension> windows, List<IExtension> others)
         {
-            ToolStripMenuItem ext = new ToolStripMenuItem { Text = Name, Tag = Tag };
-            ToolStripMenuItem ext2 = new ToolStripMenuItem { Text = Name, Tag = Tag };
-            ToolStripMenuItem ext3 = new ToolStripMenuItem { Text = Name, Tag = Tag };
-            ext.Click += Ext_Tab_Click; ext2.Click += Ext_Tab_Click; ext3.Click += Ext_Tab_Click;
-            if (!LoadedExtensions)
+            foreach (ToolStripItem item in ExtV2Ctrl) item.Dispose();
+            ExtV2Ctrl.Clear();
+            LoadedExtV2 = false;
+            foreach (IExtension tab in tabs)
             {
-                MoreContextMenuStrip.Items.Add(new ToolStripSeparator());
-                LoadedExtensions = true;
+                string Name = tab.Name;
+                string Id = tab.Id;
+                ProcessTab(Name, Id, true);
             }
+
+            foreach(IExtension window in windows)
+            {
+                string Name = window.Name;
+                string Id = window.Id;
+                ProcessWindow(Name, Id, true);
+            }
+        }
+
+        private void ExtV1Ready(List<DummyTab> tabs, List<DummyWindow> windows)
+        {
+            foreach (ToolStripItem item in ExtV1Ctrl) item.Dispose();
+            ExtV1Ctrl.Clear();
+            LoadedExtV1 = false;
+            foreach (DummyTab tab in tabs)
+            {
+                string Name = tab.Name;
+                string Id = tab.Id;
+                ProcessTab(Name, Id);
+            }
+
+            foreach (DummyWindow window in windows)
+            {
+                string Name = window.Name;
+                string Id = window.Id;
+                ProcessWindow(Name, Id);
+            }
+        }
+
+        private ToolStripMenuItem CreateExtensionMenuItem(string Name, string Id, EventHandler Handler)
+        {
+            ToolStripMenuItem item = new ToolStripMenuItem
+            {
+                Text = Name,
+                Tag = Id
+            };
+
+            item.Click += Handler;
+            return item;
+        }
+
+        private void ProcessTab(string Name, string Id, bool IsNew = false)
+        {
+            ToolStripMenuItem ext = CreateExtensionMenuItem(Name, Id, Ext_Tab_Click);
+            ToolStripMenuItem ext2 = CreateExtensionMenuItem(Name, Id, Ext_Tab_Click);
+            ToolStripMenuItem ext3 = CreateExtensionMenuItem(Name, Id, Ext_Tab_Click);
+            if (IsNew)
+            {
+                ExtV2Ctrl.AddRange(new[] { ext, ext2, ext3 });
+                if (!LoadedExtV2)
+                {
+                    ToolStripSeparator sp2 = new ToolStripSeparator();
+                    ToolStripMenuItem info2 = new ToolStripMenuItem() { Text = "Extensions...", Enabled = false };
+                    MoreContextMenuStrip.Items.Add(sp2);
+                    MoreContextMenuStrip.Items.Add(info2);
+                    ExtV2Ctrl.AddRange(new ToolStripItem[] { sp2, info2 });
+                    LoadedExtV2 = true;
+                }
+            }
+            else
+            {
+                ExtV1Ctrl.AddRange(new[] { ext, ext2, ext3 });
+                if (!LoadedExtV1)
+                {
+                    ToolStripSeparator sp1 = new ToolStripSeparator();
+                    ToolStripMenuItem info1 = new ToolStripMenuItem() { Text = "Legacy Extensions...", Enabled = false };
+                    MoreContextMenuStrip.Items.Add(sp1);
+                    MoreContextMenuStrip.Items.Add(info1);
+                    ExtV1Ctrl.AddRange(new ToolStripItem[] { sp1, info1 });
+                    LoadedExtV1 = true;
+                }
+            }
+
             newTabToolStripMenuItem.DropDownItems.Add(ext);
             tabContextMenu.Items.Add(ext2);
             MoreContextMenuStrip.Items.Add(ext3);
-            AvailTabs.Add(new string[] { ext.Text, "NewUserTab", args[1] });
+            AvailTabs.Add(new string[] { Name, "NewUserTab", Id });
         }
 
-        public void ProcessWindow(string Name, string Tag, string[] args, bool isNew = false)
+        private void ProcessWindow(string Name, string Id, bool IsNew = false)
         {
-            ToolStripMenuItem ext = new ToolStripMenuItem { Text = Name, Tag = Tag };
+            ToolStripMenuItem ext = CreateExtensionMenuItem(Name, Id, Ext_Click);
+            if(IsNew) ExtV2Ctrl.Add(ext);
+            else ExtV1Ctrl.Add(ext);
             newWindowToolStripMenuItem.DropDownItems.Add(ext);
-            ext.Click += Ext_Click;
         }
 
         private void Ext_Click(object sender, EventArgs e)

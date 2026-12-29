@@ -96,7 +96,7 @@ namespace WebBrowserCS.CtrlObj
                     default: return actHome;
                 }
             }
-            catch { return "false"; }
+            catch { throw; return "false"; }
         }
 
         private async void checkOnlinePage()

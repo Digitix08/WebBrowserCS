@@ -324,7 +324,9 @@ namespace WebBrowserCS
             this.Controls.Add(this.tableLayoutPanel1);
             this.Name = "DeveloperOptions";
             this.Text = "DeveloperOptions";
+            this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.DeveloperOptions_FormClosing);
             this.Load += new System.EventHandler(this.DeveloperOptions_Load);
+            this.VisibleChanged += new System.EventHandler(this.DeveloperOptions_VisibleChanged);
             this.tableLayoutPanel1.ResumeLayout(false);
             this.panel1.ResumeLayout(false);
             this.panel1.PerformLayout();

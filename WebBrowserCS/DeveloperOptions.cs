@@ -17,13 +17,17 @@ namespace WebBrowserCS
         Form mainBrowser;
         CommonBrowser browser;
         bool browserReady = false;
+        bool isClosing = false;
+        bool warned = false;
 
         public DeveloperOptions(CommonBrowser host)
         {
             browser = host;
+            browser.ExtMng.ExtV2Ready += (t, w, o) => { LoadExtensions(); };
             mainBrowser = host.GetForm();
             if (mainBrowser != null)
             {
+                browserReady = true;
                 mainBrowser.FormClosing += MainBrowser_FormClosing;
             }
             InitializeComponent();
@@ -36,26 +40,34 @@ namespace WebBrowserCS
 
         private void DeveloperOptions_Load(object sender, EventArgs e)
         {
-            DialogResult ds =
-                MessageBox.Show("This menu is only designed for developers." + Environment.NewLine +
-                "Messing with settings in here WILL mess your browser!" + Environment.NewLine +
-                "Do you want to continue?",
-                "These settings WILL void your warranty!",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Warning);
-            if (ds != DialogResult.Yes) FormClose();
-            else
+            ShowWarn();
+        }
+
+        private void ShowWarn()
+        {
+            if (!warned)
             {
-                OLHomepageTextBox.Text = Properties.Settings.Default.OLHome;
-                BrowserPrefixTextBox.Text = Properties.Settings.Default.BrowserPrefix;
-                string extensions = Properties.Settings.Default.EnabledExt;
-                string[] exts = extensions.Split(',');
-                if (exts.Contains("ExtV1")) ExtV1CheckBox.Checked = true;
-                if (exts.Contains("ExtV2")) ExtV2CheckBox.Checked = true;
+                DialogResult ds = MessageBox.Show("This menu is only designed for developers." + Environment.NewLine +
+                    "Messing with settings in here WILL mess your browser!" + Environment.NewLine +
+                    "Do you want to continue?",
+                    "These settings WILL void your warranty!",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Warning);
+                if (ds != DialogResult.Yes) { FormClose(); return; }
+                else warned = true;
             }
+            if (!warned) return;
+
+            OLHomepageTextBox.Text = Properties.Settings.Default.OLHome;
+            BrowserPrefixTextBox.Text = Properties.Settings.Default.BrowserPrefix;
+            string extensions = Properties.Settings.Default.EnabledExt;
+            string[] exts = extensions.Split(',');
+            if (exts.Contains("ExtV1")) ExtV1CheckBox.Checked = true;
+            if (exts.Contains("ExtV2")) ExtV2CheckBox.Checked = true;
             mainBrowser = browser.GetForm();
             if (mainBrowser != null)
             {
+                browserReady = true;
                 mainBrowser.FormClosing += MainBrowser_FormClosing;
             }
         }
@@ -68,7 +80,6 @@ namespace WebBrowserCS
         private void LoadExtV2_Click(object sender, EventArgs e)
         {
             browser.ExtMng.LoadExtV2();
-            LoadExtensions();
         }
 
         private void LoadExtensions()
@@ -104,12 +115,22 @@ namespace WebBrowserCS
 
         private void FormClose()
         {
-            if (!browserReady)
+            mainBrowser = browser.GetForm();
+            if (mainBrowser != null)
             {
-                if (browser.GetForm()?.Visible != true)
-                mainBrowser.Close();
+                if (mainBrowser.Visible != true)
+                {
+                    mainBrowser.Close();
+                    isClosing = true;
+                    this.Close();
+                }
+                else this.Visible = false;
             }
-            this.Close();
+            else
+            {
+                isClosing = true;
+                this.Close();
+            }
         }
 
         private void AddHist_Click(object sender, EventArgs e)
@@ -150,6 +171,20 @@ namespace WebBrowserCS
                 "Restart needed",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+        }
+
+        private void DeveloperOptions_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!isClosing)
+            {
+                e.Cancel = true;
+                FormClose();
+            }
+        }
+
+        private void DeveloperOptions_VisibleChanged(object sender, EventArgs e)
+        {
+            if (((Control)sender).Visible)ShowWarn();
         }
     }
 }

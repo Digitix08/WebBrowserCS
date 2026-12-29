@@ -26,6 +26,10 @@ namespace WebBrowserCS.Extensions
         public event OnTabV1Launched TabV1Launched;
         public delegate void OnTabV2Launched(string id, IntPtr handle, IExtension extension);
         public event OnTabV2Launched TabV2Launched;
+        public delegate void OnExtV1Ready(List<DummyTab> tabs, List<DummyWindow>windows);
+        public event OnExtV1Ready ExtV1Ready;
+        public delegate void OnExtV2Ready(List<IExtension> tabs, List<IExtension> windows, List<IExtension>others);
+        public event OnExtV2Ready ExtV2Ready;
 
         public ExtensionManager(CommonBrowser common)
         {
@@ -37,12 +41,19 @@ namespace WebBrowserCS.Extensions
 
         public void LoadExtV1()
         {
+            ExtV1Tabs.Clear();
+            ExtV1Windows.Clear();
             ExtV1Load.LoadExtensions();
+            ExtV1Ready?.Invoke(ExtV1Tabs, ExtV1Windows);
         }
         
         public void LoadExtV2()
         {
+            ExtV2Tabs.Clear();
+            ExtV2Windows.Clear();
+            ExtV2Others.Clear();
             ExtV2Load.LoadExtensions();
+            ExtV2Ready?.Invoke(ExtV2Tabs, ExtV2Windows, ExtV2Others);
         }
 
         public void ShowExtLog()
