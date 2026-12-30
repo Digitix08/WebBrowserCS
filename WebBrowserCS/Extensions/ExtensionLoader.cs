@@ -14,6 +14,7 @@ namespace WebBrowserCS.Extensions
         ExtensionManager Host;
         string ExtFile = "AvailableExtensions.txt";
         string[] ExtDelimit = new string[] { "_;_" };
+        private readonly string nl = Environment.NewLine;
         public ExtensionLoader(ExtensionManager caller)
         {
             Host = caller;
@@ -45,28 +46,7 @@ namespace WebBrowserCS.Extensions
                             line = line.Substring(line.IndexOf("_;_") + 3, line.Length - line.IndexOf("_;_") - 3);
                             string[] args = line.Split(ExtDelimit, StringSplitOptions.None);
                             if (args.Length >= 3) { if (args[2] == "isTab") { isTab = true; } }
-                            string Tag = line;
-                            string root = Directory.GetCurrentDirectory();
-                            string path = null;
-                            if (File.Exists(Path.Combine(root, args[0])))
-                                path = Path.Combine(root, args[0]);
-                            else if (File.Exists(Path.Combine(root, "extensions", args[0])))
-                                path = Path.Combine(root, "extensions", args[0]);
-                            else
-                            {
-                                string extensions = Path.Combine(root, "Extensions");
-                                string pathExt;
-                                foreach (string folder in Directory.GetDirectories(extensions))
-                                {
-                                    pathExt = Path.Combine(folder, args[0]);
-
-                                    if (File.Exists(pathExt))
-                                    {
-                                        path = pathExt;
-                                        break;
-                                    }
-                                }
-                            }
+                            string path = Host.ResolveDLL(args[0]);
                             if (path != null)
                             {
                                 Host.ResolvePath(Path.GetDirectoryName(path));
@@ -95,17 +75,17 @@ namespace WebBrowserCS.Extensions
 
             if (window == null && tab == null)
             {
-                ErrorExtension("Invalid extension: The extension you are trying to start does not exist." + Environment.NewLine + "ID: " + Id);
+                ErrorExtension("Invalid extension: The extension you are trying to start does not exist." + nl + "ID: " + Id);
                 return;
             }
             if (tab == null && IsTab)
             {
-                ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "ID: " + Id);
+                ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + nl + "ID: " + Id);
                 return;
             }
             if (window == null && !IsTab)
             {
-                ErrorExtension("Invalid extension call mode: The extension you are using does not support windows." + Environment.NewLine + "ID: " + Id);
+                ErrorExtension("Invalid extension call mode: The extension you are using does not support windows." + nl + "ID: " + Id);
                 return;
             }
             if (IsTab)
@@ -144,12 +124,12 @@ namespace WebBrowserCS.Extensions
                         {
                             Host.LoadTab(Id, tab, tabCtrl);
                         }
-                        else ErrorExtension("The call did not return the adequate contents for a tab");
+                        else ErrorExtension("The call did not return the adequate contents for a tab" + nl + "Details:" + nl + loc + nl + "Name: " + name);
                     }
                     catch (Exception ex)
                     {
-                        if (ex is System.BadImageFormatException) { ErrorExtension("Invalid extension runtime version: The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
-                        else if (ex is System.ArgumentNullException) { ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name); }
+                        if (ex is System.BadImageFormatException) { LogExtError("Invalid extension runtime version; 32 bit extensions need the anycpu build!" + nl + "The build you are using is not compatible with this extension." + nl + "Details:" + nl + loc + nl + "Name: " + name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                        else if (ex is System.ArgumentNullException) { LogExtError("Invalid extension call mode: The extension you are using does not support tabs." + nl + "Details:" + nl + loc + nl + "Name: " + name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
                         else LogExtError(ex.ToString(), ex.StackTrace, ex.Source, ex.HResult.ToString());
                     }
                     finally
@@ -167,7 +147,8 @@ namespace WebBrowserCS.Extensions
                     }
                     catch (Exception ex)
                     {
-                        if (ex is System.BadImageFormatException) { MessageBox.Show("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + loc + Environment.NewLine + "Name: " + name, "Invalid extension runtime version"); }
+                        if (ex is System.BadImageFormatException) { LogExtError("Invalid extension runtime version; 32 bit extensions need the anycpu build!" + nl + "The build you are using is not compatible with this extension." + nl + "Details:" + nl + loc + nl + "Name: " + name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                        else if (ex is System.ArgumentNullException) { LogExtError("Invalid extension call mode: The extension you are using does not support windows." + nl + "Details:" + nl + loc + nl + "Name: " + name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
                         else LogExtError(ex.ToString(), ex.StackTrace, ex.Source, ex.HResult.ToString());
                     }
                     finally
@@ -187,7 +168,6 @@ namespace WebBrowserCS.Extensions
         }
         public void LogExtError(string message, string stacktrace, string source, string hresult)
         {
-            string nl = Environment.NewLine;
             string msg = "Exception in Extension!" + nl
                 + "Message: " + message + nl
                 + "On: " + source + nl

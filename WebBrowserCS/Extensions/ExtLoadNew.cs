@@ -35,6 +35,7 @@ namespace WebBrowserCS.Extensions
         ExtensionManager Host;
         string ExtFile = "AvailableExtensions.txt";
         string[] ExtDelimit = new string[] { "_;_" };
+        private readonly string nl = Environment.NewLine;
         public ExtensionLoaderNew(ExtensionManager caller)
         {
             Host = caller;
@@ -45,90 +46,96 @@ namespace WebBrowserCS.Extensions
             TheHost = new ExtLoadHost();
             TheHost.SetLoader(this);
 
-            if (File.Exists(ExtFile)) using (StreamReader extens = new StreamReader(ExtFile)){
-                string line = extens.ReadLine();
-                while (line != null)
+            if (File.Exists(ExtFile)) using (StreamReader extens = new StreamReader(ExtFile))
                 {
-                    if (!String.IsNullOrWhiteSpace(line) && line[0] != '#')
+                    string line = extens.ReadLine();
+                    while (line != null)
                     {
-                        //we care about args[1]
-                        //string Name = line.Substring(0, line.IndexOf("_;_"));
-                        //to identify later
-                        // (Host);
-                        //
+                        if (!String.IsNullOrWhiteSpace(line) && line[0] != '#')
+                        {
+                            //we care about args[1]
+                            //string Name = line.Substring(0, line.IndexOf("_;_"));
+                            //to identify later
+                            // (Host);
+                            //
 
-                        line = line.Substring(line.IndexOf("_;_") + 3, line.Length - line.IndexOf("_;_") - 3);
-                        string[] args = line.Split(ExtDelimit, StringSplitOptions.None);
-                        string path = Directory.GetCurrentDirectory() + "\\" + args[0];
-                        Assembly DLL;
-
-                        if (File.Exists(path)) { try
+                            line = line.Substring(line.IndexOf("_;_") + 3, line.Length - line.IndexOf("_;_") - 3);
+                            string[] args = line.Split(ExtDelimit, StringSplitOptions.None);
+                            Assembly DLL;
+                            string path = Host.ResolveDLL(args[0]);
+                            if (path != null)
                             {
-                                DLL = Assembly.LoadFile(path);
-                                foreach (Type type in DLL.GetTypes())
+                                Host.ResolvePath(Path.GetDirectoryName(path));
+                                args[0] = path;
+                                try
                                 {
-                                    if (typeof(IExtension).IsAssignableFrom(type) && !type.IsInterface && !type.IsAbstract)
+                                    DLL = Assembly.LoadFile(path);
+                                    foreach (Type type in DLL.GetTypes())
                                     {
-                                        var ext = (IExtension)Activator.CreateInstance(type);
-                                        ext.OnLoaded();
-
-                                        //detect features
-                                        if (ext is ITab)
+                                        if (typeof(IExtension).IsAssignableFrom(type) && !type.IsInterface && !type.IsAbstract)
                                         {
-                                            Host.ProcessTab(ext); //to be filled
-                                        }
+                                            var ext = (IExtension)Activator.CreateInstance(type);
+                                            ext.OnLoaded();
 
-                                        if (ext is IWindow winExt)
-                                        {
-                                            Host.ProcessWindow(ext);
-                                        }
+                                            //detect features
+                                            if (ext is ITab)
+                                            {
+                                                Host.ProcessTab(ext); //to be filled
+                                            }
 
-                                        if (!(ext is ITab) && !(ext is IWindow))
-                                        {
-                                            Host.ProcessOther(ext);
-                                            ext.Initialize(TheHost);
-                                        }
+                                            if (ext is IWindow winExt)
+                                            {
+                                                Host.ProcessWindow(ext);
+                                            }
 
-                                        if (ext is ICommands cmdExt)
-                                        {
-                                            //foreach (var cmd in cmdExt.GetCommands()) ;
-                                            //Host.RegisterCommand(cmd);
-                                        }
+                                            if (!(ext is ITab) && !(ext is IWindow))
+                                            {
+                                                Host.ProcessOther(ext);
+                                                ext.Initialize(TheHost);
+                                            }
 
-                                        if (ext is ILoadable loadExt)
-                                        {
-                                            // this extension can load other extensions
+                                            if (ext is ICommands cmdExt)
+                                            {
+                                                //foreach (var cmd in cmdExt.GetCommands()) ;
+                                                //Host.RegisterCommand(cmd);
+                                            }
+
+                                            if (ext is ILoadable loadExt)
+                                            {
+                                                // this extension can load other extensions
+                                            }
                                         }
                                     }
                                 }
+                                catch (Exception ex)
+                                {
+                                    if (ex is System.BadImageFormatException) { LogExtError("Invalid extension runtime version; 32 bit extensions need the anycpu build!" + nl + "The build you are using is not compatible with this extension." + nl + "Details:" + nl + "IGExtension v2" + nl + "Details:" + nl + path + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                                    else if (ex is System.ArgumentNullException) { LogExtError("Invalid extension call mode: The extension you are trying to load is not V2." + nl + "Details:" + nl + "IGExtension v2" + nl + "Details:" + nl + path + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                                    else { LogExtError(ex.ToString(), ex.StackTrace, ex.Source, ex.HResult.ToString()); }
+                                }
                             }
-                            catch (Exception ex)
-                            {
-                                if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { LogExtError("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Details:" + Environment.NewLine + path + Environment.NewLine + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
-                                else { LogExtError(ex.Message, ex.StackTrace, ex.Source, ex.HResult.ToString()); }
-                            }
+                            else { ErrorExtension("The file " + path + " does not exist"); }
                         }
-                        else { ErrorExtension("The file " + path + " does not exist"); }
+                        line = extens.ReadLine();
                     }
-                    line = extens.ReadLine();
                 }
-            }
         }
+
         public void LaunchExtension(IExtension window, IExtension tab, string Id, bool IsTab, string vars = "")
         {
             if (!(window is IWindow) && !(tab is ITab))
             {
-                ErrorExtension("Invalid extension: The extension you are trying to start cannot be started." + Environment.NewLine + "ID: " + Id);
+                ErrorExtension("Invalid extension: The extension you are trying to start cannot be started." + nl + "ID: " + Id);
                 return;
             }
             if (IsTab && !(tab is ITab))
             {
-                ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + Environment.NewLine + "ID: " + Id);
+                ErrorExtension("Invalid extension call mode: The extension you are using does not support tabs." + nl + "ID: " + Id);
                 return;
             }
             if (!IsTab && !(window is IWindow))
             {
-                ErrorExtension("Invalid extension call mode: The extension you are using does not support windows." + Environment.NewLine + "ID: " + Id);
+                ErrorExtension("Invalid extension call mode: The extension you are using does not support windows." + nl + "ID: " + Id);
                 return;
             }
             if (IsTab)
@@ -146,9 +153,9 @@ namespace WebBrowserCS.Extensions
                 }
                 catch (Exception ex)
                 {
-                    if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { MessageBox.Show("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + tab.Name, "Invalid extension runtime version. 32 bit extensions need the anycpu build!"); }
-                    else if (ex is System.ArgumentNullException) { MessageBox.Show("The extension you are using does not support tabs." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + tab.Name, "Invalid extension call mode"); }
-                    else { LogExtError(ex.Message, ex.StackTrace, ex.Source, ex.HResult.ToString()); }
+                    if (ex is System.BadImageFormatException) { LogExtError("Invalid extension runtime version; 32 bit extensions need the anycpu build!" + nl + "The build you are using is not compatible with this extension." + nl + "Details:" + nl + "IGExtension v2" + nl + "Name: " + tab.Name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                    else if (ex is System.ArgumentNullException) { LogExtError("Invalid extension call mode: The extension you are using does not support tabs." + nl + "Details:" + nl + "IGExtension v2" + nl + "Name: " + tab.Name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                    else { LogExtError(ex.ToString(), ex.StackTrace, ex.Source, ex.HResult.ToString()); }
                 }
             }
             else
@@ -164,8 +171,9 @@ namespace WebBrowserCS.Extensions
                 }
                 catch (Exception ex)
                 {
-                    if (ex is System.BadImageFormatException || ex is System.Reflection.TargetInvocationException) { LogExtError("The build you are using is not compatible with this extension." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + window.Name + Environment.NewLine + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
-                    else if (ex is System.ArgumentNullException) { LogExtError("The extension you are using does not support windows." + Environment.NewLine + "Details:" + Environment.NewLine + "IGExtension v2" + Environment.NewLine + "Name: " + window.Name + Environment.NewLine + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                    if (ex is System.BadImageFormatException) { LogExtError("Invalid extension runtime version; 32 bit extensions need the anycpu build!" + nl + "The build you are using is not compatible with this extension." + nl + "Details:" + nl + "IGExtension v2" + nl + "Name: " + tab.Name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                    else if (ex is System.ArgumentNullException) { LogExtError("Invalid extension call mode: The extension you are using does not support windows." + nl + "Details:" + nl + "IGExtension v2" + nl + "Name: " + tab.Name + nl + "More Info: " + ex.Message, ex.StackTrace, ex.StackTrace, ex.HResult.ToString()); }
+                    else { LogExtError(ex.ToString(), ex.StackTrace, ex.Source, ex.HResult.ToString()); }
                 }
             }
         }
@@ -180,11 +188,11 @@ namespace WebBrowserCS.Extensions
         }
         public void LogExtError(string message, string stacktrace, string source, string hresult)
         {
-            string msg = "Exception in Extension!" + Environment.NewLine
-                + "Message: " + message + Environment.NewLine
-                + "HRESULT: " + hresult + Environment.NewLine
-                + "Stack Trace:" + Environment.NewLine
-                + stacktrace + Environment.NewLine;
+            string msg = "Exception in Extension!" + nl
+                + "Message: " + message + nl
+                + "HRESULT: " + hresult + nl
+                + "Stack Trace:" + nl
+                + stacktrace + nl;
             ErrorExtension(msg);
         }
         public string ProcessURI(string uri, bool RefusePopups)

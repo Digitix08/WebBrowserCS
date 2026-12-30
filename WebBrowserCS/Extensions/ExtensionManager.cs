@@ -85,6 +85,32 @@ namespace WebBrowserCS.Extensions
             }
         }
 
+        public string ResolveDLL(string DLLName)
+        {
+            string root = Directory.GetCurrentDirectory();
+            string path = null;
+            if (File.Exists(Path.Combine(root, DLLName)))
+                path = Path.Combine(root, DLLName);
+            else if (File.Exists(Path.Combine(root, "extensions", DLLName)))
+                path = Path.Combine(root, "extensions", DLLName);
+            else
+            {
+                string extensions = Path.Combine(root, "Extensions");
+                string pathExt;
+                foreach (string folder in Directory.GetDirectories(extensions))
+                {
+                    pathExt = Path.Combine(folder, DLLName);
+
+                    if (File.Exists(pathExt))
+                    {
+                        path = pathExt;
+                        break;
+                    }
+                }
+            }
+            return path;
+        }
+
         public void ResolvePath(string path)
         {
             if (!ResolvedPaths.Contains(path))
