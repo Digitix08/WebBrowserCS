@@ -37,7 +37,7 @@ namespace WebBrowserCS.IEMode
             err = new IEExternalScript();
             errForm = err.createStandaloneElement(this);
             shandle = new ShortcutHandler(this);
-            shandle.ShortcutKeyPress += ShortcutKeyPress;
+            shandle.ShortcutKeyPress += ProcessCmdKey;
             InitializeComponent();
             InitIEWebview();
             IconColwidth = MainLayoutPanel.ColumnStyles[0].Width;

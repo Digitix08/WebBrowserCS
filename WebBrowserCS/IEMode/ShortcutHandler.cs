@@ -20,18 +20,14 @@ namespace WebBrowserCS.IEMode
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(int vKey);
 
-        public delegate bool OnShortcutKeyPress(Keys key);
+        public delegate bool OnShortcutKeyPress(ref Message msg, Keys key);
         public event OnShortcutKeyPress ShortcutKeyPress;
-
-        private readonly HashSet<Keys> pressedKeys = new HashSet<Keys>();
-        private readonly HashSet<Keys> swallowedKeys = new HashSet<Keys>();
 
         private const int WM_KEYUP = 0x0101;
         private const int WM_SYSKEYDOWN = 0x0104;
         private const int WM_SYSKEYUP = 0x0105;
         private const int WM_SYSCHAR = 0x0106;
         private const int WM_CHAR = 0x0102;
-        bool processingShortcut = false;
 
         public ShortcutHandler(Control targetControl)
         {
@@ -86,7 +82,7 @@ namespace WebBrowserCS.IEMode
             Keys modifiers = Control.ModifierKeys;
             Keys keyData = key | modifiers;
 
-            return ShortcutKeyPress?.Invoke(keyData) == true;
+            return ShortcutKeyPress?.Invoke(ref m, keyData) == true;
         }
 
         public void Dispose()

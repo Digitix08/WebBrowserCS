@@ -1,7 +1,10 @@
 ﻿using IGExtensionCS;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -10,6 +13,12 @@ using WebBrowserCS.CtrlObj;
 
 namespace WebBrowserCS.Extensions
 {
+    public class ExtensionLoc
+    {
+        public string Id;
+        public string Path;
+    }
+
     public class ExtensionManager
     {
         public CommonBrowser Common;
@@ -19,8 +28,10 @@ namespace WebBrowserCS.Extensions
         public List<IExtension> ExtV2Tabs = new List<IExtension>();
         public List<IExtension> ExtV2Windows = new List<IExtension>();
         public List<IExtension> ExtV2Others = new List<IExtension>();
+        public List<ExtensionLoc> ExtV2Locations = new List<ExtensionLoc>();
         public List<DummyTab> ExtV1Tabs = new List<DummyTab>();
         public List<DummyWindow> ExtV1Windows = new List<DummyWindow>();
+        public List<string> ResolvedPaths = new List<string>();
 
         public delegate void OnTabV1Launched(string id, DummyTab metadata, Control extension);
         public event OnTabV1Launched TabV1Launched;
@@ -68,6 +79,64 @@ namespace WebBrowserCS.Extensions
             {
                 byte[] hash = sha.ComputeHash(Encoding.UTF8.GetBytes(seed));
                 return new Guid(hash.Take(16).ToArray()).ToString();
+            }
+        }
+
+        public string ResolveDLL(string DLLName)
+        {
+            string root = Directory.GetCurrentDirectory();
+            string path = null;
+            if (File.Exists(Path.Combine(root, DLLName)))
+                path = Path.Combine(root, DLLName);
+            else if (File.Exists(Path.Combine(root, "extensions", DLLName)))
+                path = Path.Combine(root, "extensions", DLLName);
+            else
+            {
+                string extensions = Path.Combine(root, "Extensions");
+                string pathExt;
+                foreach (string folder in Directory.GetDirectories(extensions))
+                {
+                    pathExt = Path.Combine(folder, DLLName);
+
+                    if (File.Exists(pathExt))
+                    {
+                        path = pathExt;
+                        break;
+                    }
+                }
+            }
+            return path;
+        }
+
+        public void ResolvePath(string path)
+        {
+            if (!ResolvedPaths.Contains(path))
+            {
+                AppDomain.CurrentDomain.AssemblyResolve += (sender, e) => // THIS, this is the only way we can load .net things
+                {
+                    string dll = new AssemblyName(e.Name).Name + ".dll";
+
+                    string folder = path;
+                    string dependency = Path.Combine(folder, dll);
+
+                    if (File.Exists(dependency))
+                        return Assembly.LoadFrom(dependency);
+                    else
+                    {
+                        string[] matches = Directory.GetFiles(
+                            folder,
+                            dll,
+                            SearchOption.AllDirectories
+                            );
+                        if (matches.Length > 0)
+                        {
+                            return Assembly.LoadFrom(matches[0]);
+                        }
+                    }
+
+                    return null;
+                };
+                ResolvedPaths.Add(path);
             }
         }
 
@@ -124,14 +193,14 @@ namespace WebBrowserCS.Extensions
         {
             if (args[0] != null && args[1] != null)
             {
-                DummyTab OldTab = new DummyTab()
+                DummyWindow OldTab = new DummyWindow()
                 {
                     Name = Name,
                     DllName = args[0],
                     ClassName = args[1],
                     Id = CalculateGUID(Name + ":" + args[0] + "." + args[1])
                 };
-                ExtV1Tabs.Add(OldTab);
+                ExtV1Windows.Add(OldTab);
             }
         }
         public void ProcessWindow(IExtension extension)

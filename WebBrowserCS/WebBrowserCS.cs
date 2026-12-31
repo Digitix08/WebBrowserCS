@@ -148,6 +148,25 @@ namespace WebBrowserCS
             }
         }
 
+        private bool ShortcutKeyPress(Keys keyData)
+        {
+            if (IsShortcut(keyData, Keys.Control, Keys.W))
+            {
+                CloseTab(null);
+            }
+            if (IsShortcut(keyData, Keys.Control, Keys.F4))
+            {
+                CloseTab(null);
+            }
+            return false;
+        }
+
+        private bool IsShortcut(Keys keyData, Keys modifier, Keys key)
+        {
+            return (keyData & Keys.Modifiers) == modifier &&
+                   (keyData & Keys.KeyCode) == key;
+        }
+
         public void IERedirect()
         {
             IEWindow NewIE = new IEWindow();
@@ -159,6 +178,8 @@ namespace WebBrowserCS
         private void AddTab(Panel pnl, object btn)
         {
             TabPage myTabPage = new TabPage();
+            TabIDCounter++;
+            FaviconList.Images.Add("tab_" + TabIDCounter, Properties.Resources.globe_16);
             if (Tabs.SelectedIndex == 0 && Tabs.TabCount > 1)
             {
                 Tabs.TabPages.Insert(Tabs.SelectedIndex + 1, myTabPage);
@@ -169,6 +190,7 @@ namespace WebBrowserCS
                 Tabs.TabPages.Insert(Tabs.SelectedIndex, myTabPage);
                 Tabs.SelectedIndex -= 1;
             }
+            myTabPage.ImageKey = "tab_" + TabIDCounter;
             myTabPage.Controls.Add(pnl);
             myTabPage.Text = pnl.Text;
             pnl.Dock = DockStyle.Fill;
@@ -245,6 +267,14 @@ namespace WebBrowserCS
                 c.Dispose();
                 OpenTabsLabel.Text = (Tabs.TabCount).ToString() + " tabs open";
             }
+        }
+
+        internal Panel createTab(string text = null, string tag = null)
+        {
+            Panel myTabPage = new Panel() { Margin = Padding.Empty, BackColor = SystemColors.Control };
+            if (tag != null) myTabPage.Tag = tag;
+            if (text != null) myTabPage.Text = text;
+            return myTabPage;
         }
 
         public CancellationTokenSource SetTimeout(Action action, int millis)
@@ -425,13 +455,28 @@ namespace WebBrowserCS
                     NewTab(home, "IETab");
                 }
             }
+            else if (e.Button == MouseButtons.Middle)
+            {
+                for (int i = 0; i < this.Tabs.TabCount; i++)
+                {
+                    Rectangle r = this.Tabs.GetTabRect(i);
+                    if (r.Contains(e.Location))
+                    {
+                        this.Tabs.SelectedIndex = i; // i is the index of tab under cursor
+                        break;
+                    }
+                }
+                CloseTab(null);
+            }
         }
 
-        internal void NewIETab(string url, TabPage tab)
+        internal void NewIETab(string url, Panel tab)
         {
             string title = "IETab " + (Tabs.TabCount + 1).ToString();
             tab.Text = title;
+            tab.Tag = title;
             IEWebview newTab = new IEWebview(url, this);
+            AddTab(tab, null);
             tab.Controls.Add(newTab);
             newTab.Dock = DockStyle.Fill;
             newTab.TitleChanged += ChangeTitle;
@@ -439,11 +484,13 @@ namespace WebBrowserCS
             newTab.FaviconChanged += ChangeFavicon;
         }
 
-        internal void NewChromiumTab(string url, TabPage tab)
+        internal void NewChromiumTab(string url, Panel tab)
         {
-            string title = "ChrTab " + (OpenTabs + 1).ToString();
+            string title = "ChrTab " + (Tabs.TabCount + 1).ToString();
             tab.Text = title;
+            tab.Tag = title;
             ChromeWebview ChromeTab = new ChromeWebview(url);
+            AddTab(tab, null);
             tab.Controls.Add(ChromeTab);
             ChromeTab.Dock = DockStyle.Fill;
             ChromeTab.TitleChanged += ChangeTitle;
@@ -451,13 +498,15 @@ namespace WebBrowserCS
             ChromeTab.FaviconChanged += ChangeFavicon;
         }
 
-        internal void NewFileTab(string path, TabPage tab)
+        internal void NewFileTab(string path, Panel tab)
         {
             string title = "FileTab " + (Tabs.TabCount + 1).ToString();
             tab.Text = title;
+            tab.Tag = title;
             FileTab newTab;
             if (path != "NewFile") { newTab = new FileTab(path); }
             else newTab = new FileTab();
+            AddTab(tab, null);
             tab.Controls.Add(newTab);
             newTab.Dock = DockStyle.Fill;
             newTab.TitleChanged += ChangeTitle;
@@ -614,20 +663,7 @@ namespace WebBrowserCS
             {
                 if (OpenTabs <= 5)
                 {
-                    TabPage myTabPage = new TabPage();
-                    TabIDCounter++;
-                    FaviconList.Images.Add("tab_" + TabIDCounter, Properties.Resources.globe_16);
-                    if (Tabs.SelectedIndex == 0 && Tabs.TabCount > 1)
-                    {
-                        Tabs.TabPages.Insert(Tabs.SelectedIndex + 1, myTabPage);
-                        Tabs.SelectedIndex += 1;
-                    }
-                    else
-                    {
-                        Tabs.TabPages.Insert(Tabs.SelectedIndex, myTabPage);
-                        Tabs.SelectedIndex -= 1;
-                    }
-                    myTabPage.ImageKey = "tab_" + TabIDCounter;
+                    Panel myTabPage = createTab();
                     switch (NewTabType)
                     {
                         case ("IETab"): NewIETab(URL, myTabPage); break;
@@ -640,10 +676,14 @@ namespace WebBrowserCS
                     }
                     OpenTabsLabel.Text = (Tabs.TabCount - 1).ToString() + " tabs open";
                     OpenTabs++;
-                    var timeout = SetTimeout(() =>
+                    if (Tabs.TabCount >= 2)
                     {
-                        if (OpenTabs > 1) OpenTabs--;
-                    }, 1000);
+                        var timeout = SetTimeout(() =>
+                        {
+                            if (OpenTabs > 1) OpenTabs--;
+                        }, 1000);
+                    }
+                    else OpenTabs = 0;
                 }
                 else MessageBox.Show("Too many tabs opened in a second. Press OK and try again", "Too many tabs opened in a second");
             }
@@ -777,6 +817,14 @@ namespace WebBrowserCS
         private void SaveToolStripMenuItem_Click(object sender, EventArgs e)
         {
             //IEwebview.Save();
+        }
+
+        protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+        {
+            bool result = ShortcutKeyPress(keyData);
+            if (result == true) return true;
+
+            return base.ProcessCmdKey(ref msg, keyData);
         }
     }
 }

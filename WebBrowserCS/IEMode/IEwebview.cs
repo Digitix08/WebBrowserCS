@@ -47,7 +47,7 @@ namespace WebBrowserCS.IEMode
             err = new IEExternalScript();
             errCtrl = err.createElement(this, TabbedWindow);
             shandle = new ShortcutHandler(this);
-            shandle.ShortcutKeyPress += ShortcutKeyPress;
+            shandle.ShortcutKeyPress += ProcessCmdKey;
             InitializeComponent();
             InitIEWebview();
             Search1.Text = Properties.Settings.Default.Search1;

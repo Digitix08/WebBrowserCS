@@ -27,6 +27,8 @@ namespace WebBrowserCS.ChromiumMode
         private bool DevToolsShown = false;
         private bool isFullscreen = false;
         private bool CEFReady = false;
+        private const int WM_KEYDOWN = 0x0100;
+        private const int WM_SYSKEYDOWN = 0x0104;
         ChromiumWebBrowser ChromiumWebBrowser1;
         FullScreenForm FullscreenForm;
 
@@ -118,66 +120,75 @@ namespace WebBrowserCS.ChromiumMode
 
         private bool Keyhandler_KeyPress(Keys keyData, CefEventFlags modifiers, Control caller)
         {
-            return HandleShortcut(keyData, (modifiers & CefEventFlags.ControlDown) != 0, (modifiers & CefEventFlags.ShiftDown) != 0, (modifiers & CefEventFlags.AltDown) != 0);
+            int msgType = WM_KEYDOWN;
+            bool ctrl = (modifiers & CefEventFlags.ControlDown) != 0;
+            bool shift = (modifiers & CefEventFlags.ShiftDown) != 0;
+            bool alt = (modifiers & CefEventFlags.AltDown) != 0;
+            if (ctrl) keyData = keyData | Keys.Control;
+            if (shift) keyData = keyData | Keys.Shift;
+            if (alt) { keyData = keyData | Keys.Menu; msgType = WM_SYSKEYDOWN; }
+
+            Message msg = Message.Create(
+                caller.Handle,
+                msgType,
+                (IntPtr)(keyData & Keys.KeyCode),
+                IntPtr.Zero
+            );
+
+            return ProcessCmdKey(ref msg, keyData);
         }
 
-        private bool HandleShortcut(Keys key, bool ctrl, bool shift, bool alt)
+        private bool ShortcutKeyPress(Keys keyData)
         {
-            if (key == Keys.Escape)
+            if (keyData == Keys.Escape)
             {
-                if (FullscreenForm != null) DoFullscreen(false);
+                if (isFullscreen) DoFullscreen(false);
                 else DoStop();
                 return true;
             }
-            if (key == Keys.F11)
+            if (keyData == Keys.F11)
             {
                 DoFullscreen();
                 return true;
             }
-            if (key == Keys.F12)
+            if (keyData == Keys.F12)
             {
                 ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() => ShowDevToolsDocked());
                 return true;
             }
-            if (ctrl)
+            if (IsShortcut(keyData, Keys.Control, Keys.L))
             {
-                if (shift)
+                ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
                 {
-                    if (key == Keys.R)
-                    {
-                        DoReload(true);
-                        return true;
-                    }
-                }
-                if (key == Keys.R)
-                {
-                    DoReload();
-                    return true;
-                }
-                if (key == Keys.L)
-                {
-                    ChromiumWebBrowser1.InvokeOnUiThreadIfRequired(() =>
-                    {
-                        GoToUrl.Focus();
-                        GoToUrl.SelectAll();
-                    });
-                }
+                    GoToUrl.Focus();
+                    GoToUrl.SelectAll();
+                });
             }
-
-            if (alt)
+            if (IsShortcut(keyData, Keys.Control, Keys.R))
             {
-                if (key == Keys.Left)
-                {
-                    GoBack();
-                    return true;
-                }
-                if (key == Keys.Right)
-                {
-                    GoForward();
-                    return true;
-                }
+                DoReload();
+            }
+            if (IsShortcut(keyData, Keys.Control | Keys.Shift, Keys.R))
+            {
+                DoReload(true);
+            }
+            if (IsShortcut(keyData, Keys.Alt, Keys.Left))
+            {
+                GoBack();
+                return true;
+            }
+            if (IsShortcut(keyData, Keys.Alt, Keys.Right))
+            {
+                GoForward();
+                return true;
             }
             return false;
+        }
+
+        private bool IsShortcut(Keys keyData, Keys modifier, Keys key)
+        {
+            return (keyData & Keys.Modifiers) == modifier &&
+                   (keyData & Keys.KeyCode) == key;
         }
 
         private void Setcolor()
@@ -561,7 +572,7 @@ namespace WebBrowserCS.ChromiumMode
 
         protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
         {
-            if (HandleShortcut(keyData & Keys.KeyCode, (keyData & Keys.Control) != 0, (keyData & Keys.Shift) != 0, (keyData & Keys.Alt) != 0))
+            if (ShortcutKeyPress(keyData))
                 return true;
 
             return base.ProcessCmdKey(ref msg, keyData);
